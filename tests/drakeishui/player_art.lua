@@ -46,11 +46,11 @@ function methods:SetTexture(path, ...)
     return setTexture(self, path, ...)
 end
 M.load(addon, "unit_frame_art.lua")
-assert(not addon.FrameArt:Active() and back:IsShown() and border:IsShown())
+assert(not addon.FrameArt.PlayerFrame:Active() and back:IsShown() and border:IsShown())
 methods.SetTexture = setTexture
 
 M.load(addon, "unit_frame_art.lua")
-local F = addon.FrameArt
+local F = addon.FrameArt.PlayerFrame
 M.load(addon, "stock_unit_bar_sizes.lua")
 local S = addon.Settings
 M.event("ADDON_LOADED", "DrakeishUI")

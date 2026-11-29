@@ -1,3 +1,4 @@
+local _, addon = ...
 local strbyte, strlen, strsub, type = string.byte, string.len, string.sub, type
 
 -- returns the number of bytes used by the UTF-8 character at byte i in s
@@ -508,6 +509,10 @@ function Module.ChangeDefaultCastbar()
             self:SetParent(TargetFrame)
             self:ClearAllPoints()
             self:SetPoint('TOPLEFT', TargetFrame, 'BOTTOMLEFT', 25 - 20, 22)
+            -- It belongs under the bars and any auras.
+            if addon and addon.UnitBarSizes and addon.UnitBarSizes.PlaceTargetCastbar then
+                addon.UnitBarSizes:PlaceTargetCastbar(TargetFrame)
+            end
         end)
         
         -- Create background texture (grey texture under the filling one)

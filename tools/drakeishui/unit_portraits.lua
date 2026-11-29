@@ -253,9 +253,9 @@ end
 
 -- The textures making up the whole-frame glow at the frame's current size.
 local function framePieces(glow)
-    local own = glow.spec.group == "player" and addon.FrameArt
+    local own = addon.FrameArt and addon.FrameArt[glow.spec.frame]
     if own and own:Active() then
-        -- The redrawn player frame brings its own glow parts, laid out for its size.
+        -- A redrawn frame brings its own glow parts, laid out for its size.
         local pieces, revision = own:GlowPieces()
         if glow.revision ~= revision or glow.pieces ~= pieces then
             hidePieces(glow)

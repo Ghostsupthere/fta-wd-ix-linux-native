@@ -1,4 +1,5 @@
-"""Draws the player unit frame as separate parts, so each can resize on its own.
+"""Draws the player, target and focus unit frames as separate parts, so each can resize
+on its own. Target and focus use the player's bar box, mirrored, with a round ring.
 
 All geometry is in interface units on the stock 198x71 player art (x right, y down).
 Shapes are distance fields, so edges are smooth at any drawing resolution.
@@ -26,6 +27,14 @@ GOLD = [(0, (160, 125, 50)), (80, (174, 139, 56)), (100, (151, 116, 45)), (120, 
         (220, (232, 205, 100)), (240, (222, 194, 90)), (260, (203, 170, 73)), (280, (176, 140, 55)),
         (300, (159, 124, 47)), (320, (147, 111, 44)), (340, (146, 110, 44)), (360, (160, 125, 50))]
 CORNER = (252, 224, 112)
+# The target and focus ring: a plain circle, centred in its own box.
+TARGET_OUTER, TARGET_INNER = 30.1, 26.9
+TARGET_BOX = (-38.0, -38.0, 38.0, 38.0)
+TARGET_GOLD = [(0, (186, 152, 54)), (20, (212, 177, 71)), (40, (228, 196, 86)), (60, (218, 182, 77)),
+               (80, (186, 155, 54)), (100, (155, 115, 46)), (120, (135, 105, 37)), (140, (146, 113, 39)),
+               (160, (169, 131, 46)), (180, (183, 145, 52)), (200, (209, 175, 66)), (220, (218, 186, 77)),
+               (240, (211, 179, 70)), (260, (190, 154, 55)), (280, (167, 127, 47)), (300, (149, 113, 39)),
+               (320, (141, 110, 38)), (340, (153, 117, 46)), (360, (186, 152, 54))]
 # Metal along the length of a line.
 METAL = [(36, (118, 110, 99)), (70, (150, 140, 128)), (90, (190, 182, 168)), (110, (210, 206, 192)),
          (130, (188, 183, 170)), (150, (163, 153, 139)), (180, (140, 131, 120)), (193, (122, 114, 105))]
@@ -118,6 +127,28 @@ def ring_texture(scale=SCALE):
     return canvas.image()
 
 
+def target_ring_textures(scale=SCALE):
+    """The round ring of the target and focus frames, and its glow."""
+    x, y = grid(TARGET_BOX, scale)
+    radius = np.hypot(x, y)
+    outer, inner = radius - TARGET_OUTER, radius - TARGET_INNER
+    ring = Canvas(x.shape)
+    ring.paint((0, 0, 0), np.where(outer > 0, fall(outer, [(0, 150), (.6, 90), (1.6, 40), (2.6, 14), (3.8, 0)]), 0))
+    ring.paint((6, 4, 2), np.where(inner < 0, fall(-inner, [(0, 200), (1, 130), (2, 75), (3, 38), (4.2, 12), (5.5, 0)]), 0))
+    across = np.clip(inner / (TARGET_OUTER - TARGET_INNER), 0, 1)
+    shade = np.interp(across, [0, .12, .35, .62, .80, 1], [.62, .86, 1.0, 1.12, .98, .72])
+    colour = ramp(TARGET_GOLD, np.degrees(np.arctan2(y, x)) % 360)
+    ring.paint(np.clip(colour * shade[..., None], 0, 255), ((outer <= 0) & (inner >= 0)).astype(float))
+    ring.paint((22, 16, 5), np.where(np.abs(outer - .25) < .35, .85, 0))
+    ring.paint((22, 16, 5), np.where(np.abs(inner + .25) < .35, .85, 0))
+
+    glow = Canvas(x.shape)
+    glow.paint((255, 255, 255), np.where(outer > 0, fall(outer, [(0, 130), (1, 84), (2.2, 40), (3.8, 10), (5, 0)]), 0))
+    glow.paint((255, 255, 255), np.where(inner < 0, fall(-inner, [(0, 105), (1.5, 58), (3.5, 24), (7, 0)]), 0))
+    glow.paint((215, 220, 230), np.where((outer <= .3) & (inner >= -.3), .28, 0))
+    return ring.image(), glow.image()
+
+
 def chamfered(x, y, top, right, bottom, cut):
     """Distance to a box open to the left, with its two right corners cut off."""
     r, t, b = x - right, top - y, y - bottom
@@ -208,12 +239,15 @@ def white(image):
 
 def export(directory):
     ring_glow, line_glow = glow_textures()
+    target_ring, target_glow = target_ring_textures()
     files = {
         "UnitFrameRing": padded(ring_texture()),
         "UnitFrameShadow": padded(shadow_texture()),
         "UnitFrameLines": padded(line_texture()),
         "UnitFrameRingGlow": white(ring_glow),
         "UnitFrameLineGlow": white(line_glow),
+        "TargetFrameRing": padded(target_ring),
+        "TargetFrameRingGlow": white(target_glow),
     }
     for name, image in files.items():
         image.save("%s/%s.tga" % (directory, name), orientation=-1)

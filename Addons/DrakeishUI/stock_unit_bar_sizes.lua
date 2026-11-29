@@ -106,9 +106,9 @@ local function addEdge(entry, source, portrait, right)
     return slice
 end
 
--- The frame art module draws this frame itself (the player frame, from separate parts).
+-- The frame art module draws this frame itself, from separate parts.
 local function ownArt(spec)
-    local art = spec.frame == "PlayerFrame" and addon.FrameArt
+    local art = addon.FrameArt and addon.FrameArt[spec.frame]
     if art and art:Active() then return art end
 end
 
@@ -239,6 +239,7 @@ local function deactivate(entry, spec, frame, health)
     entry.revision = entry.revision + 1
     local own = ownArt(spec)
     if own then own:Apply() end
+    B:PlaceTargetAuras(frame)
 end
 
 -- Where the stock layout puts the health bar and each art layer, for the grid.
@@ -274,6 +275,82 @@ local function barMetrics(entry, spec, power, hw, hh, pw, ph, scale)
             pw = both and entry.power.width or nil, ph = both and entry.power.height or nil},
         now = {hw = hw, hh = hh, pw = both and pw or nil, ph = both and ph or nil},
     }
+end
+
+-- Buffs, debuffs and the cast bar of the target and focus frames. The game hangs auras
+-- from the bottom of the unit frame, well below the bars, and the addon also kept a cast
+-- bar's height free above them. They follow the bars instead, and the cast bar goes
+-- under whatever auras there are.
+local AURA_GAP, CASTBAR_GAP = 5, 6
+local SHORT_BARS = 105 -- with shorter bars than this, a row of auras reaches the portrait
+local auraFrames = {TargetFrame = true, FocusFrame = true}
+
+-- Where auras start, from the health bar's bottom left corner.
+local function auraCorner(name, frame)
+    local health, power = findBars(name, frame)
+    if not health then return end
+    local left, bottom, right = health:GetLeft(), health:GetBottom(), health:GetRight()
+    if not (left and bottom and right) then return end
+    local healthLeft, healthBottom = left, bottom
+    if power then
+        local l, b = power:GetLeft(), power:GetBottom()
+        if l and b then left, bottom = math.min(left, l), math.min(bottom, b) end
+    end
+    local portrait = _G[name .. "Portrait"]
+    if right - left < SHORT_BARS and portrait and portrait:GetBottom() then
+        bottom = math.min(bottom, portrait:GetBottom())
+    end
+    return health, left - healthLeft, bottom - AURA_GAP - healthBottom
+end
+
+local function lowestAura(name)
+    local lowest
+    for _, kind in ipairs({"Buff", "Debuff"}) do
+        local i = 1
+        while _G[name .. kind .. i] do
+            local aura = _G[name .. kind .. i]
+            local bottom = aura:IsShown() and aura:GetBottom()
+            if bottom and (not lowest or bottom < lowest) then lowest = bottom end
+            i = i + 1
+        end
+    end
+    return lowest
+end
+
+function B:PlaceTargetCastbar(frame)
+    local name = frame and frame:GetName()
+    local bar = auraFrames[name or ""] and _G[name .. "SpellBar"]
+    if not bar then return end
+    local health, x, y = auraCorner(name, frame)
+    if not health then return end
+    local lowest = lowestAura(name)
+    if lowest then y = math.min(y, lowest - CASTBAR_GAP - health:GetBottom()) end
+    bar:ClearAllPoints()
+    bar:SetPoint("TOPLEFT", health, "BOTTOMLEFT", x + 2, y)
+end
+
+-- Moves the first aura, which the others hang from, and then the cast bar.
+function B:PlaceTargetAuras(frame)
+    local name = frame and frame:GetName()
+    if not auraFrames[name or ""] then return end
+    local health, x, y = auraCorner(name, frame)
+    if not health then return end
+    for _, kind in ipairs({"Buff", "Debuff"}) do
+        local aura = _G[name .. kind .. "1"]
+        if aura and aura:IsShown() and aura:GetNumPoints() > 0 then
+            local _, anchor = aura:GetPoint(1)
+            -- Only the first group hangs from the frame (or from health, once moved).
+            if anchor == frame or anchor == health then
+                aura:ClearAllPoints()
+                aura:SetPoint("TOPLEFT", health, "BOTTOMLEFT", x, y)
+            end
+        end
+    end
+    self:PlaceTargetCastbar(frame)
+end
+
+if Target_Spellbar_AdjustPosition then
+    hooksecurefunc("Target_Spellbar_AdjustPosition", function(bar) B:PlaceTargetCastbar(bar:GetParent()) end)
 end
 
 local function resize(spec, rebuilt)
@@ -378,12 +455,15 @@ local function resize(spec, rebuilt)
     if first then health:SetPoint(unpack(first))
     else health:SetPoint("TOPLEFT", frame, "TOPLEFT") end
     health:SetSize(hw, hh)
+    local own = ownArt(spec)
     if power and entry.power then
         local right = spec.side == "right"
+        -- Redrawn art may ask the power bar not to reach as far under the portrait.
+        local inset = own and own:PowerInset(hw, hh, pw, ph, scale) or 0
         power:ClearAllPoints()
         power:SetPoint(right and "TOPRIGHT" or "TOPLEFT", health,
-            right and "BOTTOMRIGHT" or "BOTTOMLEFT", entry.powerX, -entry.gap)
-        power:SetSize(pw, ph)
+            right and "BOTTOMRIGHT" or "BOTTOMLEFT", entry.powerX + (right and -inset or inset), -entry.gap)
+        power:SetSize(pw - inset, ph)
     end
     if entry.name then
         entry.name:ClearAllPoints()
@@ -400,10 +480,10 @@ local function resize(spec, rebuilt)
     frame:SetHitRectInsets(left, right, top - extraH / 2, bottom - extraH)
     entry.active = true
     entry.revision = entry.revision + 1
-    local own = ownArt(spec)
     if own then
         own:Apply(hw, hh, entry.power and pw, entry.power and ph, scale)
     end
+    B:PlaceTargetAuras(frame)
 end
 
 -- Stretches another art layer (the combat glow) along with a resized frame. source must

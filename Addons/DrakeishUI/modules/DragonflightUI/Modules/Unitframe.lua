@@ -1,3 +1,4 @@
+local _, addon = ...
 local DF = LibStub('AceAddon-3.0'):GetAddon('DragonflightUI')
 local mName = 'Unitframe'
 local Module = DF:NewModule(mName, 'AceConsole-3.0')
@@ -1988,20 +1989,18 @@ function Module.ChangeTargetFrame()
     -- Hook target frame buff updates to style buttons with border
     -- Limit visibility to maximum 3 rows (18 buttons: 6 per row)
     hooksecurefunc("TargetFrame_UpdateAuras", function(auraFrame)
-        -- Reapply castbar position when buffs update (prevents Blizzard from repositioning it)
-        if TargetFrameSpellBar and TargetFrameSpellBar:IsShown() then
-            TargetFrameSpellBar:ClearAllPoints()
-            TargetFrameSpellBar:SetPoint('TOPLEFT', TargetFrame, 'BOTTOMLEFT', 25 - 20, 22)
-        end
-        
         -- Reapply class colors when buffs update (prevents them from being overwritten)
         if UnitExists('target') then
             Module.ReApplyTargetFrame()
         end
         
         -- Focus updates call this too. Blizzard has not re-laid out the target's
-        -- auras then, so the buff offset below would stack on every call.
-        if auraFrame ~= TargetFrame then return end
+        -- auras then, so only the focus frame's are placed.
+        local layout = addon.UnitBarSizes
+        if auraFrame ~= TargetFrame then
+            if layout and layout.PlaceTargetAuras then layout:PlaceTargetAuras(auraFrame) end
+            return
+        end
         
         local MAX_VISIBLE_AURAS = 18 -- 3 rows * 6 buttons per row
         
@@ -2010,14 +2009,6 @@ function Module.ChangeTargetFrame()
             local buff = _G["TargetFrameBuff"..i]
             if buff then
                 NormalizeTargetAuraSize(buff)
-                -- Move first buff button 25px down (others will follow since they're anchored to it)
-                if i == 1 and buff:IsShown() then
-                    local point, relativeTo, relativePoint, xOfs, yOfs = buff:GetPoint(1)
-                    if point and yOfs then
-                        buff:ClearAllPoints()
-                        buff:SetPoint(point, relativeTo, relativePoint, xOfs, yOfs - 25)
-                    end
-                end
                 -- Hide buffs beyond the maximum visible count
                 if i > MAX_VISIBLE_AURAS then
                     buff:Hide()
@@ -2051,6 +2042,9 @@ function Module.ChangeTargetFrame()
                 end
             end
         end
+
+        -- Under the bars, with the cast bar below them.
+        if layout and layout.PlaceTargetAuras then layout:PlaceTargetAuras(auraFrame) end
     end)
 end
 

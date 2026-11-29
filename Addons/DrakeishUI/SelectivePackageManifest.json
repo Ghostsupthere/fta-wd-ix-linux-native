@@ -5552,6 +5552,18 @@
       "source": "upstream-media"
     },
     {
+      "path": "assets/TargetFrameRing.tga",
+      "size": 262188,
+      "sha256": "de0f7212950a2971bc1ed4f6efb3f9c86d52866c55ed4193ad312eb3f5d5cad2",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/TargetFrameRingGlow.tga",
+      "size": 262188,
+      "sha256": "cc87a6eefb1b6667a889a716d00fb7cbc96535c8d86c07bf47c53069b3a33281",
+      "source": "fta-tweaks"
+    },
+    {
       "path": "assets/UnitFrameLineGlow.tga",
       "size": 524332,
       "sha256": "9d48dded97133960274d1e4f09a981c11646bf3c4c8b79af5eb2210ed71d9f9a",
@@ -7089,8 +7101,8 @@
     },
     {
       "path": "modules/DragonflightUI/Modules/Castbar.lua",
-      "size": 33301,
-      "sha256": "9dcbd20cb1742340846798a6a7b877cacd47e04e4a819d139d9dcc88fdfb1c5f",
+      "size": 33552,
+      "sha256": "218c1b3538d81e8b2404711af2b0734918bc6eb271022ee552f1cb8148273544",
       "source": "windows"
     },
     {
@@ -7785,8 +7797,8 @@
     },
     {
       "path": "modules/DragonflightUI/Modules/Unitframe.lua",
-      "size": 103207,
-      "sha256": "412ae2906862e2128727f415806fc431191beac1562bf28fd9d2e6b686913bc1",
+      "size": 102726,
+      "sha256": "84b834d0c41deb6047c1668d78650e03581bfb2449c772a08415086f1a992566",
       "source": "windows"
     },
     {
@@ -9393,8 +9405,8 @@
     },
     {
       "path": "stock_unit_bar_sizes.lua",
-      "size": 22702,
-      "sha256": "45ed2fa8c7e9dd53909bb563ad48f37235a2f526997f79f0a19761f60e44967f",
+      "size": 26083,
+      "sha256": "43616f29307a6f359dc5f926a749c3fa30817681fa6d548c5d5053c8d58ec0bf",
       "source": "fta-tweaks"
     },
     {
@@ -9411,14 +9423,14 @@
     },
     {
       "path": "unit_frame_art.lua",
-      "size": 13652,
-      "sha256": "c082fc999dec5264c5e507425289bff5e8e63735d184450b31282ad726049c3c",
+      "size": 22433,
+      "sha256": "af154958b4ef347590bb8c2a396a89cba3ebccbb8824665c2df4637e2ab1b6ea",
       "source": "fta-tweaks"
     },
     {
       "path": "unit_portraits.lua",
-      "size": 14460,
-      "sha256": "fdbca59815f5387e3d3a600b7f5d80aa5edeacbfa9532f347c400e8eca63c982",
+      "size": 14455,
+      "sha256": "f29fd74e82aa535736c0140aba55bb5c09c0a024345ffe60fc32f963e440cdc0",
       "source": "fta-tweaks"
     },
     {
@@ -9527,7 +9539,7 @@
     "Talents": 58504040,
     "UI": 9169678,
     "WorldMap": 5794536,
-    "assets": 24274752,
+    "assets": 24799128,
     "fallbacks": 8264568,
     "libs": 994140,
     "modules": 7216060
