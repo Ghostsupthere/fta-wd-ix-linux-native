@@ -8289,7 +8289,7 @@ static bool Spell_C_BeginCast(CGUnit_C* caster, const SpellRec* spell, WOWGUID t
                 CGGameUI::SetLastItemSpellTarget(chosen->m_obj->m_guid);
                 CGGameUI::SetLastEnchantSpellID(cast->m_data.m_spellId);
                 ReleasePendingSpellCast(cast);
-                FrameScript_SignalEvent(SCRIPT_EVENT_REPLACE_ENCHANT, "%s", "spellenchant");
+                FrameScript_SignalEvent(SCRIPT_EVENT_END_BOUND_TRADEABLE, "%s", "spellenchant");
                 return true;
             }
 
