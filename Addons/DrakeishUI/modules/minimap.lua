@@ -63,14 +63,22 @@ MinimapNorthTag:SetAlpha(0)
 -- The ring fills its texture. A square spun inside a square clips the corners and
 -- the ring looks smaller, so the host is sqrt(2) larger and the art is drawn at
 -- BORDER_SIZE inside it.
-local BORDER_SIZE = 160
 local BORDER_PAD = math.sqrt(2)
 local borderHost = CreateFrame("Frame", "DrakeishUI_MinimapBorder", MinimapCluster)
-borderHost:SetSize(BORDER_SIZE * BORDER_PAD, BORDER_SIZE * BORDER_PAD)
-borderHost:SetPoint("CENTER", Minimap, "CENTER", 0, 1)
 borderHost:SetFrameLevel(Minimap:GetFrameLevel() or 1)
 local customBorder = borderHost:CreateTexture(nil, "OVERLAY")
-customBorder:SetTexture("Interface\\AddOns\\DrakeishUI\\assets\\uiminimapborder.blp")
+-- MinimapRing.tga comes from tools/drakeishui-art/minimap_ring.py in the client source.
+-- Its circle is exactly centred, so it stays on the map while turning, and it covers
+-- 264/256 of what the old art did.
+local BORDER_SIZE, BORDER_RAISE = 160 * 264 / 256, 0
+customBorder:SetTexture("Interface\\AddOns\\DrakeishUI\\assets\\MinimapRing")
+if not customBorder:GetTexture() then
+    -- The old art, if the new file cannot be loaded (added while the game was running).
+    BORDER_SIZE, BORDER_RAISE = 160, 1
+    customBorder:SetTexture("Interface\\AddOns\\DrakeishUI\\assets\\uiminimapborder.blp")
+end
+borderHost:SetSize(BORDER_SIZE * BORDER_PAD, BORDER_SIZE * BORDER_PAD)
+borderHost:SetPoint("CENTER", Minimap, "CENTER", 0, BORDER_RAISE)
 customBorder:SetAllPoints(borderHost)
 
 local cos, sin = math.cos, math.sin

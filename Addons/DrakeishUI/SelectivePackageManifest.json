@@ -5564,6 +5564,12 @@
       "source": "fta-tweaks"
     },
     {
+      "path": "assets/MinimapRing.tga",
+      "size": 1048620,
+      "sha256": "29ef2d11aab521cace0fbdaad2c790366bae2d68491539d2b6ee51b9e43fd4ba",
+      "source": "fta-tweaks"
+    },
+    {
       "path": "assets/UnitFrameRing.tga",
       "size": 262188,
       "sha256": "203f8029d3d940ebd87cbd49e192651530296ab2715c46d34745e28f3d5261e8",
@@ -8763,8 +8769,8 @@
     },
     {
       "path": "modules/minimap.lua",
-      "size": 15647,
-      "sha256": "9b2dee3da8e8722680c958a14bd77c9bfd8d27b279fbb71ed01df622422a3e88",
+      "size": 16150,
+      "sha256": "3d16ac6ad59f9e53ea344a7f6cc0e9082f1d62819d83eb721cad15f17cefe620",
       "source": "windows"
     },
     {
@@ -9521,7 +9527,7 @@
     "Talents": 58504040,
     "UI": 9169678,
     "WorldMap": 5794536,
-    "assets": 23226132,
+    "assets": 24274752,
     "fallbacks": 8264568,
     "libs": 994140,
     "modules": 7216060
