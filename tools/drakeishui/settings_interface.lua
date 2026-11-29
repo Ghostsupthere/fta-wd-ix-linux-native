@@ -85,10 +85,16 @@ end
 -- made it: this window, a profile, or the game's own Interface options. Remembering only our own requests
 -- would keep reporting a bar as off after the player had switched it on elsewhere.
 local wanted = {}
+-- Each bar's state as last seen or requested in the world. Logging out saves this: by then the game has
+-- removed the character, and GetActionBarToggles reports every bar as off.
+local known = {}
 local function isOn(value) return value ~= nil and value ~= false and value ~= 0 and value ~= "0" end
 if SetActionBarToggles then
     hooksecurefunc("SetActionBarToggles", function(...)
-        for index = 1, 4 do wanted[index] = isOn((select(index, ...))) end
+        for index = 1, 4 do
+            wanted[index] = isOn((select(index, ...)))
+            known[index] = wanted[index]
+        end
     end)
 end
 local function currentState(index)
@@ -99,12 +105,13 @@ local function currentState(index)
     return isOn((select(index, GetActionBarToggles())))
 end
 local function toggleState(index)
-    local api = currentState(index)
+    local value = currentState(index)
     local pending = wanted[index]
     if pending ~= nil then
-        if api == pending then wanted[index] = nil else return pending end
+        if value == pending then wanted[index] = nil else value = pending end
     end
-    return api
+    if index <= 4 then known[index] = value end
+    return value
 end
 -- Blizzard's grid functions only count up from secure code, which an addon never is, so set the attribute
 -- they read ourselves (allowed out of combat) and show or hide the empty slots directly.
@@ -158,6 +165,7 @@ for index, bar in ipairs({ "bottomLeft", "bottomRight", "right", "left" }) do
         keywords = "enable disable extra additional multi bar visible", protected = true, carry = true,
         localGet = function() return toggleState(index) end,
         localSet = function(on) setToggle(index, on) end,
+        leavingValue = function() return known[index] end,
     })
 end
 register("actionbars.alwaysShow", {

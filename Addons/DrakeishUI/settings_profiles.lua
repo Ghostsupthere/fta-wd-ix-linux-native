@@ -193,11 +193,15 @@ local function loadLayout(source)
 end
 
 -- A value that cannot be read (its module did not load) keeps what the setup already holds.
-local function captureOptions(previous)
+-- An option with `leavingValue` cannot be read while the player is leaving the world; that function gives
+-- what to save then.
+local function captureOptions(previous, leaving)
     local result = deep(previous or {})
     for _, option in ipairs(S.options) do
         if carried(option) then
-            local value = S:Get(option.id)
+            local value
+            if leaving and option.leavingValue then value = option.leavingValue()
+            else value = S:Get(option.id) end
             local queued = localPending[option.id]
             if queued and queued.value ~= nil then value = queued.value end
             if value ~= nil then result[option.id] = deep(value) end
@@ -221,22 +225,22 @@ local function loadOptions(values)
     end
 end
 
-local function capture(previous)
+local function capture(previous, leaving)
     local layout = captureLayout()
     if not layout then return nil end
     -- Until the login values are applied, the character's current ones are not the profile's.
     local options = previous and previous.options
-    if not loginOptions then options = captureOptions(options) end
+    if not loginOptions then options = captureOptions(options, leaving) end
     return { layout = layout, options = deep(options or {}) }
 end
 
 -- Writes the working copy back to the shared profile it came from.
-local function sync(layoutOnly)
+local function sync(layoutOnly, leaving)
     local name = privateProfile().using
     local setup = name and db.setups[name]
     if not setup then return end
     if layoutOnly then setup.layout = captureLayout() or setup.layout
-    else db.setups[name] = capture(setup) or setup end
+    else db.setups[name] = capture(setup, leaving) or setup end
 end
 
 local function startUsing(name)
@@ -500,5 +504,5 @@ setupEvents:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_ENTERING_WORLD" then finishLogin()
     -- Comes before every logout and reload. At PLAYER_LOGOUT the nameplate library has already cleared its
     -- values, so only the layout is read there.
-    else sync(event == "PLAYER_LOGOUT") end
+    else sync(event == "PLAYER_LOGOUT", event == "PLAYER_LEAVING_WORLD") end
 end)

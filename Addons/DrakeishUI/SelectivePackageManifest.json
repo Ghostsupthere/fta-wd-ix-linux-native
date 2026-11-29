@@ -9339,14 +9339,14 @@
     },
     {
       "path": "settings_interface.lua",
-      "size": 16069,
-      "sha256": "fa0e1d4c9f89161597a61b6bc6afdc3721efd0d38147d3b8efe0d1f386cdcf4e",
+      "size": 16442,
+      "sha256": "52e037ad5e0aad3129a72057fcfcd41851e04908c4d3ef2624d1bc2bba2c7702",
       "source": "fta-tweaks"
     },
     {
       "path": "settings_profiles.lua",
-      "size": 17546,
-      "sha256": "352fd57ea172eea9757bcd0964b3c1f26f86aa08bc832316ceb6f09cde85f7ad",
+      "size": 17862,
+      "sha256": "3c3af4ead19e2760614493a09aad6f82e36301403654828f44a5cb3da6cf9912",
       "source": "fta-tweaks"
     },
     {

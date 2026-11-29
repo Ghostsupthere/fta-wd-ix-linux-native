@@ -141,6 +141,37 @@ assert(S:Get("targeting.byDistance") == true)
 cvars.targetNearestByDistance = "0"
 assert(S:Get("targeting.byDistance") == false, "did not follow a change made with /console")
 
+-- Logging out or quitting: the client has already taken the character away when PLAYER_LEAVING_WORLD fires,
+-- so every optional bar reads as off. The shared profile must keep what the player had.
+M.character = "Tester"
+assert(S:Ready() and S:CreateShared("Bars") == nil)
+local function savedBars()
+    local options = DrakeishUI_Config.setups.Bars.options
+    return options["layout.bottomLeft.shown"], options["layout.bottomRight.shown"],
+        options["layout.right.shown"], options["layout.left.shown"]
+end
+assert(S:Set("layout.bottomRight.shown", true) and S:Set("layout.left.shown", false))
+local live = toggles
+-- The server has answered: reading the bars in the world leaves no request outstanding.
+local function readBars()
+    for _, bar in ipairs({ "bottomLeft", "bottomRight", "right", "left" }) do S:Get("layout." .. bar .. ".shown") end
+end
+readBars()
+toggles = {}
+M.event("PLAYER_LEAVING_WORLD")
+local a, b, c, d = savedBars()
+assert(a == true and b == true and c == true and d == false, "logging out saved the bars as off")
+toggles = live
+-- A bar switched off in the game's own options just before logging out is saved as off.
+SetActionBarToggles(nil, 1, 1, nil, nil)
+live = toggles
+readBars()
+toggles = {}
+M.event("PLAYER_LEAVING_WORLD")
+a, b, c, d = savedBars()
+assert(a == false and b == true and c == true and d == false, "the last change was not saved")
+toggles = live
+
 -- Old openers now open the settings window; the Interface page is only a pointer.
 addon.Layout:OpenOptions()
 assert(DrakeishUISettingsWindow and DrakeishUISettingsWindow:IsShown())
