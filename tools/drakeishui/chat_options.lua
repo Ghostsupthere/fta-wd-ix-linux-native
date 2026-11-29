@@ -250,8 +250,18 @@ refresh=function()
     styleChat(ChatFrame1); styleChat(ChatFrame2)
     classColors()
     local r,g,b=unpack(cfg.background)
-    A:SetBackdropColor(r,g,b,cfg.enabled and cfg.opacity or 0)
-    A:SetBackdropBorderColor(1,1,1,cfg.enabled and cfg.border and 1 or 0)
+    local bgAlpha = cfg.enabled and cfg.opacity or 0
+    local bdAlpha = cfg.enabled and cfg.border and 0.92 or 0
+    if A._drakeishPanel then
+        A:SetBackdropColor(0,0,0,0)
+        A:SetBackdropBorderColor(0,0,0,0)
+        A._drakeishPanel:SetFillColor(r,g,b,bgAlpha)
+        A._drakeishPanel:SetBorderColor(0.45,0.38,0.26,bdAlpha)
+        A._drakeishPanel:SetShadowAlpha(bgAlpha * 0.45)
+    else
+        A:SetBackdropColor(r,g,b,bgAlpha)
+        A:SetBackdropBorderColor(1,1,1,cfg.enabled and cfg.border and 1 or 0)
+    end
     if cfg.enabled and cfg.tabs~="hidden" then
         makeTabs()
         for _, btn in ipairs(tabs) do

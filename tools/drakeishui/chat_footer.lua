@@ -200,21 +200,25 @@ local function fill(slot, labeled)
     return x+2
 end
 
--- Backdrop, subtle shadow, and vertical slot dividers matching the DrakeishUI chrome.
-local footerBg, footerShadow
+-- Rounded backdrop, subtle shadow, and vertical slot dividers matching the DrakeishUI chrome.
+local footerPanel, footerBg, footerShadow
 local dividers = {}
 local function ensureFooterChrome()
-    if footerBg then return end
-    local pixel = "Interface\\Buttons\\WHITE8X8"
-    footerBg = CreateFrame("Frame", nil, host)
-    footerBg:SetFrameLevel(math.max(0, host:GetFrameLevel() - 1))
-    footerBg:SetAllPoints(host)
-    footerBg:SetBackdrop({ bgFile = pixel, edgeFile = pixel, edgeSize = 1 })
-    footerShadow = CreateFrame("Frame", nil, host)
-    footerShadow:SetFrameLevel(math.max(0, footerBg:GetFrameLevel() - 1))
-    footerShadow:SetPoint("TOPLEFT", footerBg, "TOPLEFT", 0, 1)
-    footerShadow:SetPoint("BOTTOMRIGHT", footerBg, "BOTTOMRIGHT", 0, -2)
-    footerShadow:SetBackdrop({ bgFile = pixel })
+    if footerPanel or footerBg then return end
+    if addon.CreateRoundedPanel then
+        footerPanel = addon.CreateRoundedPanel(host, 5, 0, 0)
+    else
+        local pixel = "Interface\\Buttons\\WHITE8X8"
+        footerBg = CreateFrame("Frame", nil, host)
+        footerBg:SetFrameLevel(math.max(0, host:GetFrameLevel() - 1))
+        footerBg:SetAllPoints(host)
+        footerBg:SetBackdrop({ bgFile = pixel, edgeFile = pixel, edgeSize = 1 })
+        footerShadow = CreateFrame("Frame", nil, host)
+        footerShadow:SetFrameLevel(math.max(0, footerBg:GetFrameLevel() - 1))
+        footerShadow:SetPoint("TOPLEFT", footerBg, "TOPLEFT", 0, 1)
+        footerShadow:SetPoint("BOTTOMRIGHT", footerBg, "BOTTOMRIGHT", 0, -2)
+        footerShadow:SetBackdrop({ bgFile = pixel })
+    end
     for i = 1, 2 do
         local line = host:CreateTexture(nil, "OVERLAY")
         line:SetTexture(0.88, 0.74, 0.32, 0.95)
@@ -232,24 +236,31 @@ local function updateFooterBackdrop()
     ensureFooterChrome()
     local alpha = tonumber(cfg.opacity)
     if alpha == nil then alpha = 0.85 end
-    footerBg:SetBackdropColor(0.05, 0.045, 0.04, alpha)
-    footerBg:SetBackdropBorderColor(0.45, 0.38, 0.26, alpha > 0 and math.min(1, alpha + 0.12) or 0)
-    footerShadow:SetBackdropColor(0, 0, 0, alpha * 0.48)
+    if footerPanel then
+        footerPanel:SetFillColor(0.05, 0.045, 0.04, alpha)
+        footerPanel:SetBorderColor(0.45, 0.38, 0.26, alpha > 0 and math.min(1, alpha + 0.12) or 0)
+        footerPanel:SetShadowAlpha(alpha * 0.48)
+    else
+        footerBg:SetBackdropColor(0.05, 0.045, 0.04, alpha)
+        footerBg:SetBackdropBorderColor(0.45, 0.38, 0.26, alpha > 0 and math.min(1, alpha + 0.12) or 0)
+        footerShadow:SetBackdropColor(0, 0, 0, alpha * 0.48)
+    end
 end
 
--- Slots sit side by side from the left edge. When the labelled text is wider than the chat panel the labels are
--- dropped; a slot is never hidden for lack of room (it runs past the panel instead).
+-- Slots sit side by side centered in the footer bar. When the labelled text is wider than the chat panel the labels
+-- are dropped; a slot is never hidden for lack of room (it runs past the panel instead).
 local function render()
     if not cfg.enabled or not host:IsVisible() then return end
     updateFooterBackdrop()
-    footerBg:Show()
-    footerShadow:Show()
-    local width=anchor:GetWidth()
+    if footerPanel then footerPanel:Show() else footerBg:Show(); footerShadow:Show() end
+    local width = host:GetWidth()
+    if not width or width <= 0 then width = math.max(1, anchor:GetWidth() - 6) end
     local labeled=cfg.style=="labeled"
     local sizes={}
     local DIV_GAP = 10
+    local contentWidth = 0
     for pass=1,2 do
-        local total=6
+        local total=0
         local shownCount=0
         for i,slot in ipairs(slots) do
             sizes[i]=i<=cfg.count and fill(slot,labeled) or nil
@@ -259,11 +270,13 @@ local function render()
                 shownCount=shownCount+1
             end
         end
-        if total<=width or not labeled then break end
+        contentWidth = total
+        if total + 8 <= width or not labeled then break end
         labeled=false
     end
     for _, div in ipairs(dividers) do div.line:Hide(); div.shade:Hide() end
-    local offset, divIdx = 4, 0
+    local offset = math.max(4, math.floor((width - contentWidth) / 2))
+    local divIdx = 0
     local prevShown = false
     for i,slot in ipairs(slots) do
         if sizes[i] then
@@ -329,6 +342,7 @@ refresh=function()
     if not cfg.enabled then
         for _, slot in ipairs(slots) do slot:Hide() end
         for _, div in ipairs(dividers) do div.line:Hide(); div.shade:Hide() end
+        if footerPanel then footerPanel:Hide() end
         if footerBg then footerBg:Hide() end
         if footerShadow then footerShadow:Hide() end
         ticker:Hide()

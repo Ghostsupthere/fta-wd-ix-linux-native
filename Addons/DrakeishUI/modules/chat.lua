@@ -37,6 +37,71 @@ chatAnchor:SetBackdrop({
     tile = true, tileSize = 16, edgeSize = 12,
     insets = { left = 3, right = 3, top = 3, bottom = 3 }
 })
+-- Shared 9-slice rounded/beveled panel helper for chat box, typing box, and footer.
+local ROUND_BG = "Interface\\AddOns\\DrakeishUI\\assets\\ChatPanelBg.tga"
+local ROUND_BD = "Interface\\AddOns\\DrakeishUI\\assets\\ChatPanelBorder.tga"
+local SLICE = 0.25 -- 16 / 64
+
+local function buildNineSlice(frame, layer, path, r, padTop, padBottom)
+    local p = {}
+    local function mk(x0, x1, y0, y1)
+        local t = frame:CreateTexture(nil, layer)
+        t:SetTexture(path)
+        t:SetTexCoord(x0, x1, y0, y1)
+        return t
+    end
+    local a, b = SLICE, 1 - SLICE
+    p.tl = mk(0, a, 0, a); p.t = mk(a, b, 0, a); p.tr = mk(b, 1, 0, a)
+    p.l  = mk(0, a, a, b); p.c = mk(a, b, a, b); p.r  = mk(b, 1, a, b)
+    p.bl = mk(0, a, b, 1); p.b = mk(a, b, b, 1); p.br = mk(b, 1, b, 1)
+
+    local pt, pb = padTop or 0, padBottom or 0
+    p.tl:SetSize(r, r); p.tl:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, pt)
+    p.tr:SetSize(r, r); p.tr:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, pt)
+    p.bl:SetSize(r, r); p.bl:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 0, -pb)
+    p.br:SetSize(r, r); p.br:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, -pb)
+
+    p.t:SetPoint("TOPLEFT", p.tl, "TOPRIGHT"); p.t:SetPoint("BOTTOMRIGHT", p.tr, "BOTTOMLEFT")
+    p.b:SetPoint("TOPLEFT", p.bl, "TOPRIGHT"); p.b:SetPoint("BOTTOMRIGHT", p.br, "BOTTOMLEFT")
+    p.l:SetPoint("TOPLEFT", p.tl, "BOTTOMLEFT"); p.l:SetPoint("BOTTOMRIGHT", p.bl, "TOPRIGHT")
+    p.r:SetPoint("TOPLEFT", p.tr, "BOTTOMLEFT"); p.r:SetPoint("BOTTOMRIGHT", p.br, "TOPRIGHT")
+    p.c:SetPoint("TOPLEFT", p.tl, "BOTTOMRIGHT"); p.c:SetPoint("BOTTOMRIGHT", p.br, "TOPLEFT")
+    return p
+end
+
+local function tintSlice(p, r, g, b, a)
+    local show = a and a > 0.001
+    for _, t in pairs(p) do
+        if show then
+            t:SetVertexColor(r, g, b, a)
+            t:Show()
+        else
+            t:Hide()
+        end
+    end
+end
+
+function addon.CreateRoundedPanel(parent, radius, insetX, insetY)
+    local holder = CreateFrame("Frame", nil, parent)
+    holder:SetFrameLevel(math.max(0, parent:GetFrameLevel() - 1))
+    local ix, iy = insetX or 0, insetY or 0
+    holder:SetPoint("TOPLEFT", parent, "TOPLEFT", ix, -iy)
+    holder:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -ix, iy)
+    local r = radius or 5
+    local shadow = buildNineSlice(holder, "BACKGROUND", ROUND_BG, r, 0, 2)
+    local fill = buildNineSlice(holder, "BORDER", ROUND_BG, r, 0, 0)
+    local border = buildNineSlice(holder, "ARTWORK", ROUND_BD, r, 0, 0)
+    tintSlice(shadow, 0, 0, 0, 0)
+    tintSlice(fill, 0, 0, 0, 0)
+    tintSlice(border, 1, 1, 1, 0)
+    function holder:SetFillColor(cr, cg, cb, ca) tintSlice(fill, cr, cg, cb, ca) end
+    function holder:SetBorderColor(cr, cg, cb, ca) tintSlice(border, cr, cg, cb, ca) end
+    function holder:SetShadowAlpha(sa) tintSlice(shadow, 0, 0, 0, sa) end
+    return holder
+end
+
+-- Rounded panel behind the chat box, matching the 3px inset so it lines up flush with typing box and footer.
+chatAnchor._drakeishPanel = addon.CreateRoundedPanel(chatAnchor, 6, 3, 3)
 chatAnchor:SetBackdropColor(0, 0, 0, 0)
 chatAnchor:SetBackdropBorderColor(0, 0, 0, 0)
 -- Keep the positioning frame alive when locked. The integrated layout editor
@@ -155,20 +220,9 @@ local function StripEditBoxTextures(editBox)
 end
 
 local function StyleEditBoxBackdrop(editBox)
-    local pixel = "Interface\\Buttons\\WHITE8X8"
     if not editBox._drakeishBackdropStyled then
         editBox._drakeishBackdropStyled = true
-        local bg = CreateFrame("Frame", nil, editBox)
-        bg:SetFrameLevel(math.max(0, editBox:GetFrameLevel() - 1))
-        bg:SetAllPoints(editBox)
-        bg:SetBackdrop({ bgFile = pixel, edgeFile = pixel, edgeSize = 1 })
-        local shadow = CreateFrame("Frame", nil, editBox)
-        shadow:SetFrameLevel(math.max(0, bg:GetFrameLevel() - 1))
-        shadow:SetPoint("TOPLEFT", bg, "TOPLEFT", 0, 1)
-        shadow:SetPoint("BOTTOMRIGHT", bg, "BOTTOMRIGHT", 0, -2)
-        shadow:SetBackdrop({ bgFile = pixel })
-        editBox._drakeishBg = bg
-        editBox._drakeishShadow = shadow
+        editBox._drakeishPanel = addon.CreateRoundedPanel(editBox, 5, 0, 0)
     end
     local alpha = 0.88
     local r, g, b = 0.05, 0.045, 0.04
@@ -177,9 +231,9 @@ local function StyleEditBoxBackdrop(editBox)
         local a = S:Get("chat.editOpacity")
         if type(a) == "number" then alpha = a end
     end
-    editBox._drakeishBg:SetBackdropColor(r, g, b, alpha)
-    editBox._drakeishBg:SetBackdropBorderColor(0.45, 0.38, 0.26, alpha > 0 and math.min(1, alpha + 0.12) or 0)
-    editBox._drakeishShadow:SetBackdropColor(0, 0, 0, alpha * 0.48)
+    editBox._drakeishPanel:SetFillColor(r, g, b, alpha)
+    editBox._drakeishPanel:SetBorderColor(0.45, 0.38, 0.26, alpha > 0 and math.min(1, alpha + 0.12) or 0)
+    editBox._drakeishPanel:SetShadowAlpha(alpha * 0.48)
 end
 
 local function PlaceEditBox(editBox)
