@@ -2,6 +2,56 @@ local addonName, addon = ...
 local S = { options = {}, byID = {}, effective = {}, pending = {} }
 addon.Settings = S
 
+-- Shared font catalog so every font selector across DrakeishUI offers the same complete list.
+local ASSET_DIR = addon._dir or "Interface\\AddOns\\DrakeishUI\\assets\\"
+local FONT_DIR = ASSET_DIR .. "Fonts\\"
+local KUI_FONT_DIR = "Interface\\AddOns\\DrakeishUI\\modules\\Kui_Nameplates\\Media\\f\\"
+
+addon.FontCatalog = {
+    { value = "client", name = "Client default", path = STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF" },
+    { value = "friz", name = "Friz Quadrata", path = ASSET_DIR .. "FRIZQT__.ttf" },
+    { value = "expressway", name = "Expressway", path = ASSET_DIR .. "expressway.ttf" },
+    { value = "calibri", name = "Calibri", path = ASSET_DIR .. "Calibri1.ttf" },
+    { value = "arialn", name = "Arial Narrow", path = "Fonts\\ARIALN.TTF" },
+    { value = "morpheus", name = "Morpheus", path = "Fonts\\MORPHEUS.TTF" },
+    { value = "skurri", name = "Skurri", path = ASSET_DIR .. "skurri.ttf" },
+    { value = "ptsans", name = "PT Sans Narrow", path = FONT_DIR .. "PTSansNarrow.ttf" },
+    { value = "firasans", name = "Fira Sans", path = FONT_DIR .. "FiraSans-Regular.ttf" },
+    { value = "firamono", name = "Fira Mono", path = FONT_DIR .. "FiraMono-Medium.ttf" },
+    { value = "francois", name = "Francois One", path = KUI_FONT_DIR .. "francois.ttf" },
+    { value = "yanone", name = "Yanone Kaffeesatz", path = KUI_FONT_DIR .. "yanone.ttf" },
+    { value = "notoserif", name = "Noto Serif", path = FONT_DIR .. "NotoSerif-Medium.ttf" },
+    { value = "notoserifdisplay", name = "Noto Serif Display", path = FONT_DIR .. "NotoSerifDisplay-Medium.ttf" },
+    { value = "actionman", name = "Action Man", path = FONT_DIR .. "ActionMan.ttf" },
+    { value = "continuum", name = "Continuum Medium", path = FONT_DIR .. "ContinuumMedium.ttf" },
+}
+
+local fontPathByKey = {}
+for _, entry in ipairs(addon.FontCatalog) do
+    fontPathByKey[entry.value] = entry.path
+end
+
+function addon.FontChoices(leading)
+    local result = {}
+    if leading then
+        for _, entry in ipairs(leading) do
+            result[#result + 1] = { value = entry.value, name = entry.name, path = entry.path }
+        end
+    end
+    for _, entry in ipairs(addon.FontCatalog) do
+        local path = entry.value == "client" and (STANDARD_TEXT_FONT or entry.path) or entry.path
+        result[#result + 1] = { value = entry.value, name = entry.name, path = path }
+    end
+    return result
+end
+
+function addon.ResolveFontPath(key, fallback)
+    if key == "inherit" or key == "legacy" or key == nil then return fallback end
+    if key == "client" then return STANDARD_TEXT_FONT or fallback or "Fonts\\FRIZQT__.TTF" end
+    if addon.Fonts and addon.Fonts.needsSystemFont then return addon.Fonts.PRIMARY end
+    return fontPathByKey[key] or fallback
+end
+
 local db, character
 local localPending = {}
 local loginSetup -- defined with the rest of the setup code below

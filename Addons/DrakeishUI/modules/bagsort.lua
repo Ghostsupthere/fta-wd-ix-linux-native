@@ -1840,6 +1840,15 @@ local function CreateBagsterSortButtons()
         BagSortModule.frames.bagsterBagSortBtn = bagsterBagSortBtn
         BagSortModule.frames.bagsterBagClearBtn = bagsterBagClearBtn
         BagSortModule.frames.bagsterBagSellScrapBtn = bagsterBagSellScrapBtn
+        if not inventoryFrame._drakeishAutoSortHooked then
+            inventoryFrame._drakeishAutoSortHooked = true
+            inventoryFrame:HookScript("OnShow", function()
+                local cfg = addon.GetModuleConfig and addon:GetModuleConfig("bagsort")
+                if cfg and cfg.auto_sort_on_open and not InCombatLockdown() then
+                    SortPlayerBags()
+                end
+            end)
+        end
     end
 
     if bankFrame then

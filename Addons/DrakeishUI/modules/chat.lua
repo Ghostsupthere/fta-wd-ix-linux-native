@@ -19,8 +19,10 @@ if MinimalChatDB.view ~= "combat" then
     MinimalChatDB.view = "chat"
 end
 
--- Anchor frame for moving chat
+-- Anchor frame for moving chat (BACKGROUND strata so its backdrop never draws over ChatFrame text)
 local chatAnchor = CreateFrame("Frame", "MinimalChatAnchor", UIParent)
+chatAnchor:SetFrameStrata("BACKGROUND")
+chatAnchor:SetFrameLevel(1)
 chatAnchor:SetSize(300, 100)
 chatAnchor:SetMovable(true)
 chatAnchor:SetUserPlaced(false)
@@ -152,13 +154,47 @@ local function StripEditBoxTextures(editBox)
     end
 end
 
+local function StyleEditBoxBackdrop(editBox)
+    local pixel = "Interface\\Buttons\\WHITE8X8"
+    if not editBox._drakeishBackdropStyled then
+        editBox._drakeishBackdropStyled = true
+        local bg = CreateFrame("Frame", nil, editBox)
+        bg:SetFrameLevel(math.max(0, editBox:GetFrameLevel() - 1))
+        bg:SetAllPoints(editBox)
+        bg:SetBackdrop({ bgFile = pixel, edgeFile = pixel, edgeSize = 1 })
+        local shadow = CreateFrame("Frame", nil, editBox)
+        shadow:SetFrameLevel(math.max(0, bg:GetFrameLevel() - 1))
+        shadow:SetPoint("TOPLEFT", bg, "TOPLEFT", 0, 1)
+        shadow:SetPoint("BOTTOMRIGHT", bg, "BOTTOMRIGHT", 0, -2)
+        shadow:SetBackdrop({ bgFile = pixel })
+        editBox._drakeishBg = bg
+        editBox._drakeishShadow = shadow
+    end
+    local alpha = 0.88
+    local r, g, b = 0.05, 0.045, 0.04
+    local S = addon.Settings
+    if S and S:IsReady() then
+        local a = S:Get("chat.editOpacity")
+        if type(a) == "number" then alpha = a end
+    end
+    editBox._drakeishBg:SetBackdropColor(r, g, b, alpha)
+    editBox._drakeishBg:SetBackdropBorderColor(0.45, 0.38, 0.26, alpha > 0 and math.min(1, alpha + 0.12) or 0)
+    editBox._drakeishShadow:SetBackdropColor(0, 0, 0, alpha * 0.48)
+end
+
 local function PlaceEditBox(editBox)
     if not editBox then return end
-    StripEditBoxTextures(editBox)
+    if not editBox._drakeishStripped then
+        editBox._drakeishStripped = true
+        StripEditBoxTextures(editBox)
+    end
+    StyleEditBoxBackdrop(editBox)
     editBox:SetScale(chatAnchor:GetScale())
+    editBox:SetHeight(24)
+    editBox:SetWidth(math.max(1, chatAnchor:GetWidth() - 6))
     editBox:ClearAllPoints()
-    editBox:SetPoint("BOTTOMLEFT", chatAnchor, "TOPLEFT", 0, 2)
-    editBox:SetPoint("BOTTOMRIGHT", chatAnchor, "TOPRIGHT", 0, 2)
+    editBox:SetPoint("BOTTOMLEFT", chatAnchor, "TOPLEFT", 3, -1)
+    editBox:SetPoint("BOTTOMRIGHT", chatAnchor, "TOPRIGHT", -3, -1)
     if not editBox._drakeishPlaced then
         editBox._drakeishPlaced = true
         editBox:HookScript("OnShow", function(self)
@@ -173,6 +209,7 @@ local function PlaceAllChatEditBoxes()
         PlaceEditBox(_G["ChatFrame" .. i .. "EditBox"])
     end
 end
+addon.RefreshChatEditBox = PlaceAllChatEditBoxes
 
 local function StyleChatChromeOnce()
     if chromeStyled then return end

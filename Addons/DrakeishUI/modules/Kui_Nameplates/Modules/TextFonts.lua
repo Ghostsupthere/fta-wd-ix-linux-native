@@ -5,8 +5,22 @@ local mod = addon:NewModule("TextFonts", "AceEvent-3.0")
 local LSM = LibStub("LibSharedMedia-3.0")
 
 local MEDIA = "Interface\\AddOns\\DrakeishUI\\modules\\Kui_Nameplates\\Media\\f\\"
+local ASSETS = "Interface\\AddOns\\DrakeishUI\\assets\\"
+local FONTS = ASSETS .. "Fonts\\"
 
-LSM:Register("font", "Expressway", "Interface\\AddOns\\DrakeishUI\\assets\\expressway.ttf")
+LSM:Register("font", "Expressway", ASSETS .. "expressway.ttf")
+LSM:Register("font", "Calibri", ASSETS .. "Calibri1.ttf")
+LSM:Register("font", "Skurri", ASSETS .. "skurri.ttf")
+LSM:Register("font", "Morpheus", "Fonts\\MORPHEUS.TTF")
+LSM:Register("font", "PT Sans Narrow", FONTS .. "PTSansNarrow.ttf")
+LSM:Register("font", "Fira Sans", FONTS .. "FiraSans-Regular.ttf")
+LSM:Register("font", "Fira Mono", FONTS .. "FiraMono-Medium.ttf")
+LSM:Register("font", "Francois One", MEDIA .. "francois.ttf")
+LSM:Register("font", "Yanone Kaffeesatz", MEDIA .. "yanone.ttf")
+LSM:Register("font", "Noto Serif", FONTS .. "NotoSerif-Medium.ttf")
+LSM:Register("font", "Noto Serif Display", FONTS .. "NotoSerifDisplay-Medium.ttf")
+LSM:Register("font", "Action Man", FONTS .. "ActionMan.ttf")
+LSM:Register("font", "Continuum Medium", FONTS .. "ContinuumMedium.ttf")
 
 local BOLD = {
 	-- The game has no bold Arial Narrow; Nimbus Sans Narrow Bold is a close match.

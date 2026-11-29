@@ -41,8 +41,14 @@ anchor:SetSize(37, 37)
 
 -- method update position
 function anchor:stancebar_update()
-	local leftbar = MultiBarBottomLeft:IsShown();
-	local rightbar = MultiBarBottomRight:IsShown();
+	if InCombatLockdown() then return end
+	if addon.Layout and addon.Layout.DB then
+		local db = addon.Layout:DB()
+		if db and db.bars and db.bars.pUiStanceHolder then return end
+	end
+	local leftbar = MultiBarBottomLeft and MultiBarBottomLeft:IsShown();
+	local rightbar = MultiBarBottomRight and MultiBarBottomRight:IsShown();
+	self:ClearAllPoints()
 	if leftbar and rightbar then
 		self:SetPoint('TOPLEFT', pUiMainBar, 'TOPLEFT', offsetX, leftOffset-4);
 	elseif leftbar then
@@ -62,28 +68,23 @@ end,
 
 
 for _,bar in pairs({MultiBarBottomLeft,MultiBarBottomRight}) do
-	if notRequired then return; end
-	
-	local yOffset = select(5, anchor:GetPoint());
-	if (yOffset == nobar) then notRequired = true end
-	
-	bar:HookScript('OnShow',function()
-		if (yOffset ~= nobar) then
+	if bar and bar.HookScript then
+		bar:HookScript('OnShow',function()
 			anchor:stancebar_update();
-		end
-	end);
-	bar:HookScript('OnHide',function()
-		if (yOffset ~= nobar) then
+		end);
+		bar:HookScript('OnHide',function()
 			anchor:stancebar_update();
-		end
-	end);
+		end);
+	end
 end;
 
 local stancebar = CreateFrame('Frame', 'pUiStanceBar', anchor, 'SecureHandlerStateTemplate')
 stancebar:SetAllPoints(anchor)
 
+local positioned, styled
 local function stancebutton_update()
-	if not InCombatLockdown() then
+	if not InCombatLockdown() and _G.ShapeshiftButton1 then
+		_G.ShapeshiftButton1:ClearAllPoints()
 		_G.ShapeshiftButton1:SetPoint('BOTTOMLEFT', anchor, 'BOTTOMLEFT', 2, 0)
 	end
 end
@@ -91,26 +92,36 @@ end
 local btnsize = config.additional.size;
 local space = config.additional.spacing;
 local function stancebutton_position()
+	if InCombatLockdown() then return end
 	for index=1, NUM_SHAPESHIFT_SLOTS do
 		local button = _G['ShapeshiftButton'..index]
-		button:ClearAllPoints()
-		button:SetParent(stancebar)
-		button:SetSize(btnsize, btnsize)
-		if index == 1 then
-			button:SetPoint('BOTTOMLEFT', anchor, 'BOTTOMLEFT', 2, 0)
-		else
-			local previous = _G['ShapeshiftButton'..index-1]
-			button:SetPoint('LEFT', previous, 'RIGHT', space, 0)
-		end
-		local _,name = GetShapeshiftFormInfo(index)
-		if name then
-			button:Show()
-		else
-			button:Hide()
+		if button then
+			button:ClearAllPoints()
+			button:SetParent(stancebar)
+			button:SetSize(btnsize, btnsize)
+			if index == 1 then
+				button:SetPoint('BOTTOMLEFT', anchor, 'BOTTOMLEFT', 2, 0)
+			else
+				local previous = _G['ShapeshiftButton'..index-1]
+				button:SetPoint('LEFT', previous, 'RIGHT', space, 0)
+			end
+			local _,name = GetShapeshiftFormInfo(index)
+			if name then
+				button:Show()
+			else
+				button:Hide()
+			end
 		end
 	end
-	RegisterStateDriver(stancebar, 'visibility', stance[class] or 'hide')
-	hooksecurefunc('ShapeshiftBar_Update', stancebutton_update)
+	if not positioned then
+		positioned = true
+		RegisterStateDriver(stancebar, 'visibility', stance[class] or 'hide')
+		hooksecurefunc('ShapeshiftBar_Update', stancebutton_update)
+	end
+	if not styled and addon.stancebuttons_template then
+		styled = true
+		addon.stancebuttons_template()
+	end
 end
 
 local function stancebutton_updatestate()
@@ -121,19 +132,21 @@ local function stancebutton_updatestate()
 	for index=1, NUM_SHAPESHIFT_SLOTS do
 		button = _G['ShapeshiftButton'..index]
 		icon = _G['ShapeshiftButton'..index..'Icon']
-		if index <= numForms then
+		if button and icon and index <= numForms then
 			texture, name, isActive, isCastable = GetShapeshiftFormInfo(index)
 			icon:SetTexture(texture)
 			cooldown = _G['ShapeshiftButton'..index..'Cooldown']
-			if texture then
-				cooldown:SetAlpha(1)
-			else
-				cooldown:SetAlpha(0)
+			if cooldown then
+				if texture then
+					cooldown:SetAlpha(1)
+				else
+					cooldown:SetAlpha(0)
+				end
+				start, duration, enable = GetShapeshiftFormCooldown(index)
+				CooldownFrame_SetTimer(cooldown, start, duration, enable)
 			end
-			start, duration, enable = GetShapeshiftFormCooldown(index)
-			CooldownFrame_SetTimer(cooldown, start, duration, enable)
 			if isActive then
-				ShapeshiftBarFrame.lastSelected = button:GetID()
+				if ShapeshiftBarFrame then ShapeshiftBarFrame.lastSelected = button:GetID() end
 				button:SetChecked(1)
 			else
 				button:SetChecked(0)
@@ -149,13 +162,18 @@ end
 
 local function stancebutton_setup()
 	if InCombatLockdown() then return end
+	if not positioned then
+		stancebutton_position()
+	end
 	for index=1, NUM_SHAPESHIFT_SLOTS do
 		local button = _G['ShapeshiftButton'..index]
-		local _, name = GetShapeshiftFormInfo(index)
-		if name then
-			button:Show()
-		else
-			button:Hide()
+		if button then
+			local _, name = GetShapeshiftFormInfo(index)
+			if name then
+				button:Show()
+			else
+				button:Hide()
+			end
 		end
 	end
 	stancebutton_updatestate();
@@ -163,15 +181,13 @@ end
 
 local function OnEvent(self,event,...)
 	if GetNumShapeshiftForms() < 1 then return; end
-	if event == 'PLAYER_LOGIN' then
-		stancebutton_position();
+	if event == 'PLAYER_LOGIN' or event == 'PLAYER_ENTERING_WORLD' then
+		stancebutton_setup();
+		anchor:stancebar_update();
 	elseif event == 'UPDATE_SHAPESHIFT_FORMS' then
 		stancebutton_setup();
-	elseif event == 'PLAYER_ENTERING_WORLD' then
-		self:UnregisterEvent('PLAYER_ENTERING_WORLD');
-		addon.stancebuttons_template();
 	else
-		stancebutton_updatestate();
+		if not positioned then stancebutton_setup() else stancebutton_updatestate() end
 	end
 end
 
@@ -183,3 +199,13 @@ stancebar:RegisterEvent('UPDATE_SHAPESHIFT_COOLDOWN');
 stancebar:RegisterEvent('UPDATE_SHAPESHIFT_FORM');
 stancebar:RegisterEvent('ACTIONBAR_PAGE_CHANGED');
 stancebar:SetScript('OnEvent', OnEvent);
+addon.RefreshStanceBar = function()
+	if GetNumShapeshiftForms() > 0 then
+		stancebutton_setup()
+		anchor:stancebar_update()
+	end
+end
+if GetNumShapeshiftForms() > 0 then
+	stancebutton_setup()
+	anchor:stancebar_update()
+end

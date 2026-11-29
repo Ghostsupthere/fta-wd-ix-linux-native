@@ -136,10 +136,10 @@ SetInfoFrameAnchor()
 -- Update anchor when chatAnchor becomes available
 local function CheckChatAnchor()
     if _G.MinimalChatAnchor then
-        SetInfoFrameAnchor()
-        -- Hook the chatAnchor's show/hide events to update positioning
-        _G.MinimalChatAnchor:HookScript("OnShow", SetInfoFrameAnchor)
-        _G.MinimalChatAnchor:HookScript("OnHide", SetInfoFrameAnchor)
+        if _G.DrakeishUI_PositionChatInfo then _G.DrakeishUI_PositionChatInfo() else SetInfoFrameAnchor() end
+        -- Hook the chatAnchor's show/hide events to update positioning (route through global so chat_footer.lua wrapper runs)
+        _G.MinimalChatAnchor:HookScript("OnShow", function() if _G.DrakeishUI_PositionChatInfo then _G.DrakeishUI_PositionChatInfo() end end)
+        _G.MinimalChatAnchor:HookScript("OnHide", function() if _G.DrakeishUI_PositionChatInfo then _G.DrakeishUI_PositionChatInfo() end end)
     else
         -- Keep checking until chatAnchor is available using WoTLK-compatible timer
         local timer = CreateFrame("Frame")

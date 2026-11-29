@@ -247,7 +247,10 @@ local function ShowChatCopyTooltip(frame)
 end
 
 -- Initialize chat copy functionality
+local chatCopyInitialized
 local function InitializeChatCopy()
+    if chatCopyInitialized then return end
+    chatCopyInitialized = true
     -- Hook all chat frame tabs
     for i = 1, 10 do
         local tab = _G[format("%s%d%s", "ChatFrame", i, "Tab")]
@@ -261,10 +264,10 @@ local function InitializeChatCopy()
     for i = 1, 10 do
         local chatFrame = _G[format("%s%d", "ChatFrame", i)]
         if chatFrame then
-            -- Create copy button for this chat frame
+            -- Create copy button for this chat frame, anchored right next to the bottom-right of the chat box
             local copyButton = CreateFrame("Button", format("DrakeishUI_ChatCopyButton_%d", i), chatFrame)
             copyButton:SetSize(16, 16)
-            copyButton:SetPoint("TOPRIGHT", chatFrame, "TOPRIGHT", 20, -86)
+            copyButton:SetPoint("BOTTOMLEFT", _G.MinimalChatAnchor or chatFrame, "BOTTOMRIGHT", 4, 2)
             copyButton:SetFrameStrata("HIGH")
             copyButton:SetFrameLevel(chatFrame:GetFrameLevel() + 10)
 			

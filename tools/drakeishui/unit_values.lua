@@ -1,6 +1,7 @@
 local _, addon = ...
 local S = addon.Settings
 local groups = {
+    { "player", "Player", "Unit Frames", true },
     { "party", "Party", "Party and Raid" }, { "raid", "Full raid cells", "Party and Raid", true },
     { "raidThin", "Thin raid cells", "Party and Raid", true }, { "pet", "Pet", "Unit Frames" },
     { "target", "Target", "Unit Frames" }, { "targettarget", "Target of target", "Unit Frames" },
@@ -8,7 +9,8 @@ local groups = {
 }
 local entries, byFrame = {}, {}
 local keys = {"health","power","format","short","separator","font","size","outline",
-              "align","healthColor","powerColor","hideFull","hideZero","hideDead","hideOffline"}
+              "align","valAnchor","valX","valY","healthColor","powerColor","hideFull","hideZero","hideDead","hideOffline",
+              "nameMode","nameFont","nameSize","nameOutline","nameAnchor","nameX","nameY"}
 local get, render
 local enabled
 local function refresh()
@@ -36,6 +38,15 @@ local function register(id, name, category, group, kind, default, extra)
     S:Register(option)
 end
 register("unit.enabled", "Custom unit values", "Unit Frames", "Unit values", "toggle", true)
+local fontList = addon.FontChoices and addon.FontChoices({ { value = "inherit", name = "Inherit" } }) or
+    choices("inherit","Inherit", "client","Client default","expressway","Expressway")
+local anchorList = choices("TOPLEFT","Top left","TOP","Top","TOPRIGHT","Top right",
+    "LEFT","Left","CENTER","Center","RIGHT","Right",
+    "BOTTOMLEFT","Bottom left","BOTTOM","Bottom","BOTTOMRIGHT","Bottom right")
+local nameAnchorList = choices("legacy","Existing position","TOPLEFT","Top left","TOP","Top","TOPRIGHT","Top right",
+    "LEFT","Left","CENTER","Center","RIGHT","Right",
+    "BOTTOMLEFT","Bottom left","BOTTOM","Bottom","BOTTOMRIGHT","Bottom right")
+
 for _, group in ipairs(groups) do
     local id, title, category, legacy = unpack(group)
     local prefix = "unit." .. id .. "."
@@ -49,16 +60,30 @@ for _, group in ipairs(groups) do
         "percent","Percent","both","Current + percent","deficit","Deficit")})
     option("short", "Compact numbers", "toggle", true)
     option("separator", "Value separator", "text", " / ", {maxLength=8})
-    option("font", "Value font", "font", "inherit", {choices=choices("inherit","Inherit", "client","Client default","expressway","Expressway")})
+    option("font", "Value font", "font", "inherit", {choices=fontList})
     option("size", "Value font size", "slider", legacy and 9 or 11, {min=8,max=24,step=1})
     option("outline", "Value outline", "dropdown", "OUTLINE", {choices=choices("","None","OUTLINE","Outline","THICKOUTLINE","Thick outline")})
-    option("align", "Value position", "dropdown", "CENTER", {choices=choices("LEFT","Left","CENTER","Center","RIGHT","Right")})
+    option("align", "Value alignment", "dropdown", "CENTER", {choices=choices("LEFT","Left","CENTER","Center","RIGHT","Right")})
+    option("valAnchor", "Value anchor point", "dropdown", "CENTER", {choices=anchorList})
+    option("valX", "Value horizontal offset", "slider", 0, {min=-80,max=80,step=1})
+    option("valY", "Value vertical offset", "slider", 0, {min=-40,max=40,step=1})
     option("healthColor", "Health class color", "toggle", false)
     option("powerColor", "Color power by resource", "toggle", false)
     option("hideFull", "Hide at full", "toggle", false)
     option("hideZero", "Hide at zero", "toggle", false)
     option("hideDead", "Hide when dead", "toggle", false)
     option("hideOffline", "Hide when offline", "toggle", false)
+    option("nameMode", "Name visibility", "dropdown", "legacy", {choices=modes})
+    option("nameFont", "Name font", "font", "inherit", {choices=fontList})
+    option("nameSize", "Name font size (0 keeps current)", "slider", 0, {min=0,max=24,step=1,validate=function(n)
+        if type(n)~="number" or n~=n or math.abs(n)==math.huge then return end
+        if n==0 then return 0 end
+        return math.floor(math.max(8,math.min(24,n))+.5)
+    end})
+    option("nameOutline", "Name outline", "dropdown", "legacy", {choices=choices("legacy","Existing outline","","None","OUTLINE","Outline","THICKOUTLINE","Thick outline")})
+    option("nameAnchor", "Name anchor point", "dropdown", "legacy", {choices=nameAnchorList})
+    option("nameX", "Name horizontal offset", "slider", 0, {min=-80,max=80,step=1})
+    option("nameY", "Name vertical offset", "slider", 0, {min=-40,max=40,step=1})
 end
 
 local function short(value)
@@ -160,17 +185,20 @@ local function paint(entry, key, style, unit, blocked)
         color = PowerBarColor[token] or PowerBarColor[index]
     end
     local height, width = bar:GetHeight(), bar:GetWidth()
-    local anchor, x, y = "CENTER", 0, 0
+    local anchor, x, y = style.valAnchor or "CENTER", style.valX or 0, style.valY or 0
     if entry.raid and bar ~= separatePower then
         width = width*.46
         height = height/2
-        anchor, x, y = "RIGHT", -2, key == "health" and height/2 or -height/2
+        if style.valAnchor == "CENTER" and (style.valX or 0) == 0 and (style.valY or 0) == 0 then
+            anchor, x, y = "RIGHT", -2, key == "health" and height/2 or -height/2
+        end
     end
     local size = math.max(5, math.min(style.size, math.floor(height+1)))
     width = math.max(1, width-4)
     local look = entry[key.."Look"]
     local appearance = addon.Appearance
-    local font = style.font == "expressway" and addon._dir.."expressway.ttf" or STANDARD_TEXT_FONT
+    local font = addon.ResolveFontPath and addon.ResolveFontPath(style.font, STANDARD_TEXT_FONT) or
+        (style.font == "expressway" and addon._dir.."expressway.ttf" or STANDARD_TEXT_FONT)
     local revision = appearance and appearance.revision
     if not look or look.style ~= style or look.w ~= width or look.h ~= height or look.rev ~= revision then
         fs:ClearAllPoints()
@@ -212,6 +240,73 @@ local function paint(entry, key, style, unit, blocked)
     fs:Show()
 end
 
+local function nameRegionFor(entry)
+    if entry.nameFS then return entry.nameFS end
+    local f = entry.frame
+    local n = f and f.GetName and f:GetName()
+    local fs = (type(f.name) == "table" and f.name.GetFont and f.name) or
+               (type(f.nameText) == "table" and f.nameText.GetFont and f.nameText) or nil
+    if not fs and n then
+        if n == "PlayerFrame" then fs = _G.PlayerName
+        elseif n == "PetFrame" then fs = _G.PetName
+        else fs = _G[n .. "TextureFrameName"] or _G[n .. "Name"] end
+    end
+    if not (type(fs) == "table" and fs.GetFont) then return nil end
+    entry.nameFS = fs
+    return fs
+end
+
+local function paintName(entry, style)
+    local fs = nameRegionFor(entry)
+    if not fs then return end
+    local customPos = enabled and (style.nameAnchor and style.nameAnchor ~= "legacy" or (style.nameX or 0) ~= 0 or (style.nameY or 0) ~= 0)
+    local customFont = enabled and ((style.nameFont and style.nameFont ~= "inherit") or (style.nameSize and style.nameSize > 0) or (style.nameOutline and style.nameOutline ~= "legacy"))
+    local mode = enabled and style.nameMode or "legacy"
+
+    if not entry.nameOrig and (customPos or customFont or mode ~= "legacy") then
+        local fnt, sz, flg = fs:GetFont()
+        local pts = {}
+        if fs.GetNumPoints then
+            for i = 1, fs:GetNumPoints() do pts[i] = { fs:GetPoint(i) } end
+        end
+        entry.nameOrig = { font = fnt, size = sz, flags = flg, alpha = fs:GetAlpha(), points = pts }
+    end
+    local orig = entry.nameOrig
+    if not orig then return end
+
+    if mode == "never" or (mode == "hover" and not entry.hover) then
+        fs:SetAlpha(0)
+    else
+        fs:SetAlpha(orig.alpha or 1)
+    end
+
+    if customFont then
+        local baseFont = orig.font or STANDARD_TEXT_FONT
+        local font = addon.ResolveFontPath and addon.ResolveFontPath(style.nameFont, baseFont) or baseFont
+        local size = (style.nameSize and style.nameSize > 0) and style.nameSize or orig.size or 11
+        local flags = (style.nameOutline and style.nameOutline ~= "legacy") and style.nameOutline or (orig.flags or "")
+        if style.nameFont == "inherit" and addon.Appearance then
+            addon.Appearance:ApplyFont(fs, "units", font, size, flags)
+        elseif font then
+            fs:SetFont(font, size, flags)
+        end
+    elseif entry.nameFontApplied then
+        if orig.font then fs:SetFont(orig.font, orig.size or 11, orig.flags or "") end
+    end
+    entry.nameFontApplied = customFont or nil
+
+    if customPos and not entry.raid then
+        local anchor = (style.nameAnchor and style.nameAnchor ~= "legacy") and style.nameAnchor or "CENTER"
+        fs:ClearAllPoints()
+        fs:SetPoint(anchor, entry.health or entry.frame, anchor, style.nameX or 0, style.nameY or 0)
+        entry.namePosApplied = true
+    elseif entry.namePosApplied and not entry.raid then
+        fs:ClearAllPoints()
+        for _, pt in ipairs(orig.points) do fs:SetPoint(unpack(pt, 1, 5)) end
+        entry.namePosApplied = nil
+    end
+end
+
 render = function(entry)
     local unit = entry.unit or entry.frame.unit
     local style = styleFor(entry)
@@ -219,6 +314,7 @@ render = function(entry)
         (style.hideDead and UnitIsDeadOrGhost(unit)) or (style.hideOffline and not UnitIsConnected(unit))
     paint(entry,"health",style,unit,blocked)
     paint(entry,"power",style,unit,blocked)
+    paintName(entry,style)
     local name=entry.raid and entry.frame.nameText
     if name then
         local custom=enabled and ((style.health~="legacy" and style.health~="never") or
@@ -278,6 +374,7 @@ local function named(name, unit, group)
 end
 
 local function discover()
+    named("PlayerFrame","player","player")
     named("TargetFrame","target","target")
     named("TargetFrameToT","targettarget","targettarget")
     named("FocusFrame","focus","focus")

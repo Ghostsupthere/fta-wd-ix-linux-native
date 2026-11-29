@@ -37,7 +37,7 @@ option("levelColor","Color bag item level by quality","toggle",true)
 option("nameColor","Color bag tooltip name by quality","toggle",false)
 option("levelAnchor","Bag item level position","dropdown","legacy",{choices=choices("legacy","Existing position","BOTTOM","Bottom",
     "TOPLEFT","Top left","TOPRIGHT","Top right","BOTTOMLEFT","Bottom left","BOTTOMRIGHT","Bottom right")})
-option("levelFont","Bag item level font","font","legacy",{choices=choices("legacy","Existing font","client","Client default","expressway","Expressway")})
+option("levelFont","Bag item level font","font","legacy",{choices=addon.FontChoices and addon.FontChoices({{value="legacy",name="Existing font"}}) or choices("legacy","Existing font","client","Client default","expressway","Expressway")})
 option("levelSize","Bag item level font size","slider",12,{min=8,max=24,step=1})
 -- Every setting uses the same apply callback so resetting the section repaints once.
 local function apply() refresh() end
@@ -154,8 +154,11 @@ function B:PaintLevel(button, fs, anchor)
     end
     if config.levelFont~="legacy" or config.levelSize~=12 then
         local font, _, flags=fs:GetFont()
-        if config.levelFont=="client" then font=STANDARD_TEXT_FONT
-        elseif config.levelFont=="expressway" then font=addon._dir.."expressway.ttf" end
+        if config.levelFont~="legacy" then
+            if addon.ResolveFontPath then font=addon.ResolveFontPath(config.levelFont,font)
+            elseif config.levelFont=="client" then font=STANDARD_TEXT_FONT
+            elseif config.levelFont=="expressway" then font=addon._dir.."expressway.ttf" end
+        end
         if font then fs:SetFont(font,config.levelSize,flags) end
     end
     if not config.levelColor then fs:SetTextColor(1,1,1) end

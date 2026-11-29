@@ -7,7 +7,7 @@ local defaults = {
     bagster = { money_display = "icons", item_scale = 1, item_spacing = 2, bag_break = 1, break_space = 1.3,
         glow_quality = true, glow_quest = true, glow_alpha = 1, show_quality_filter = true },
     bagsort = { bank_fill_from_bags = true, lockedSlots = {}, move_interval = 0.1, lock_hotkey = "ALT_LEFT",
-        lock_color = { 0.15, 0.80, 1.00, 0.95 }, reverse_stack = false },
+        lock_color = { 0.15, 0.80, 1.00, 0.95 }, reverse_stack = false, auto_sort_on_open = false },
 }
 local function fill(target, source)
     for key, value in pairs(source) do
@@ -25,7 +25,8 @@ local settings = {
     bagster = { money_display = "bagster.money", item_scale = "bagster.itemScale", item_spacing = "bagster.itemSpacing",
         bag_break = "bagster.bagBreak", show_quality_filter = "bagster.qualityFilter",
         glow_quality = "bagster.glow.quality", glow_quest = "bagster.glow.quest", glow_alpha = "bagster.glow.alpha" },
-    bagsort = { bank_fill_from_bags = "bagster.sort.fillBank", reverse_stack = "bagster.sort.reverse" },
+    bagsort = { bank_fill_from_bags = "bagster.sort.fillBank", reverse_stack = "bagster.sort.reverse",
+        auto_sort_on_open = "bagster.sort.autoOpen" },
 }
 local function chosen(id)
     local S = addon.Settings

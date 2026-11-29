@@ -12,12 +12,14 @@ local function choices(...)
     for i=1,#a,2 do t[#t+1]={value=a[i],name=a[i+1]} end
     return t
 end
-local fontChoices=choices("inherit","Inherit","client","Client default","expressway","Expressway","calibri","Calibri",
-    "friz","Friz Quadrata")
-fontChoices[2].path=STANDARD_TEXT_FONT
-fontChoices[3].path=addon._dir.."expressway.ttf"
-fontChoices[4].path=addon._dir.."Calibri1.ttf"
-fontChoices[5].path=addon._dir.."FRIZQT__.ttf"
+local fontChoices = addon.FontChoices and addon.FontChoices({ { value = "inherit", name = "Inherit" } }) or
+    choices("inherit","Inherit","client","Client default","expressway","Expressway","calibri","Calibri","friz","Friz Quadrata")
+if not addon.FontChoices then
+    fontChoices[2].path=STANDARD_TEXT_FONT
+    fontChoices[3].path=addon._dir.."expressway.ttf"
+    fontChoices[4].path=addon._dir.."Calibri1.ttf"
+    fontChoices[5].path=addon._dir.."FRIZQT__.ttf"
+end
 local function register(key,label,kind,default,extra,group,category)
     local o=extra or {}
     o.id,o.name,o.type,o.default="appearance."..key,label,kind,default
@@ -30,11 +32,21 @@ local function register(key,label,kind,default,extra,group,category)
     S:Register(o)
     cfg[key]=default
 end
-register("enabled","Enable global appearance settings","toggle",true)
+register("enabled","Override UI fonts and colors","toggle",true,{
+    desc="Master switch for all global and per-section font, outline, shadow, bar texture, and text color overrides. Turn off to revert to stock DrakeishUI styling.",
+    keywords="enable global appearance settings master override",
+})
 register("font","Global font","font","inherit",{choices=fontChoices})
 register("bar","Status bar texture","dropdown","current",{choices=choices("current","Existing texture","dragon","Dragonflight","flat","Flat")})
-register("accent","Use custom settings accent","toggle",false)
-register("accentColor","Settings accent color","colour",{1,.82,0})
+register("accent","Custom settings title color","toggle",false,{
+    desc="Color the page headings in this DrakeishUI Settings window using the color below instead of default gold.",
+    keywords="use custom settings accent heading title",
+})
+register("accentColor","Settings title color","colour",{1,.82,0},{
+    desc="Heading color used in this DrakeishUI Settings window when Custom settings title color is enabled.",
+    disabled=function() return not S:Get("appearance.accent") end,
+    keywords="settings accent color heading title",
+})
 register("class","Class-colored unit names","toggle",false)
 local groups={
     {"units","Unit frame text","Unit Frames"}, {"actions","Action bar text","Action Bars"},
@@ -240,8 +252,7 @@ local function owners()
         stylize(_G[row[1].."TextureFrameName"],"units",row[2])
         stylize(_G[row[1].."Name"],"units",row[2])
     end
-    -- Colour only: the player's name keeps its own font.
-    if PlayerName then A:ApplyColor(PlayerName,"units","player") end
+    if PlayerName then stylize(PlayerName,"units","player") end
     for i=1,4 do
         local party=_G["CustomPartyFrame"..i]
         if party then

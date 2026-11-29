@@ -10,7 +10,7 @@ local CONTROL_WIDTH, CARD_GAP = 152, 9
 local category = "Character Panel"
 local pageName, tabName, highlighted
 local tree, treeContent, tabs, bannerProfile, moveButton, bindButton
-local frame, search, heading, crumb, scroll, content, reset, status
+local frame, search, heading, crumb, scroll, content, cardLayer, rowLayer, reset, status
 local navigation, rows, visibleRows, cards, tabButtons = {}, {}, {}, {}, {}
 local pages, routes = {}, {}
 local widgets = {}
@@ -446,7 +446,7 @@ local function rowFor(option, index)
     rows[kind] = rows[kind] or {}
     local row = rows[kind][index]
     if not row then
-        row = CreateFrame("Frame", nil, content)
+        row = CreateFrame("Frame", nil, rowLayer or content)
         row:SetHeight(32)
         row:EnableMouse(true)
         row.title = label(row)
@@ -514,7 +514,9 @@ local barTitles={main="Main bar",bottomLeft="Bottom left",bottomRight="Bottom ri
     right="Right bar",left="Left bar",pet="Pet",stance="Stance",totem="Totem",vehicle="Vehicle",bags="Bags / Micro"}
 local unitTitles={player="Player",target="Target",targettarget="Target of Target",focus="Focus",focustarget="Focus Target",pet="Pet",party="Party",
     raid="Raid",raidThin="Raid",boss="Boss",arena="Arena"}
-local unitText={font=true,size=true,outline=true,align=true,healthColor=true,powerColor=true}
+local unitText={font=true,size=true,outline=true,align=true,valAnchor=true,valX=true,valY=true,healthColor=true,powerColor=true}
+local unitNameText={nameMode=true,nameFont=true,nameSize=true,nameOutline=true,nameAnchor=true,nameX=true,nameY=true}
+local unitPortraitKeys={portrait=true,portraitScale=true,combatGlow=true,combatGlowStyle=true}
 local function route(option)
     local id, category, group=option.id,option.category,option.group
     if id:match("^targeting%.") then return category,"Targeting",nil,group end
@@ -533,14 +535,18 @@ local function route(option)
     if category=="Unit Frames" or category=="Party and Raid" then
         local unit,key=id:match("^unit%.([^.]+)%.(.+)$")
         if unitTitles[unit] then
+            if unitPortraitKeys[key] then return "Unit Frames",unitTitles[unit],"Portrait","Portrait" end
             if group == "Bar Size" then
                 local section = unit == "raidThin" and "Thin raid" or unit == "raid" and "Full raid" or group
                 return "Unit Frames",unitTitles[unit],"Bar Size",section
             end
-            if key == "portrait" then return "Unit Frames",unitTitles[unit],"Portrait","Portrait" end
+            if unitNameText[key] then
+                local section = unit == "raidThin" and "Thin raid name" or unit == "raid" and "Full raid name" or "Name text"
+                return "Unit Frames",unitTitles[unit],"Text",section
+            end
             local tab=unitText[key] and "Text" or "Values"
             local section=unit=="raidThin" and "Thin raid" or unit=="raid" and "Full raid" or nil
-            return "Unit Frames",unitTitles[unit],tab,section or (unitText[key] and "Text style" or "Visibility and format")
+            return "Unit Frames",unitTitles[unit],tab,section or (unitText[key] and "Value text" or "Visibility and format")
         end
         if category=="Party and Raid" then return "Unit Frames","Raid","Layout",group end
         return "Unit Frames","General",nil,group
@@ -594,8 +600,15 @@ local function addToPage(option,category,name,tab,group)
     if option.id then routes[option.id]={category,name,tab} end
 end
 
+local hiddenOptions = { ["tooltip.spellID"] = true, ["tooltip.npcID"] = true }
 local function populate()
-    for _, option in ipairs(S.options) do addToPage(option,route(option)) end
+    for _, option in ipairs(S.options) do
+        -- Unit Frames > Element Scale is retired in favor of per-frame Portrait Size and Bar Size sliders.
+        -- Tooltip ID toggles are hidden because IDs are shown via Alt by pretty tooltips.
+        if not (option.id and (hiddenOptions[option.id] or (option.id:match("^scale%.") and option.category == "Unit Frames"))) then
+            addToPage(option,route(option))
+        end
+    end
     local exchange=false
     local group
     for _, option in ipairs(profileRows) do
@@ -730,11 +743,11 @@ draw=function()
         cardCount=cardCount+1
         local card=cards[cardCount]
         if not card then
-            card=CreateFrame("Frame",nil,content)
+            card=CreateFrame("Frame",nil,cardLayer or content)
             card:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=1})
             card:SetBackdropColor(.12,.105,.085,.88)
             card:SetBackdropBorderColor(.30,.25,.19,1)
-            card:SetFrameLevel(content:GetFrameLevel())
+            card:SetFrameLevel((cardLayer or content):GetFrameLevel())
             card.title=label(card,"GameFontNormal")
             card.title:SetPoint("TOPLEFT",10,-9)
             card.rule=card:CreateTexture(nil,"ARTWORK")
@@ -771,7 +784,7 @@ draw=function()
     if S:IsReady() and query~="" then
         local results={}
         for _, option in ipairs(S.options) do
-            if matches(option,query) then
+            if routes[option.id] and matches(option,query) then
                 local path=routes[option.id]
                 if #results<100 then
                     local open=function() selectPage(path[1],path[2],path[3],option.id) end
@@ -911,6 +924,13 @@ local function build()
     scroll = CreateFrame("ScrollFrame", nil, pane)
     content = CreateFrame("Frame", nil, scroll)
     content:SetSize(CONTENT_WIDTH, 1)
+    -- ScrollFrame renders scrollChild's children in creation order, ignoring frame levels.
+    -- Two dedicated layers created up front guarantee cards always draw underneath pooled rows.
+    cardLayer = CreateFrame("Frame", nil, content)
+    cardLayer:SetAllPoints(content)
+    rowLayer = CreateFrame("Frame", nil, content)
+    rowLayer:SetAllPoints(content)
+    rowLayer:SetFrameLevel(cardLayer:GetFrameLevel() + 2)
     scroll:SetScrollChild(content)
     NE.scrollbar.BuildCustomPixel(scroll)
 

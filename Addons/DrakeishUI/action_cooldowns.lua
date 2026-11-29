@@ -37,7 +37,7 @@ local function findBar(name)
 end
 
 local styles = {
-    { id = "font", name = "Font", type = "font", default = "expressway", choices = {
+    { id = "font", name = "Font", type = "font", default = "expressway", choices = addon.FontChoices and addon.FontChoices() or {
         { value = "expressway", name = "Expressway", path = addon._dir .. "expressway.ttf" },
         { value = "client", name = "Client default", path = STANDARD_TEXT_FONT },
         { value = "friz", name = "Friz Quadrata", path = "Fonts\\FRIZQT__.TTF" },

@@ -12,7 +12,8 @@ local function choices(...)
     for i=1,#a,2 do t[#t+1]={value=a[i],name=a[i+1]} end
     return t
 end
-local fonts=choices("inherit","Inherit","client","Client default","expressway","Expressway","calibri","Calibri")
+local fonts = addon.FontChoices and addon.FontChoices({ { value = "inherit", name = "Inherit" } }) or
+    choices("inherit","Inherit","client","Client default","expressway","Expressway","calibri","Calibri")
 local outlines=choices("legacy","Existing outline","","None","OUTLINE","Outline","THICKOUTLINE","Thick outline")
 local function option(key,name,kind,default,extra,group)
     local o=extra or {}
@@ -40,6 +41,7 @@ option("outline","Chat outline","dropdown","legacy",{choices=outlines})
 option("spacing","Line spacing (-1 keeps current)","slider",-1,{min=-1,max=8,step=1})
 option("background","Background color","colour",{0,0,0})
 option("opacity","Background opacity","slider",0,{min=0,max=1,step=.01})
+option("editOpacity","Typing box opacity","slider",.88,{min=0,max=1,step=.01,desc="Background opacity of the chat typing box when you press Enter."})
 option("border","Show chat border","toggle",false)
 option("fade","Fade delay","slider",-1,{
     min=-1,max=120,step=1,desc="Seconds before chat fades. -1 keeps the existing delay. 0 disables fading.",
@@ -74,6 +76,8 @@ local function showSize(w,h)
     local mw,mh=limits()
     A:SetSize(math.min(mw,math.max(240,w)),math.min(mh,math.max(80,h)))
     if A._drakeishLayoutChanged then A._drakeishLayoutChanged() end
+    if DrakeishUI_PositionChatInfo then DrakeishUI_PositionChatInfo() end
+    if addon.RefreshChatEditBox then addon.RefreshChatEditBox() end
 end
 function C:ApplySize()
     local saved=db()
@@ -82,6 +86,8 @@ function C:ApplySize()
     if not cfg.enabled then width,height=300,100 end
     showSize(width,height)
     if L.entries[A:GetName()] then L:ApplyBar(A) end
+    if DrakeishUI_PositionChatInfo then DrakeishUI_PositionChatInfo() end
+    if addon.RefreshChatEditBox then addon.RefreshChatEditBox() end
 end
 for _, spec in ipairs({{"width",300,240,900},{"height",100,80,500}}) do
     local key, default, low, high=unpack(spec)
@@ -91,9 +97,10 @@ for _, spec in ipairs({{"width",300,240,900},{"height",100,80,500}}) do
 end
 
 local function viewFont(fs,group,fontKey,size,flags,fallback)
-    local base = fontKey=="expressway" and addon._dir.."expressway.ttf" or
-                 fontKey=="calibri" and addon._dir.."Calibri1.ttf" or
-                 fontKey=="client" and STANDARD_TEXT_FONT or fallback
+    local base = addon.ResolveFontPath and addon.ResolveFontPath(fontKey, fallback) or
+                 (fontKey=="expressway" and addon._dir.."expressway.ttf" or
+                  fontKey=="calibri" and addon._dir.."Calibri1.ttf" or
+                  fontKey=="client" and STANDARD_TEXT_FONT or fallback)
     if addon.Appearance and fontKey=="inherit" then addon.Appearance:ApplyFont(fs,group,base,size,flags)
     elseif base then fs:SetFont(base,size,flags) end
 end
@@ -170,14 +177,53 @@ resize:SetScript("OnDragStop",function()
     drag=nil
     if not InCombatLockdown() then db().width,db().height=A:GetWidth(),A:GetHeight(); C:ApplySize(); S:Refresh() end
 end)
+local function paintTab(btn)
+    local active = (MinimalChatDB and MinimalChatDB.view == btn.view) or (btn.view == "chat" and (not MinimalChatDB or MinimalChatDB.view ~= "combat"))
+    if active then
+        btn.text:SetTextColor(1, .84, .25)
+        btn.back:SetTexture(.08, .07, .05, btn.hover and .65 or .38)
+        btn.line:SetTexture(1, .78, .12, .95)
+        btn.line:Show()
+    elseif btn.hover then
+        btn.text:SetTextColor(.96, .92, .82)
+        btn.back:SetTexture(.08, .07, .05, .45)
+        btn.line:SetTexture(.55, .45, .25, .6)
+        btn.line:Show()
+    else
+        btn.text:SetTextColor(.78, .75, .68)
+        btn.back:SetTexture(0, 0, 0, 0)
+        btn.line:Hide()
+    end
+end
 local function makeTabs()
     if tabs[1] then return end
-    for i, label in ipairs({"Chat","Combat Log"}) do
-        local btn=CreateFrame("Button",nil,A,"UIPanelButtonTemplate")
+    for i, spec in ipairs({{"Chat","chat"},{"Combat Log","combat"}}) do
+        local label, view = spec[1], spec[2]
+        local btn=CreateFrame("Button",nil,A)
+        btn:SetFrameStrata("LOW")
         btn:SetSize(84,20)
-        btn:SetPoint("BOTTOMRIGHT",A,"TOPRIGHT",i==1 and -88 or 0,1)
-        btn:SetText(label)
-        btn:SetScript("OnClick",function() DrakeishUI_SetChatView(i==1 and "chat" or "combat") end)
+        btn:SetPoint("BOTTOMRIGHT",A,"TOPRIGHT",i==1 and -88 or 0,2)
+        btn.view = view
+        btn.back = btn:CreateTexture(nil,"BACKGROUND")
+        btn.back:SetAllPoints()
+        btn.back:SetTexture(0,0,0,0)
+        btn.line = btn:CreateTexture(nil,"ARTWORK")
+        btn.line:SetPoint("BOTTOMLEFT",4,0)
+        btn.line:SetPoint("BOTTOMRIGHT",-4,0)
+        btn.line:SetHeight(1)
+        btn.text = btn:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
+        btn.text:SetPoint("CENTER",0,1)
+        btn.text:SetText(label)
+        btn.text:SetShadowOffset(1,-1)
+        btn.text:SetShadowColor(0,0,0,.85)
+        btn:SetFontString(btn.text)
+        btn:SetScript("OnEnter",function(self) self.hover=true; paintTab(self) end)
+        btn:SetScript("OnLeave",function(self) self.hover=nil; paintTab(self) end)
+        btn:SetScript("OnClick",function()
+            DrakeishUI_SetChatView(view)
+            for _, t in ipairs(tabs) do paintTab(t) end
+        end)
+        paintTab(btn)
         tabs[i]=btn
     end
 end
@@ -209,8 +255,9 @@ refresh=function()
     if cfg.enabled and cfg.tabs~="hidden" then
         makeTabs()
         for _, btn in ipairs(tabs) do
-            viewFont(btn:GetFontString(),"chat",cfg.tabFont,cfg.tabSize,
+            viewFont(btn.text or btn:GetFontString(),"chat",cfg.tabFont,cfg.tabSize,
                 cfg.tabOutline=="legacy" and "" or cfg.tabOutline,STANDARD_TEXT_FONT)
+            paintTab(btn)
         end
     end
     C:ApplySize()

@@ -43,13 +43,15 @@ option("style","Footer text style","dropdown","labeled",{choices=choices({
 option("zoneColor","Use zone PvP color with labels","toggle",true)
 option("time","Footer clock format","dropdown","server24",{choices=choices({
     {"server24","Server 24-hour"},{"server12","Server 12-hour"},{"local24","Local 24-hour"},{"local12","Local 12-hour"}})})
+option("opacity","Footer background opacity","slider",.85,{min=0,max=1,step=.01,desc="Opacity of the chat footer backdrop, border and shadow."})
+local footerFonts = addon.FontChoices and addon.FontChoices({ { value = "inherit", name = "Inherit" } }) or
+    choices({{"client","Client default"},{"inherit","Inherit"},{"expressway","Expressway"},{"calibri","Calibri"}})
 local defaultSlots={"zone","time","coordsFPS"}
 for i=1,3 do
     local group="Footer slot "..i
     local prefix=i.."."
     option(prefix.."entry","Readout","dropdown",defaultSlots[i],{choices=choices(entries)},group)
-    option(prefix.."font","Readout font","font","client",{choices=choices({
-        {"client","Client default"},{"inherit","Inherit"},{"expressway","Expressway"},{"calibri","Calibri"}})},group)
+    option(prefix.."font","Readout font","font","client",{choices=footerFonts},group)
     option(prefix.."size","Readout font size","slider",11,{min=8,max=20,step=1},group)
     option(prefix.."color","Readout color","colour",{1,.85,0},nil,group)
     option(prefix.."action","On click","dropdown","auto",{choices=choices({
@@ -198,30 +200,95 @@ local function fill(slot, labeled)
     return x+2
 end
 
+-- Backdrop, subtle shadow, and vertical slot dividers matching the DrakeishUI chrome.
+local footerBg, footerShadow
+local dividers = {}
+local function ensureFooterChrome()
+    if footerBg then return end
+    local pixel = "Interface\\Buttons\\WHITE8X8"
+    footerBg = CreateFrame("Frame", nil, host)
+    footerBg:SetFrameLevel(math.max(0, host:GetFrameLevel() - 1))
+    footerBg:SetAllPoints(host)
+    footerBg:SetBackdrop({ bgFile = pixel, edgeFile = pixel, edgeSize = 1 })
+    footerShadow = CreateFrame("Frame", nil, host)
+    footerShadow:SetFrameLevel(math.max(0, footerBg:GetFrameLevel() - 1))
+    footerShadow:SetPoint("TOPLEFT", footerBg, "TOPLEFT", 0, 1)
+    footerShadow:SetPoint("BOTTOMRIGHT", footerBg, "BOTTOMRIGHT", 0, -2)
+    footerShadow:SetBackdrop({ bgFile = pixel })
+    for i = 1, 2 do
+        local line = host:CreateTexture(nil, "OVERLAY")
+        line:SetTexture(0.88, 0.74, 0.32, 0.95)
+        line:SetWidth(1)
+        line:Hide()
+        local shade = host:CreateTexture(nil, "OVERLAY")
+        shade:SetTexture(0, 0, 0, 0.85)
+        shade:SetWidth(1)
+        shade:Hide()
+        dividers[i] = { line = line, shade = shade }
+    end
+end
+
+local function updateFooterBackdrop()
+    ensureFooterChrome()
+    local alpha = tonumber(cfg.opacity)
+    if alpha == nil then alpha = 0.85 end
+    footerBg:SetBackdropColor(0.05, 0.045, 0.04, alpha)
+    footerBg:SetBackdropBorderColor(0.45, 0.38, 0.26, alpha > 0 and math.min(1, alpha + 0.12) or 0)
+    footerShadow:SetBackdropColor(0, 0, 0, alpha * 0.48)
+end
+
 -- Slots sit side by side from the left edge. When the labelled text is wider than the chat panel the labels are
 -- dropped; a slot is never hidden for lack of room (it runs past the panel instead).
 local function render()
     if not cfg.enabled or not host:IsVisible() then return end
+    updateFooterBackdrop()
+    footerBg:Show()
+    footerShadow:Show()
     local width=anchor:GetWidth()
     local labeled=cfg.style=="labeled"
     local sizes={}
+    local DIV_GAP = 10
     for pass=1,2 do
-        local total=4
+        local total=6
+        local shownCount=0
         for i,slot in ipairs(slots) do
             sizes[i]=i<=cfg.count and fill(slot,labeled) or nil
-            total=total+(sizes[i] or 0)
+            if sizes[i] then
+                if shownCount > 0 then total = total + DIV_GAP end
+                total=total+sizes[i]
+                shownCount=shownCount+1
+            end
         end
         if total<=width or not labeled then break end
         labeled=false
     end
-    local offset=4
+    for _, div in ipairs(dividers) do div.line:Hide(); div.shade:Hide() end
+    local offset, divIdx = 4, 0
+    local prevShown = false
     for i,slot in ipairs(slots) do
         if sizes[i] then
+            if prevShown then
+                divIdx = divIdx + 1
+                local div = dividers[divIdx]
+                if div then
+                    local x = offset + math.floor(DIV_GAP / 2)
+                    div.line:ClearAllPoints()
+                    div.line:SetPoint("TOPLEFT", host, "TOPLEFT", x, -3)
+                    div.line:SetPoint("BOTTOMLEFT", host, "BOTTOMLEFT", x, 3)
+                    div.line:Show()
+                    div.shade:ClearAllPoints()
+                    div.shade:SetPoint("TOPLEFT", host, "TOPLEFT", x + 1, -3)
+                    div.shade:SetPoint("BOTTOMLEFT", host, "BOTTOMLEFT", x + 1, 3)
+                    div.shade:Show()
+                end
+                offset = offset + DIV_GAP
+            end
             slot:ClearAllPoints()
             slot:SetPoint("LEFT",host,"LEFT",offset,0)
             slot:SetWidth(sizes[i])
             slot:Show()
             offset=offset+sizes[i]
+            prevShown = true
         else slot:Hide() end
     end
 end
@@ -235,12 +302,25 @@ ticker:SetScript("OnUpdate",function(_,dt)
 end)
 local oldPosition=DrakeishUI_PositionChatInfo
 DrakeishUI_PositionChatInfo=function()
-    if oldPosition then oldPosition() end
     if cfg.enabled then
         host:SetScale(anchor:GetScale())
-        host:SetWidth(anchor:GetWidth())
+        host:SetHeight(20)
+        host:SetWidth(math.max(1, anchor:GetWidth() - 6))
+        host:ClearAllPoints()
+        host:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 3, 1)
+        host:SetPoint("TOPRIGHT", anchor, "BOTTOMRIGHT", -3, 1)
         render()
+    elseif oldPosition then
+        oldPosition()
     end
+end
+if anchor.HookScript then
+    anchor:HookScript("OnSizeChanged", function()
+        if cfg.enabled then DrakeishUI_PositionChatInfo() end
+    end)
+    anchor:HookScript("OnShow", function()
+        if cfg.enabled then DrakeishUI_PositionChatInfo() end
+    end)
 end
 refresh=function()
     for key in pairs(cfg) do cfg[key]=S:Get("footer."..key) end
@@ -248,6 +328,9 @@ refresh=function()
     for child, shown in pairs(originalDrivers) do if cfg.enabled or not shown then child:Hide() else child:Show() end end
     if not cfg.enabled then
         for _, slot in ipairs(slots) do slot:Hide() end
+        for _, div in ipairs(dividers) do div.line:Hide(); div.shade:Hide() end
+        if footerBg then footerBg:Hide() end
+        if footerShadow then footerShadow:Hide() end
         ticker:Hide()
         host:SetScale(originalScale);host:SetWidth(originalWidth)
         if oldPosition then oldPosition() end
@@ -260,8 +343,9 @@ refresh=function()
         slot.entry,slot.action,slot.tooltip=cfg[prefix.."entry"],cfg[prefix.."action"],cfg[prefix.."tooltip"]
         slot.color=cfg[prefix.."color"]
         local fontKey=cfg[prefix.."font"]
-        local font=fontKey=="expressway" and addon._dir.."expressway.ttf" or
-                   fontKey=="calibri" and addon._dir.."Calibri1.ttf" or "Fonts\\FRIZQT__.TTF"
+        local font = addon.ResolveFontPath and addon.ResolveFontPath(fontKey, "Fonts\\FRIZQT__.TTF") or
+                   (fontKey=="expressway" and addon._dir.."expressway.ttf" or
+                    fontKey=="calibri" and addon._dir.."Calibri1.ttf" or "Fonts\\FRIZQT__.TTF")
         for _, text in ipairs({slot.label,slot.fs,slot.extraLabel,slot.extra}) do
             if fontKey=="inherit" and addon.Appearance then addon.Appearance:ApplyFont(text,"chat",font,cfg[prefix.."size"],"")
             else text:SetFont(font,cfg[prefix.."size"],"") end

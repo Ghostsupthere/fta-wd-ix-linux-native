@@ -174,6 +174,12 @@ register("actionbars.alwaysShow", {
     localGet = function() return toggleState(5) end,
     localSet = function(on) setToggle(5, on) end,
 })
+register("actionbars.showStance", {
+    name = "Show stance / aura / form bar", type = "toggle", default = true, category = "Action Bars", group = "Optional bars",
+    keywords = "stance aura paladin form shapeshift stealth bar visible", protected = true, carry = true,
+    localGet = function() return not DrakeishUI_GetStanceBarVisible or DrakeishUI_GetStanceBarVisible() end,
+    localSet = function(on) if DrakeishUI_SetStanceBarVisible then DrakeishUI_SetStanceBarVisible(on) end end,
+})
 register("actionbars.spacing", {
     name = "Optional bar button spacing", type = "slider", default = 7, min = 0, max = 16, step = 1,
     category = "Action Bars", group = "Optional bars", keywords = "gap padding", protected = true,
@@ -219,6 +225,8 @@ bagsterOption("sort.fillBank", "Sorting the bank adds to its stacks from your ba
     { keywords = "deposit merge", desc = "When on, sorting the bank moves items out of your bags to fill matching bank stacks." })
 bagsterOption("sort.reverse", "Sort items toward the end of the bags", "toggle", false, "Sorting",
     { keywords = "reverse order empty slots" })
+bagsterOption("sort.autoOpen", "Sort bags automatically when opened", "toggle", false, "Sorting",
+    { keywords = "auto open sort bags", desc = "Automatically sorts your bags each time you open the bag window (outside combat)." })
 bagsterOption("glow.quality", "Outline items by quality", "toggle", true, "Bag slot outlines", { keywords = "border rarity" })
 bagsterOption("glow.quest", "Highlight quest items", "toggle", true, "Bag slot outlines", { keywords = "border" })
 bagsterOption("glow.alpha", "Outline strength", "slider", 1, "Bag slot outlines",

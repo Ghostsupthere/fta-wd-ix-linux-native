@@ -40,6 +40,8 @@ register("anchor", "Placement", "Placement", "dropdown", "stock", {choices = cho
 register("x", "Horizontal offset", "Placement", "slider", 0, {min = -300, max = 300, step = 1})
 register("y", "Vertical offset", "Placement", "slider", 0, {min = -300, max = 300, step = 1,
     desc = "In the cursor modes, a negative value is the gap from the cursor down to the top of the tooltip."})
+register("scale", "Tooltip scale", "Placement", "slider", 1, {min = .5, max = 2, step = .05,
+    keywords = "size bigger smaller resize overall", desc = "Overall size multiplier for game, item link, and comparison tooltips."})
 register("instant", "Hide tooltips instantly (no fade)", "Visibility", "toggle", false,
     {keywords = "fade fading slow linger disappear"})
 register("combat", "Hide in combat", "Visibility", "toggle", false)
@@ -147,9 +149,30 @@ local function place(mode)
     end
 end
 
+local scaleOriginals = {}
+local function applyScaleOne(frame, s)
+    if not (frame and frame.SetScale and frame.GetScale) then return end
+    if s ~= 1 then
+        if scaleOriginals[frame] == nil then scaleOriginals[frame] = frame:GetScale() end
+        if frame:GetScale() ~= s then frame:SetScale(s) end
+    elseif scaleOriginals[frame] ~= nil then
+        frame:SetScale(scaleOriginals[frame])
+        scaleOriginals[frame] = nil
+    end
+end
+local function applyScale()
+    local s = value("scale")
+    if type(s) ~= "number" or s <= 0 then s = 1 end
+    applyScaleOne(tip, s)
+    applyScaleOne(ItemRefTooltip, s)
+    for _, frame in pairs(comparisons) do applyScaleOne(frame, s) end
+end
+
 local modifiers = {shift = IsShiftKeyDown, ctrl = IsControlKeyDown, alt = IsAltKeyDown}
 local function sync()
-    if not S:IsReady() or not tip:IsShown() then return end
+    if not S:IsReady() then return end
+    applyScale()
+    if not tip:IsShown() then return end
     local liveOwner = tip:GetOwner()
     local fromDefault = liveOwner ~= nil and liveOwner == defaultOwner
     local kind = context(liveOwner)
@@ -217,6 +240,7 @@ local function updateFonts(frame)
 end
 
 refresh = function()
+    applyScale()
     if not tip:IsShown() then return end
     local before = tip:NumLines()
     local wasShown = idLine and idLine:IsShown()

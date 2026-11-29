@@ -716,12 +716,13 @@ local function OverrideBarVisibility()
 end
 
 -- Hook into the bar frames to maintain manual override
+local originalStanceShow
 local function HookBarFrames()
     if pUiStanceBar then
-        local originalShow = pUiStanceBar.Show
+        originalStanceShow = pUiStanceBar.Show
         pUiStanceBar.Show = function(self)
             if not stanceBarsManuallyHidden then
-                originalShow(self)
+                originalStanceShow(self)
             end
         end
     end
@@ -751,6 +752,38 @@ local function HookBarFrames()
                 originalShow(self)
             end
         end
+    end
+end
+
+function DrakeishUI_GetStanceBarVisible()
+    if stance_state == nil then return true end
+    return stance_state == 1
+end
+
+function DrakeishUI_SetStanceBarVisible(show)
+    if InCombatLockdown() then return end
+    local on = show and true or false
+    stance_state = on and 1 or 0
+    stanceBarsManuallyHidden = not on
+    if stanceToggleButton then
+        stanceToggleButton:SetChecked(on and 1 or nil)
+        local n = stanceToggleButton:GetNormalTexture()
+        local p = stanceToggleButton:GetPushedTexture()
+        local h = stanceToggleButton:GetHighlightTexture()
+        local l, r = on and 0 or 0.5, on and 0.5 or 1
+        if n then n:SetTexCoord(l, r, 0, 1) end
+        if p then p:SetTexCoord(l, r, 0, 1) end
+        if h then h:SetTexCoord(l, r, 0, 1) end
+    end
+    OverrideBarVisibility()
+    if on then
+        if pUiStanceBar then
+            if originalStanceShow then originalStanceShow(pUiStanceBar) else pUiStanceBar:Show() end
+        end
+        if addon.RefreshStanceBar then addon.RefreshStanceBar() end
+        if pUiPetBar then pUiPetBar:Show() end
+        if pUiPossessBar then pUiPossessBar:Show() end
+        if MultiCastActionBarFrame then MultiCastActionBarFrame:Show() end
     end
 end
 
