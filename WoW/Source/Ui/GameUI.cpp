@@ -154,6 +154,7 @@
 #include "WoW/Source/UIUtil/Cursor.h"
 #include "WoW/Source/UIUtil/InputControl.h"
 #include "WoW/Source/UIUtil/PortraitButton.h"
+#include "WoW/Source/UIUtil/TabTarget.h"
 #include "WoW/Source/UIUtil/Tooltip.h"
 #include "WoW/Source/WorldClient/World.h"
 #include "WoW/Source/WowSvcs/WowSvcsClient/AccountData.h"
@@ -193,9 +194,6 @@ const int32_t AUTO_LOGOUT_IDLE_TIME = 1800000;
 }
 
 static const float MAX_CAMERA_SHIFT_SQUARED = 900.0f;
-
-static const float TARGET_NEAREST_FRONT_MAX_DISTANCE_SQUARED = 1681.0f;
-static const float TARGET_NEAREST_BACK_MAX_DISTANCE_SQUARED = 100.0f;
 
 // STATIC: 0x00ACC3F8
 CImVector s_deadSelectionColor = CImVector(0x7F, 0x7F, 0x7F, 0xFF);
@@ -5165,6 +5163,12 @@ int32_t UnitMatchesTargetType(CGUnit_C* unit, CGUnit_C* target, int32_t type) {
     }
 }
 
+// Whether this kind of search orders enemies by distance alone (the targetNearestByDistance setting). Only the two
+// enemy searches: nearest enemy (1) and nearest enemy player (2).
+static bool TargetsByDistance(int32_t type) {
+    return (type == 1 || type == 2) && g_targetNearestByDistanceCVar && g_targetNearestByDistanceCVar->m_intValue;
+}
+
 // VERIFY: d9fd51cd manual
 // OFFSET: 0x00524440
 static int32_t TargetUpdateProc(WOWGUID guid, void* param) {
@@ -5185,25 +5189,17 @@ static int32_t TargetUpdateProc(WOWGUID guid, void* param) {
     C3Vector fromPos = searcher->GetPosition();
     float facingTo = CalculateFacingTo(&fromPos, &targetPos);
     float delta = fmod(facingTo - searcher->GetFacing() + 12.566371f, 6.2831855f);
-    static float s_coneAngle = 0.52359879f;
-    int32_t inFront = 0;
-    float maxDistanceSq;
+    bool byDistance = TargetsByDistance(s_nearestType);
+    bool inFront = TabTarget::IsAhead(delta, byDistance);
 
-    if (s_coneAngle > delta || 6.2831855f - s_coneAngle < delta) {
-        maxDistanceSq = TARGET_NEAREST_FRONT_MAX_DISTANCE_SQUARED;
-        inFront = 1;
-    } else {
-        maxDistanceSq = TARGET_NEAREST_BACK_MAX_DISTANCE_SQUARED;
-    }
-
-    if (maxDistanceSq >= distanceSq) {
+    if (TabTarget::MaxRangeSq(inFront) >= distanceSq) {
         CreatureTypeRec* creatureType = g_creatureTypeDB.GetRecord(unit->GetCreatureType());
 
         if ((!creatureType || !(creatureType->m_flags & 1)) && World::QueryObjectVisible(unit->m_worldObject) && (!(unit->m_obj->m_type & TYPE_PLAYER) || !static_cast<CGPlayer_C*>(unit)->IsCommentatorUberOrInArena())) {
             NearestUnitData* data = s_nearestUnits.New();
             data->m_distanceSq = distanceSq;
             data->m_guid = guid;
-            data->m_inFront = inFront;
+            data->m_inFront = TabTarget::SortGroup(inFront, byDistance);
         }
     }
 
@@ -5257,6 +5253,7 @@ void TargetNearestEnemy(int32_t reverse, int32_t type) {
             }
 
             qsort(s_nearestUnits.m_data, s_nearestUnits.m_count, sizeof(NearestUnitData), QSortCompareNearestUnit);
+            s_nearestIndex = TabTarget::FirstIndex(s_nearestUnits.m_count, s_nearestUnits.m_data[0].m_guid == CGGameUI::m_lockedTarget, TargetsByDistance(type));
             s_nearestSortTime = OsGetAsyncTimeMs();
 
             if (!s_nearestSortTime) {

@@ -39,6 +39,8 @@ CVar* g_scriptProfileCVar;
 // STATIC: 0x00BD08F0
 CVar* g_deselectOnClickCVar;
 
+CVar* g_targetNearestByDistanceCVar;
+
 // STATIC: 0x00BD08F4
 CVar* g_cvAutoInteract;
 
@@ -458,6 +460,7 @@ bool CVarHandler_threatWarning(CVar* var, const char* oldValue, const char* valu
 // OFFSET: 0x0051D9B0
 void CGGameUI::RegisterGameCVars() {
     g_deselectOnClickCVar = CVar::Register("deselectOnClick", "Clear the target when clicking on terrain", 0x10, "1", nullptr, CATEGORY_GAME, false, nullptr, false);
+    g_targetNearestByDistanceCVar = CVar::Register("targetNearestByDistance", "Tab picks enemies nearest first, from a wider area ahead", 0x10, "0", nullptr, CATEGORY_GAME, false, nullptr, false);
     g_cvAutoInteract = CVar::Register("autoInteract", "Toggles auto-move to interact target", 0x10, s_locale == 1 ? "1" : "0", AutoInteractStateChangedCallback, CATEGORY_GAME, false, nullptr, false);
     g_autoStandCVar = CVar::Register("autoStand", "Automatically stand when needed", 0x10, "1", nullptr, CATEGORY_GAME, false, nullptr, false);
     g_autoDismountCVar = CVar::Register("autoDismount", "Automatically dismount when needed", 0x10, "1", nullptr, CATEGORY_GAME, false, nullptr, false);

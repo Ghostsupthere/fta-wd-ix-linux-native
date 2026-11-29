@@ -84,6 +84,7 @@ extern CVar* s_cvCombatLogPeriodicSpells;
 extern CVar* g_petMeleeDamageCVar;
 extern CVar* g_petSpellDamageCVar;
 extern CVar* g_deselectOnClickCVar;
+extern CVar* g_targetNearestByDistanceCVar;
 extern CVar* g_scriptProfileCVar;
 extern CVar* g_taintLogCVar;
 extern CVar* g_guildMemberNotifyCVar;

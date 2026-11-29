@@ -241,6 +241,18 @@ if M then
     end
 end
 
+-- General > Targeting ----------------------------------------------------------------------------------------
+-- A setting of the game itself, so it is offered only where the game has it.
+if GetCVar and GetCVar("targetNearestByDistance") ~= nil then
+    register("targeting.byDistance", {
+        name = "Tab targets by distance", type = "toggle", default = false, category = "General", group = "Tab targeting",
+        desc = "Tab picks enemies from nearest to farthest and looks over a wider area ahead. When off, enemies straight ahead come first.",
+        keywords = "tab target nearest enemy distance closest order cycle",
+        localGet = function() return GetCVar("targetNearestByDistance") == "1" end,
+        localSet = function(on) SetCVar("targetNearestByDistance", on and "1" or "0") end,
+    })
+end
+
 -- The old Interface Options pages open the new window instead. -------------------------------------------------
 local function open(section) return function() if addon.Settings then addon.Settings:Open(section) end end end
 L.OpenOptions = open("Action Bars")

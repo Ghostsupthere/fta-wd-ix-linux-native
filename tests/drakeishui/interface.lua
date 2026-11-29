@@ -24,7 +24,7 @@ function SetActionBarToggles(...) if applyNow then toggles = { ... } end; setCal
 function MultiActionBar_Update() multiUpdates = multiUpdates + 1 end
 local gridUpdates = 0
 function MultiActionBar_UpdateGridVisibility() gridUpdates = gridUpdates + 1 end
-local cvars = { alwaysShowActionBars = "0" }
+local cvars = { alwaysShowActionBars = "0", targetNearestByDistance = "0" }
 function GetCVar(name) return cvars[name] end
 function SetCVar(name, value) cvars[name] = value end
 local slot = CreateFrame("Button", "MultiBarBottomLeftButton1", UIParent)
@@ -133,6 +133,13 @@ InterfaceOptionsActionBarsPanelRight = box
 assert(S:Set("layout.right.shown", false) and box.value == "0" and box.checked == false)
 assert(S:Set("layout.right.shown", true) and box.value == "1" and box.checked == true)
 InterfaceOptionsActionBarsPanelRight = nil
+
+-- Tab targeting is the game's own setting, off until chosen.
+assert(S:Get("targeting.byDistance") == false)
+assert(S:Set("targeting.byDistance", true) and cvars.targetNearestByDistance == "1")
+assert(S:Get("targeting.byDistance") == true)
+cvars.targetNearestByDistance = "0"
+assert(S:Get("targeting.byDistance") == false, "did not follow a change made with /console")
 
 -- Old openers now open the settings window; the Interface page is only a pointer.
 addon.Layout:OpenOptions()

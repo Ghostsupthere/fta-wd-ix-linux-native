@@ -517,6 +517,7 @@ local unitTitles={player="Player",target="Target",targettarget="Target of Target
 local unitText={font=true,size=true,outline=true,align=true,healthColor=true,powerColor=true}
 local function route(option)
     local id, category, group=option.id,option.category,option.group
+    if id:match("^targeting%.") then return category,"Targeting",nil,group end
     if category=="General" then return category,"Appearance and Fonts",nil,group end
     if category=="Nameplates" then return category,option.page or "General",nil,group end
     if id:match("^scale%.") then return category,"Element Scale",nil,group end
