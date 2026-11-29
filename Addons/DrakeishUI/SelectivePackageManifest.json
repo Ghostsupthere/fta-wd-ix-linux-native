@@ -27,8 +27,8 @@
     },
     {
       "path": "appearance.lua",
-      "size": 10467,
-      "sha256": "e1081209effc09d907a16a99d4930214545fee4d1ca8486209cdec8c02ed97fb",
+      "size": 12322,
+      "sha256": "6f1791a914b97688e6587c2897fc071058b10401680248945fb8cb41b4c60be8",
       "source": "fta-tweaks"
     },
     {
@@ -9381,8 +9381,8 @@
     },
     {
       "path": "unit_values.lua",
-      "size": 15087,
-      "sha256": "f1cda75cbf891b345ad4f9d1787c52a5b36c9ac01959148a83a3d845a3b069b3",
+      "size": 15162,
+      "sha256": "b5276777b1c8f83eaf44cf1509b216462fe4cdc7ae9b87ec64ab2b6cd0ce6809",
       "source": "fta-tweaks"
     },
     {

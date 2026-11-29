@@ -111,6 +111,49 @@ assert(chat.message:match("^%[%d%d:%d%d%] Fixture message$"))
 assert(S:Set("layout.minimap.size", 180) and Minimap:GetWidth() == 180)
 assert(S:Set("layout.minimap.size", -1) and Minimap:GetWidth() == 140)
 assert(S:Set("appearance.chat.size", 18) and chat.fontSize == 18)
+-- The stock keybind font is monochrome; it must come out smoothed with appearance on or off.
+local keyParent = CreateFrame("Button", "ActionButton1", UIParent)
+local hotkey = keyParent:CreateFontString("ActionButton1HotKey")
+ActionButton1HotKey = hotkey
+-- The shared mock does not keep the font name or flags.
+function hotkey:SetFont(font, size, flags) self.font, self.fontSize, self.flags = font, size, flags; return true end
+function hotkey:GetFont() return self.font, self.fontSize, self.flags end
+function hotkey:SetTextColor(r, g, b) self.color = { r, g, b } end
+hotkey.SetVertexColor = hotkey.SetTextColor
+function hotkey:GetTextColor() return self.color[1], self.color[2], self.color[3], 1 end
+hotkey:SetTextColor(.6, .6, .6)
+local function keyColor(r, g, b)
+    local c = hotkey.color
+    return c[1] == r and c[2] == g and c[3] == b
+end
+hotkey:SetFont("Fonts\\ARIALN.TTF", 12, "OUTLINE, THICKOUTLINE, MONOCHROME")
+assert(S:Set("appearance.font", "expressway"))
+local _, keySize, keyFlags = hotkey:GetFont()
+assert(keySize == 12 and keyFlags == "OUTLINE", tostring(keyFlags))
+assert(S:Set("appearance.enabled", false))
+local keyFont, _, offFlags = hotkey:GetFont()
+assert(keyFont == "Fonts\\ARIALN.TTF" and offFlags == "OUTLINE", tostring(offFlags))
+assert(S:Set("appearance.enabled", true))
+-- A colour preset must survive the game colouring the text again, except for out-of-range red.
+assert(S:Set("appearance.actions.color", "gold") and keyColor(1, .82, 0))
+hotkey:SetVertexColor(.6, .6, .6)
+assert(keyColor(1, .82, 0), "preset lost after range check")
+hotkey:SetVertexColor(1, .1, .1)
+assert(keyColor(1, .1, .1), "out-of-range red lost")
+hotkey:SetVertexColor(.6, .6, .6)
+assert(keyColor(1, .82, 0))
+assert(S:Set("appearance.actions.color", "white") and keyColor(1, 1, 1))
+hotkey:SetTextColor(.6, .6, .6)
+assert(keyColor(1, 1, 1))
+assert(S:Set("appearance.actions.color", "current") and keyColor(.6, .6, .6), "stock colour not restored")
+hotkey:SetVertexColor(.2, .3, .4)
+assert(keyColor(.2, .3, .4), "colour still forced after preset off")
+-- A specific colour (health and power numbers) releases the preset.
+assert(S:Set("appearance.actions.color", "gold"))
+addon.Appearance:ReleaseColor(hotkey)
+hotkey:SetTextColor(.1, .2, .3)
+assert(keyColor(.1, .2, .3))
+assert(S:Set("appearance.actions.color", "current"))
 assert(S:Set("chat.enabled", false))
 assert(chat.fading and combat.fading and chat.lines == 128 and MinimalChatAnchor:GetWidth() == 300)
 

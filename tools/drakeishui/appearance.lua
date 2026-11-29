@@ -62,6 +62,9 @@ local function state(fs)
     if not originals[fs] then
         local font,size,flags=fs:GetFont()
         if not font then return end
+        -- The stock keybind font is monochrome, which has no edge smoothing and
+        -- looks ragged. Treat its original style as a thin smoothed outline.
+        if flags and flags:find("MONOCHROME") then flags="OUTLINE" end
         local x,y
         if fs.GetShadowOffset then x,y=fs:GetShadowOffset() end
         local r,g,b,alpha
@@ -105,21 +108,68 @@ function A:ApplyFont(fs,group,font,size,flags,cap,roleSize)
     return size
 end
 
+local function overrideColor(group,unit)
+    if not cfg.enabled then return end
+    if unit and cfg.class and UnitIsPlayer(unit) then
+        local _,class=UnitClass(unit)
+        local c=RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+        if c then return c.r,c.g,c.b end
+    end
+    local mode=cfg[group..".color"]
+    if mode=="white" then return 1,1,1
+    elseif mode=="gold" then return 1,.82,0
+    elseif mode=="custom" then
+        local c=cfg[group..".customColor"]
+        return c[1],c[2],c[3]
+    end
+end
+
+local function paint(fs,old,r,g,b,alpha)
+    old.painting=true
+    if alpha then fs:SetTextColor(r,g,b,alpha) else fs:SetTextColor(r,g,b) end
+    old.painting=nil
+end
+
+-- The game and other addon code colour these again after we do (the keybind range
+-- check every 0.2s, party and target frames on their updates), so paint after them.
+local keptGroups={actions=true,units=true}
+local function keepColor(fs,old)
+    if old.hooked then return end
+    old.hooked=true
+    local function after(self,r,g,b,alpha)
+        if old.painting or not old.keep or not r then return end
+        -- Remember their colour for when the preset is turned off.
+        old.r,old.g,old.b,old.alpha=r,g,b,alpha or 1
+        local nr,ng,nb=overrideColor(old.keep,old.keepUnit)
+        if not nr then old.painted=nil;return end
+        old.painted=true
+        -- An out-of-range keybind stays red.
+        if old.keep=="actions" and r>.9 and g<.2 and b<.2 then return end
+        paint(self,old,nr,ng,nb,old.alpha)
+    end
+    hooksecurefunc(fs,"SetTextColor",after)
+    hooksecurefunc(fs,"SetVertexColor",after)
+end
+
 function A:ApplyColor(fs,group,unit)
     local old=state(fs)
     if not old or not old.r then return end
-    local mode=cfg.enabled and cfg[group..".color"]
-    if unit and cfg.enabled and cfg.class and UnitIsPlayer(unit) then
-        local _,class=UnitClass(unit)
-        local c=RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
-        if c then fs:SetTextColor(c.r,c.g,c.b);old.painted=true;return end
+    if keptGroups[group] then old.keep,old.keepUnit=group,unit end
+    local r,g,b=overrideColor(group,unit)
+    if r then
+        if keptGroups[group] then keepColor(fs,old) end
+        paint(fs,old,r,g,b)
+        old.painted=true
+    elseif old.painted then
+        old.painted=nil
+        paint(fs,old,old.r,old.g,old.b,old.alpha or 1)
     end
-    if mode=="white" then fs:SetTextColor(1,1,1)
-    elseif mode=="gold" then fs:SetTextColor(1,.82,0)
-    elseif mode=="custom" then fs:SetTextColor(unpack(cfg[group..".customColor"]))
-    elseif old.painted then fs:SetTextColor(old.r,old.g,old.b,old.alpha or 1);old.painted=nil;return
-    else return end
-    old.painted=true
+end
+
+-- For text that has its own, more specific colour option.
+function A:ReleaseColor(fs)
+    local old=originals[fs]
+    if old then old.keep,old.painted=nil,nil end
 end
 
 function A:GetAccent()
@@ -190,6 +240,8 @@ local function owners()
         stylize(_G[row[1].."TextureFrameName"],"units",row[2])
         stylize(_G[row[1].."Name"],"units",row[2])
     end
+    -- Colour only: the player's name keeps its own font.
+    if PlayerName then A:ApplyColor(PlayerName,"units","player") end
     for i=1,4 do
         local party=_G["CustomPartyFrame"..i]
         if party then

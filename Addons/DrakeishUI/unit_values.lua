@@ -200,7 +200,9 @@ local function paint(entry, key, style, unit, blocked)
     local r,g,b
     if color then r,g,b=color.r,color.g,color.b end
     if look.r~=r or look.g~=g or look.b~=b or look.changed==nil then
-        if color then fs:SetTextColor(r,g,b)
+        if color then
+            if appearance then appearance:ReleaseColor(fs) end
+            fs:SetTextColor(r,g,b)
         else
             fs:SetTextColor(1,1,1)
             if appearance then appearance:ApplyColor(fs,"units") end
