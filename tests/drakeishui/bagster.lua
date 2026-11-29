@@ -410,4 +410,33 @@ assert(not module.frames[1].qualityFilter:IsShown())
 assert(not addon:IsUnusableItemTintEnabled())
 assert(S:Set("bagster.glow.unusable", true)); settle()
 assert(addon:IsUnusableItemTintEnabled())
+-- Sell Scrap asks first, sells only on Sell, and never uses an item once the merchant has gone.
+local scrapButton = assert(DrakeishUI_BagsterBagSellScrapBtn, "no Sell Scrap button")
+local popup = assert(StaticPopupDialogs.DRAGONUI_CONFIRM_SELL_SCRAP)
+local used, asked, said = {}, {}, {}
+UseContainerItem = function(bag, slot) used[#used + 1] = bag .. ":" .. slot end
+StaticPopup_Show = function(which, ...) asked[#asked + 1] = { which, ... } end
+local realPrint, realInfo, realContainerID = print, GetItemInfo, GetContainerItemID
+print = function(message) said[#said + 1] = message end
+MerchantFrame = new("Frame", "MerchantFrame")
+GetItemInfo = function() return "Broken Tusk", link, 0, 1, 1, "Miscellaneous", "Junk", 20, "", "Interface\\Icons\\X", 25 end
+local function click() run(scrapButton, "OnClick") end
+MerchantFrame:Hide(); click()
+assert(#asked == 0 and #used == 0 and said[#said]:find("merchant window", 1, true), "asked without a merchant")
+MerchantFrame:Show(); click()
+assert(#used == 0, "sold before the answer")
+assert(#asked == 1 and asked[1][1] == "DRAGONUI_CONFIRM_SELL_SCRAP" and asked[1][2] == 3, "wrong question")
+assert(asked[1][3]:find("75c", 1, true), "wrong value: " .. asked[1][3])
+popup.OnAccept()
+assert(table.concat(used, " ") == "0:1 1:1 2:1", "sold " .. table.concat(used, " "))
+local dialog = new("Frame"); popup.OnUpdate(dialog); assert(dialog:IsShown())
+MerchantFrame:Hide(); popup.OnUpdate(dialog); assert(not dialog:IsShown(), "question outlived the merchant")
+used = {}; popup.OnAccept(); assert(#used == 0, "used items with no merchant")
+MerchantFrame:Show()
+GetContainerItemID = function() end
+asked = {}; click()
+assert(#asked == 0 and said[#said]:find("No scrap", 1, true), "asked with nothing to sell")
+popup.OnAccept(); assert(#used == 0)
+print, GetItemInfo, GetContainerItemID = realPrint, realInfo, realContainerID
+print("Sell Scrap: asks first, sells on Sell, nothing without a merchant")
 print("Bagster: takes over the bags, bank and guild bank open and close, and its settings reach it")

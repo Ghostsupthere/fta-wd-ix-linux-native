@@ -1638,14 +1638,19 @@ local function FormatMoney(copper)
     end
 end
 
-local function SellScrapItems()
-    if not MerchantFrame or not MerchantFrame:IsShown() then
-        print("|cffff9900DragonUI|r: " .. T("Open a merchant window first to sell scrap items.", "Open a merchant window first to sell scrap items."))
-        return
-    end
+local function Say(message)
+    print("|cffff9900DragonUI|r: " .. message)
+end
 
-    local soldCount = 0
-    local totalValue = 0
+local function MerchantIsOpen()
+    if MerchantFrame and MerchantFrame:IsShown() then return true end
+    Say(T("Open a merchant window first to sell scrap items.", "Open a merchant window first to sell scrap items."))
+    return false
+end
+
+-- Every gray item in the bags that a merchant will buy, quest items excepted.
+local function FindScrap()
+    local slots, totalValue = {}, 0
 
     for bag = 0, 4 do
         for slot = 1, GetContainerNumSlots(bag) do
@@ -1654,25 +1659,62 @@ local function SellScrapItems()
                 local _, _, quality, _, iType, _, _, _, _, _, sellPrice = GetItemInfo(itemID)
                 if quality == 0 and iType and iType ~= "Quest" and sellPrice and sellPrice > 0 then
                     local stackCount = select(2, GetContainerItemInfo(bag, slot)) or 1
-                    UseContainerItem(bag, slot)
-                    soldCount = soldCount + 1
+                    slots[#slots + 1] = { bag, slot }
                     totalValue = totalValue + (sellPrice * stackCount)
                 end
             end
         end
     end
 
-    if soldCount > 0 then
-        print("|cffff9900DragonUI|r: " .. string.format(T("Sold %d scrap item(s) for %s.", "Sold %d scrap item(s) for %s."), soldCount, FormatMoney(totalValue)))
-    else
-        print("|cffff9900DragonUI|r: " .. T("No scrap items to sell.", "No scrap items to sell."))
+    return slots, totalValue
+end
+
+-- Looks at the bags and the merchant again: using a bag item with no merchant open would not sell it.
+local function SellConfirmedScrap()
+    if not MerchantIsOpen() then return end
+
+    local slots, totalValue = FindScrap()
+    if #slots == 0 then
+        Say(T("No scrap items to sell.", "No scrap items to sell."))
+        return
     end
+
+    for _, item in ipairs(slots) do
+        UseContainerItem(item[1], item[2])
+    end
+    Say(string.format(T("Sold %d scrap item(s) for %s.", "Sold %d scrap item(s) for %s."), #slots, FormatMoney(totalValue)))
+end
+
+StaticPopupDialogs["DRAGONUI_CONFIRM_SELL_SCRAP"] = {
+    text = T("Sell %d gray item(s) in your bags for %s?", "Sell %d gray item(s) in your bags for %s?"),
+    button1 = T("Sell", "Sell"),
+    button2 = CANCEL,
+    OnAccept = SellConfirmedScrap,
+    OnUpdate = function(self)
+        if not MerchantFrame or not MerchantFrame:IsShown() then self:Hide() end
+    end,
+    timeout = 0,
+    whileDead = true,
+    hideOnEscape = true,
+    preferredIndex = 3,
+}
+
+local function SellScrapItems()
+    if not MerchantIsOpen() then return end
+
+    local slots, totalValue = FindScrap()
+    if #slots == 0 then
+        Say(T("No scrap items to sell.", "No scrap items to sell."))
+        return
+    end
+
+    StaticPopup_Show("DRAGONUI_CONFIRM_SELL_SCRAP", #slots, FormatMoney(totalValue))
 end
 
 local function CreateSellScrapButton(name, parent, scale)
     local function BuildTooltipLines()
         return {
-            T("Click to sell all gray (poor) items to vendor.", "Click to sell all gray (poor) items to vendor."),
+            T("Click to sell all gray (poor) items to vendor. It asks first.", "Click to sell all gray (poor) items to vendor. It asks first."),
             T("A merchant window must be open.", "A merchant window must be open.")
         }
     end

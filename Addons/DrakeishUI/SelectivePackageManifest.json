@@ -8787,8 +8787,8 @@
     },
     {
       "path": "modules/bagsort.lua",
-      "size": 87909,
-      "sha256": "4c69cea5aed08f6a934a6edff5ca33aa4e9444e7d075594e38c9bd442d3ae994",
+      "size": 89115,
+      "sha256": "af379e52112e24773eb7715468e6ef0abfe9adbc0814a479cc3abb1e2d7d5329",
       "source": "upstream-bagster"
     },
     {
