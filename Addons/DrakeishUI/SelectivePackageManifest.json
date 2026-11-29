@@ -3,8 +3,8 @@
   "files": [
     {
       "path": "DrakeishUI.toc",
-      "size": 2140,
-      "sha256": "f920b7d6c45c1c38b99ea4fbd12a53530ada70da90d55ac3a48331229a88d7a4",
+      "size": 2159,
+      "sha256": "496ced66e0a134379b527193f19a5cb2f56107d70943c0983f945562fb598dda",
       "source": "windows"
     },
     {
@@ -5552,6 +5552,36 @@
       "source": "upstream-media"
     },
     {
+      "path": "assets/UnitFrameLineGlow.tga",
+      "size": 524332,
+      "sha256": "9d48dded97133960274d1e4f09a981c11646bf3c4c8b79af5eb2210ed71d9f9a",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/UnitFrameLines.tga",
+      "size": 524332,
+      "sha256": "0a3aac568b51ba19ab814ed1b865513cc727fb256400ef31e4b68e5cd9eb815c",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/UnitFrameRing.tga",
+      "size": 262188,
+      "sha256": "203f8029d3d940ebd87cbd49e192651530296ab2715c46d34745e28f3d5261e8",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/UnitFrameRingGlow.tga",
+      "size": 262188,
+      "sha256": "227f83ac228a27de50b8c74cd88cb9711e7a2b1bca3967b35a6e35d0cc0110ad",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/UnitFrameShadow.tga",
+      "size": 524332,
+      "sha256": "0005995614b384a3aeb3d67ff2e5a915d4d6c1cb74e8b7fbcefa42997230a1bd",
+      "source": "fta-tweaks"
+    },
+    {
       "path": "assets/WorldMap/mapfilter.blp",
       "size": 44864,
       "sha256": "cff91ec5c828d926a8457fe866d398bc65daa8654f74673ff58e65f87b43038c",
@@ -7749,8 +7779,8 @@
     },
     {
       "path": "modules/DragonflightUI/Modules/Unitframe.lua",
-      "size": 103209,
-      "sha256": "363f65e3ba0eda21cde307d2eb54f9d67b69c94d40f34b10c1a97458d50dfe97",
+      "size": 103207,
+      "sha256": "412ae2906862e2128727f415806fc431191beac1562bf28fd9d2e6b686913bc1",
       "source": "windows"
     },
     {
@@ -7761,8 +7791,8 @@
     },
     {
       "path": "modules/DragonflightUI/Modules/partyglow.lua",
-      "size": 8210,
-      "sha256": "46fe0602139a906bf489303ad0f7715b4be66c74523550a564f1b9090bd8c9d0",
+      "size": 8499,
+      "sha256": "269234f93c50fc9b61f5e366f801e2c657b7a33bf0089019e2e5649b425dfaad",
       "source": "windows"
     },
     {
@@ -9357,8 +9387,8 @@
     },
     {
       "path": "stock_unit_bar_sizes.lua",
-      "size": 14344,
-      "sha256": "ae09e2427b949af38eb0fb0c17c7b8942c2b0eeaa05c3b07b8cf67d0059cb8f9",
+      "size": 22702,
+      "sha256": "45ed2fa8c7e9dd53909bb563ad48f37235a2f526997f79f0a19761f60e44967f",
       "source": "fta-tweaks"
     },
     {
@@ -9369,14 +9399,20 @@
     },
     {
       "path": "unit_bar_sizes.lua",
-      "size": 9851,
-      "sha256": "a424c8c683ac1bc34bf40f8e05f58fc7fbebeb9a2d77b290a169ddc03acb808d",
+      "size": 21574,
+      "sha256": "010b412f877fcd004296498a7bbb336879badff74793a7453f9b727e5eb44556",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "unit_frame_art.lua",
+      "size": 13652,
+      "sha256": "c082fc999dec5264c5e507425289bff5e8e63735d184450b31282ad726049c3c",
       "source": "fta-tweaks"
     },
     {
       "path": "unit_portraits.lua",
-      "size": 9351,
-      "sha256": "d18d4c618f71e860100524a348f83a24a1b2062593602232ee32eedbe54c7e55",
+      "size": 14460,
+      "sha256": "fdbca59815f5387e3d3a600b7f5d80aa5edeacbfa9532f347c400e8eca63c982",
       "source": "fta-tweaks"
     },
     {
@@ -9485,7 +9521,7 @@
     "Talents": 58504040,
     "UI": 9169678,
     "WorldMap": 5794536,
-    "assets": 21128760,
+    "assets": 23226132,
     "fallbacks": 8264568,
     "libs": 994140,
     "modules": 7216060

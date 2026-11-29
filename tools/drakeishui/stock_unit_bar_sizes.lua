@@ -2,11 +2,14 @@ local _, addon = ...
 local S, B = addon.Settings, addon.UnitBarSizes
 local dimensionKeys = {"healthWidth", "healthHeight", "powerWidth", "powerHeight"}
 local layouts = {
-    {group="player", frame="PlayerFrame", portrait="PlayerPortrait", side="left", method="ChangePlayerframe"},
-    {group="target", frame="TargetFrame", portrait="TargetFramePortrait", side="right", method="ChangeTargetFrame"},
+    {group="player", frame="PlayerFrame", portrait="PlayerPortrait", side="left", method="ChangePlayerframe",
+        widen="PlayerName"},
+    {group="target", frame="TargetFrame", portrait="TargetFramePortrait", side="right", method="ChangeTargetFrame",
+        widen="TargetFrameTextureFrameName"},
     {group="targettarget", frame="TargetFrameToT", portrait="TargetFrameToTPortrait", side="left",
         method="ChangeToT", power="DragonflightUIToTManaBar", name="TargetFrameToTTextureFrameName"},
-    {group="focus", frame="FocusFrame", portrait="FocusFramePortrait", side="right", method="ChangeFocusFrame"},
+    {group="focus", frame="FocusFrame", portrait="FocusFramePortrait", side="right", method="ChangeFocusFrame",
+        widen="FocusFrameTextureFrameName"},
     {group="focustarget", frame="FocusFrameToT", portrait="FocusFrameToTPortrait", side="left",
         method="ChangeFocusToT", name="FocusFrameToTTextureFrameName"},
     {group="pet", frame="PetFrame", portrait="PetPortrait", side="left", method="ChangePetFrame", name="PetName"},
@@ -35,6 +38,17 @@ local function restore(region, baseline)
     for _, point in ipairs(baseline.points) do region:SetPoint(unpack(point)) end
 end
 
+-- A region's rectangle and texture coordinates, measured from where the health bar's
+-- portrait-side top corner sits at stock size. Relative, so moving the frame is harmless.
+local function artRect(entry, frame, source)
+    local fl, ft = frame:GetLeft(), frame:GetTop()
+    local l, r, t, b = source:GetLeft(), source:GetRight(), source:GetTop(), source:GetBottom()
+    if not (entry.origin and fl and ft and l and r and t and b) or r <= l or t <= b then return end
+    local ox, oy = fl + entry.origin[1], ft + entry.origin[2]
+    local ulx, uly, _, lly, urx = source:GetTexCoord()
+    return {left = l - ox, right = r - ox, top = t - oy, bottom = b - oy, u0 = ulx, u1 = urx, v0 = uly, v1 = lly}
+end
+
 local function addEdge(entry, source, portrait, right)
     local left, rightEdge = source:GetLeft(), source:GetRight()
     local base = entry.portraitBase
@@ -44,9 +58,15 @@ local function addEdge(entry, source, portrait, right)
         if cut then cut = cut + (right and -4 or 4) end
     end
     local path = source:GetTexture()
+    local art = entry.metrics and entry.arts[source]
     if not cut or not left or not rightEdge or rightEdge <= left or not path or path == "" then return end
     local width = rightEdge - left
-    local split = math.min(1, math.max(0, (cut - left) / width))
+    local split = (cut - left) / width
+    if art then
+        width = art.right - art.left
+        split = ((right and -entry.cutD or entry.cutD) - art.left) / width
+    end
+    split = math.min(1, math.max(0, split))
     if split <= 0 or split >= 1 then return end
     local ulx, uly, llx, lly, urx, ury, lrx, lry = source:GetTexCoord()
     local function between(a, b) return a + (b - a) * split end
@@ -61,7 +81,11 @@ local function addEdge(entry, source, portrait, right)
     local scale = entry.scale or 1
     local scaled = scale ~= 1 and base and base.cx and source:GetTop()
     local ox, oy
-    if scaled then
+    local height = art and art.top - art.bottom or source:GetHeight()
+    if scaled and art then
+        ox = ((right and art.right or art.left) - entry.portraitRel[1]) * scale
+        oy = (art.top - entry.portraitRel[2]) * scale
+    elseif scaled then
         ox = ((right and rightEdge or left) - (base.left + base.right) / 2) * scale
         oy = (source:GetTop() - (base.top + base.bottom) / 2) * scale
     end
@@ -69,12 +93,12 @@ local function addEdge(entry, source, portrait, right)
         slice:SetTexCoord(between(ulx, urx), between(uly, ury), between(llx, lrx), between(lly, lry), urx, ury, lrx, lry)
         if scaled then slice:SetPoint("TOPRIGHT", portrait, "CENTER", ox, oy)
         else slice:SetPoint("TOPRIGHT", source, "TOPRIGHT") end
-        slice:SetSize(width * (1 - split) * (scaled and scale or 1), source:GetHeight() * (scaled and scale or 1))
+        slice:SetSize(width * (1 - split) * (scaled and scale or 1), height * (scaled and scale or 1))
     else
         slice:SetTexCoord(ulx, uly, llx, lly, between(ulx, urx), between(uly, ury), between(llx, lrx), between(lly, lry))
         if scaled then slice:SetPoint("TOPLEFT", portrait, "CENTER", ox, oy)
         else slice:SetPoint("TOPLEFT", source, "TOPLEFT") end
-        slice:SetSize(width * split * (scaled and scale or 1), source:GetHeight() * (scaled and scale or 1))
+        slice:SetSize(width * split * (scaled and scale or 1), height * (scaled and scale or 1))
     end
     slice:SetAlpha(entry.hidden[source] or source:GetAlpha())
     if source.GetVertexColor then slice:SetVertexColor(source:GetVertexColor()) end
@@ -82,8 +106,15 @@ local function addEdge(entry, source, portrait, right)
     return slice
 end
 
+-- The frame art module draws this frame itself (the player frame, from separate parts).
+local function ownArt(spec)
+    local art = spec.frame == "PlayerFrame" and addon.FrameArt
+    if art and art:Active() then return art end
+end
+
 local function artSources(spec, frame)
     local result, seen = {}, {}
+    if ownArt(spec) then return result end
     local function add(texture)
         if texture and texture.GetTexture and not seen[texture] then
             result[#result + 1], seen[texture] = texture, true
@@ -101,29 +132,83 @@ local function artSources(spec, frame)
     return result
 end
 
+local function hidePool(pool)
+    for _, texture in ipairs(pool) do texture:Hide() end
+end
+
+-- Grid cells covering the rest of one art layer (everything past the portrait piece).
+local function addCells(entry, source, health, right)
+    local pool = entry.cells[source]
+    if not pool then
+        pool = {}
+        entry.cells[source] = pool
+    end
+    B:PlaceCells(pool, B:SliceCells(entry.arts[source], entry.metrics), source:GetParent(),
+        source:GetDrawLayer(), source:GetTexture(), health, right and "right" or "left")
+    for i = 1, pool.used do
+        local texture = pool[i]
+        texture:SetAlpha(entry.hidden[source] or source:GetAlpha())
+        if source.GetVertexColor then texture:SetVertexColor(source:GetVertexColor()) end
+        if source:IsShown() then texture:Show() else texture:Hide() end
+    end
+    return pool
+end
+
+-- The addon tints the frame art red in combat; the pieces standing in for it must follow.
+local function followTint(entry, source)
+    if entry.tinted[source] or not source.SetVertexColor then return end
+    entry.tinted[source] = true
+    hooksecurefunc(source, "SetVertexColor", function(_, r, g, b, a)
+        if not entry.active or entry.hidden[source] == nil then return end
+        -- The tint sets alpha too, which would bring the replaced art back.
+        source:SetAlpha(0)
+        local slice, pool = entry.slices[source], entry.cells[source]
+        if slice then slice:SetVertexColor(r, g, b, a or 1) end
+        if pool then
+            for i = 1, pool.used do pool[i]:SetVertexColor(r, g, b, a or 1) end
+        end
+    end)
+end
+
 local function enableArt(entry, spec, frame, health, power)
-    if not entry.healthBacking then entry.healthBacking = B:CreateBacking(health) end
-    if power and not entry.powerBacking then entry.powerBacking = B:CreateBacking(power) end
-    entry.healthBacking:Show()
-    if entry.powerBacking then entry.powerBacking:Show() end
     local portrait = _G[spec.portrait or spec.frame .. "Portrait"] or frame.portrait
+    local right = spec.side == "right"
+    local gridded = false
     for _, source in ipairs(artSources(spec, frame)) do
-        -- Keep the original-sized portrait side of the composite; the bars get
-        -- neutral backings so the straight pieces can use independent lengths.
-        local keep = addEdge(entry, source, portrait, spec.side == "right")
-        if keep or not portrait or source == _G[spec.frame .. "NameBackground"] then
+        local nameStrip = source == _G[spec.frame .. "NameBackground"]
+        -- The portrait end keeps its shape; the rest is rebuilt around the resized bars.
+        local keep = addEdge(entry, source, portrait, right)
+        if keep and not nameStrip and entry.metrics and entry.arts[source] then
+            followTint(entry, source)
+            if addCells(entry, source, health, right).used > 0 then gridded = true end
+        elseif entry.cells[source] then
+            hidePool(entry.cells[source])
+        end
+        if keep or not portrait or nameStrip then
             if entry.hidden[source] == nil then entry.hidden[source] = source:GetAlpha() end
             source:SetAlpha(0)
         end
     end
+    if ownArt(spec) then gridded = true end
+    -- Plain backings only where there is no frame art to stretch.
+    if not gridded then
+        if not entry.healthBacking then entry.healthBacking = B:CreateBacking(health) end
+        if power and not entry.powerBacking then entry.powerBacking = B:CreateBacking(power) end
+    end
+    if entry.healthBacking then
+        if gridded then entry.healthBacking:Hide() else entry.healthBacking:Show() end
+    end
+    if entry.powerBacking then
+        if gridded then entry.powerBacking:Hide() else entry.powerBacking:Show() end
+    end
 end
 
 local function resetArt(entry)
-    if not entry.healthBacking then return end
-    entry.healthBacking:Hide()
+    if entry.healthBacking then entry.healthBacking:Hide() end
     if entry.powerBacking then entry.powerBacking:Hide() end
     for source, alpha in pairs(entry.hidden) do source:SetAlpha(alpha) end
     for _, slice in pairs(entry.slices) do slice:Hide() end
+    for _, pool in pairs(entry.cells) do hidePool(pool) end
     wipe(entry.hidden)
 end
 
@@ -137,6 +222,58 @@ local function portraitScale(group)
     local value = S:Get("unit." .. group .. ".portraitScale")
     if type(value) ~= "number" or value <= 0 then return 1 end
     return value / 100
+end
+
+local function deactivate(entry, spec, frame, health)
+    restore(health, entry.health)
+    if entry.primary and entry.power then restore(entry.primary, entry.power) end
+    if entry.name then restore(entry.name, entry.nameLayout) end
+    if entry.widen then entry.widen.region:SetWidth(entry.widen.width) end
+    if entry.portraitMoved and entry.portraitBase then
+        restore(_G[spec.portrait], entry.portraitBase.layout)
+        entry.portraitMoved = nil
+    end
+    frame:SetHitRectInsets(unpack(entry.insets))
+    resetArt(entry)
+    entry.active = nil
+    entry.revision = entry.revision + 1
+    local own = ownArt(spec)
+    if own then own:Apply() end
+end
+
+-- Where the stock layout puts the health bar and each art layer, for the grid.
+local function captureArt(entry, spec, frame, health)
+    entry.origin, entry.cutD, entry.portraitRel = nil, nil, nil
+    entry.arts = {}
+    local right, base = spec.side == "right", entry.portraitBase
+    local fl, ft = frame:GetLeft(), frame:GetTop()
+    local top = health:GetTop()
+    local x
+    if right then x = health:GetRight() else x = health:GetLeft() end
+    if not (base and fl and ft and top and x) then return end
+    entry.origin = {x - fl, top - ft}
+    entry.portraitRel = {(base.left + base.right) / 2 - x, (base.top + base.bottom) / 2 - top}
+    if right then entry.cutD = x - (base.left - 4) else entry.cutD = base.right + 4 - x end
+    for _, source in ipairs(artSources(spec, frame)) do entry.arts[source] = artRect(entry, frame, source) end
+end
+
+local function barMetrics(entry, spec, power, hw, hh, pw, ph, scale)
+    if not entry.origin then return end
+    local right, base = spec.side == "right", entry.portraitBase
+    local centre = right and -entry.portraitRel[1] or entry.portraitRel[1]
+    -- A health bar anchored to the portrait moves out as the portrait grows.
+    local shift = 0
+    local anchor = entry.health.points[1]
+    if anchor and anchor[2] == _G[spec.portrait or ""] then shift = (base.right - base.left) / 2 * (scale - 1) end
+    local both = power and entry.power
+    return {
+        side = right and "right" or "left", cut = entry.cutD,
+        dcut = centre + (entry.cutD - centre) * scale - shift,
+        gap = entry.gap, pstart = right and -entry.powerX or entry.powerX,
+        base = {hw = entry.health.width, hh = entry.health.height,
+            pw = both and entry.power.width or nil, ph = both and entry.power.height or nil},
+        now = {hw = hw, hh = hh, pw = both and pw or nil, ph = both and ph or nil},
+    }
 end
 
 local function resize(spec, rebuilt)
@@ -157,9 +294,14 @@ local function resize(spec, rebuilt)
     if scale ~= 1 then requested = true end
     if not requested and not (entry and entry.active) then return end
     if not entry then
-        entry = {hidden = {}, slices = {}}
+        entry = {hidden = {}, slices = {}, cells = {}, arts = {}, tinted = {}, revision = 0}
         spec.entry = entry
         frame:HookScript("OnShow", function() resize(spec) end)
+    end
+    -- A frame resized before it had a screen position gets its art measured once it has one.
+    if entry.active and not entry.origin and not rebuilt and entry.portraitBase
+        and frame:GetLeft() and frame:GetTop() and health:GetTop() then
+        deactivate(entry, spec, frame, health)
     end
     if not entry.active or rebuilt then
         entry.health = capture(health)
@@ -195,12 +337,18 @@ local function resize(spec, rebuilt)
         entry.powerX = hx and px and px - hx or 0
         local bottom, top = health:GetBottom(), power and power:GetTop()
         entry.gap = bottom and top and math.max(-2, math.min(12, bottom - top)) or 2
+        local widen = _G[spec.widen or ""]
+        if widen and not entry.active then
+            local width = widen:GetWidth()
+            entry.widen = width and width > 0 and {region = widen, width = width} or nil
+        end
+        captureArt(entry, spec, frame, health)
     end
     if power ~= entry.primary then
         if entry.powerBacking then entry.powerBacking:Hide(); entry.powerBacking = nil end
         entry.primary, entry.power = power, power and capture(power)
     end
-    local hw, hh, pw, ph = B:Dimensions(spec.group, entry.health.width, entry.health.height,
+    local hw, hh, pw, ph = B:LinkedDimensions(spec.group, entry.health.width, entry.health.height,
         entry.power and entry.power.width, entry.power and entry.power.height)
     if not entry.portraitBase then scale = 1 end
     entry.scale = scale
@@ -208,17 +356,7 @@ local function resize(spec, rebuilt)
         or power and entry.power and (pw ~= entry.power.width or ph ~= entry.power.height)
         or scale ~= 1
     if not custom then
-        if not entry.active then return end
-        restore(health, entry.health)
-        if entry.primary and entry.power then restore(entry.primary, entry.power) end
-        if entry.name then restore(entry.name, entry.nameLayout) end
-        if entry.portraitMoved and entry.portraitBase then
-            restore(_G[spec.portrait], entry.portraitBase.layout)
-            entry.portraitMoved = nil
-        end
-        frame:SetHitRectInsets(unpack(entry.insets))
-        resetArt(entry)
-        entry.active = nil
+        if entry.active then deactivate(entry, spec, frame, health) end
         return
     end
 
@@ -233,6 +371,7 @@ local function resize(spec, rebuilt)
         restore(portraitRegion, base.layout)
         entry.portraitMoved = nil
     end
+    entry.metrics = barMetrics(entry, spec, power, hw, hh, pw, ph, scale)
     enableArt(entry, spec, frame, health, power)
     health:ClearAllPoints()
     local first = entry.health.points[1]
@@ -251,6 +390,8 @@ local function resize(spec, rebuilt)
         entry.name:SetPoint("BOTTOMLEFT", health, "TOPLEFT", 0, 1)
         entry.name:SetWidth(hw)
     end
+    -- Names grow with the bar, so a longer frame shows more of them.
+    if entry.widen then entry.widen.region:SetWidth(math.max(30, entry.widen.width + hw - entry.health.width)) end
     local extraW = math.max(0, hw - entry.health.width, entry.power and pw - entry.power.width or 0)
     if base and scale > 1 then extraW = extraW + (base.right - base.left) * (scale - 1) / 2 end
     local extraH = math.max(0, hh - entry.health.height) + math.max(0, entry.power and ph - entry.power.height or 0)
@@ -258,6 +399,44 @@ local function resize(spec, rebuilt)
     if spec.side == "right" then left = left - extraW else right = right - extraW end
     frame:SetHitRectInsets(left, right, top - extraH / 2, bottom - extraH)
     entry.active = true
+    entry.revision = entry.revision + 1
+    local own = ownArt(spec)
+    if own then
+        own:Apply(hw, hh, entry.power and pw, entry.power and ph, scale)
+    end
+end
+
+-- Stretches another art layer (the combat glow) along with a resized frame. source must
+-- sit where it belongs on the stock frame. Returns the pieces to colour and show, or
+-- nothing while the frame is at stock size. The second value changes on every resize.
+function B:ResizedArt(frameName, source)
+    local spec
+    for _, candidate in ipairs(layouts) do
+        if candidate.frame == frameName then spec = candidate; break end
+    end
+    local entry, frame = spec and spec.entry, _G[frameName]
+    if not entry or not entry.active or not entry.metrics or not frame then return end
+    entry.arts[source] = entry.arts[source] or artRect(entry, frame, source)
+    if not entry.arts[source] then return end
+    local health = findBars(frameName, frame)
+    local portrait = _G[spec.portrait or ""] or frame.portrait
+    local right = spec.side == "right"
+    local ring = addEdge(entry, source, portrait, right)
+    if not ring or not health then return end
+    local pool = addCells(entry, source, health, right)
+    local pieces = {ring}
+    for i = 1, pool.used do pieces[#pieces + 1] = pool[i] end
+    return pieces, entry.revision
+end
+
+function B:ResizeRevision(frameName)
+    for _, spec in ipairs(layouts) do
+        if spec.frame == frameName then
+            local entry = spec.entry
+            if entry and entry.active and entry.metrics then return entry.revision end
+            return
+        end
+    end
 end
 
 local function refresh()

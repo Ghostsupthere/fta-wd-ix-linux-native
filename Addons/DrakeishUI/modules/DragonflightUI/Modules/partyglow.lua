@@ -1,3 +1,4 @@
+local _, addon = ...
 -- DragonflightUI Party Combat Glow
 -- This applies combat glow effects to party frames
 
@@ -102,6 +103,13 @@ local function UpdatePartyCombatStatus(frame, unit)
     if UnitThreatSituation(unit) and UnitThreatSituation(unit) > 0 then
         threatGlow:Show()
     else
+        threatGlow:Hide()
+    end
+
+    -- A resized party frame needs the glow cut to its new shape.
+    local sizes = addon and addon.UnitBarSizes
+    if sizes and sizes:PartyFlash(frame, threatGlow:IsShown() and true or false) then
+        attackGlow:Hide()
         threatGlow:Hide()
     end
 end

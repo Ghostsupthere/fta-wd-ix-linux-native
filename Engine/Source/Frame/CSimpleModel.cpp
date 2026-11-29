@@ -496,7 +496,12 @@ void CSimpleModel::UpdateModel() {
 
 #if defined(WOWDECOMP_LINUX)
 namespace {
-constexpr uint32_t PortraitSize = 64;
+// Each portrait is drawn into the top left corner of one shared target at twice its
+// on-screen size, so scaling it down smooths its edges. The target caps that size.
+constexpr uint32_t PortraitTargetSize = 512;
+constexpr uint32_t PortraitMinSize = 64;
+constexpr float PortraitSupersample = 2.0f;
+constexpr uint32_t PortraitMaskSize = 256;
 CTexture* s_livePortraitColor = nullptr;
 CTexture* s_livePortraitMask = nullptr;
 
@@ -505,19 +510,23 @@ void UpdatePortraitMask(EGxTexCommand command, uint32_t, uint32_t, uint32_t,
     if (command != GxTex_Latch) return;
 
     static const auto mask = [] {
-        std::array<uint32_t, PortraitSize * PortraitSize> pixels{};
-        constexpr float radius = PortraitSize * 0.5f - 0.5f;
-        for (uint32_t y = 0; y < PortraitSize; ++y) {
-            for (uint32_t x = 0; x < PortraitSize; ++x) {
-                float distance = std::hypot(x - radius, y - radius);
-                float coverage = std::clamp(radius + 0.5f - distance, 0.0f, 1.0f);
-                pixels[y * PortraitSize + x] = 0x00FFFFFFu |
+        std::array<uint32_t, PortraitMaskSize * PortraitMaskSize> pixels{};
+        constexpr float centre = PortraitMaskSize * 0.5f - 0.5f;
+        // The mask is scaled down on screen and has no mipmaps, so its edge is
+        // feathered over a few texels to stay smooth.
+        constexpr float feather = 3.0f;
+        constexpr float radius = centre - feather * 0.5f;
+        for (uint32_t y = 0; y < PortraitMaskSize; ++y) {
+            for (uint32_t x = 0; x < PortraitMaskSize; ++x) {
+                float distance = std::hypot(x - centre, y - centre);
+                float coverage = std::clamp((radius - distance) / feather + 0.5f, 0.0f, 1.0f);
+                pixels[y * PortraitMaskSize + x] = 0x00FFFFFFu |
                     (static_cast<uint32_t>(std::lround(coverage * 255.0f)) << 24);
             }
         }
         return pixels;
     }();
-    stride = PortraitSize * sizeof(mask[0]);
+    stride = PortraitMaskSize * sizeof(mask[0]);
     texels = mask.data();
 }
 
@@ -556,11 +565,11 @@ void CSimpleModel::RenderCircleClipped(const CRect& rect) {
     const CGxTexFlags colorFlags(GxTex_Linear, 0, 0, 0, 0, 1, 1);
     const CGxTexFlags maskFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1);
     if (!s_livePortraitColor) {
-        s_livePortraitColor = TextureCreate(PortraitSize, PortraitSize, GxTex_Argb8888,
+        s_livePortraitColor = TextureCreate(PortraitTargetSize, PortraitTargetSize, GxTex_Argb8888,
             GxTex_Argb8888, colorFlags, nullptr, NoPortraitTexels, "LivePortraitColor", 0);
     }
     if (!s_livePortraitMask) {
-        s_livePortraitMask = TextureCreate(PortraitSize, PortraitSize, GxTex_Argb8888,
+        s_livePortraitMask = TextureCreate(PortraitMaskSize, PortraitMaskSize, GxTex_Argb8888,
             GxTex_Argb8888, maskFlags, nullptr, UpdatePortraitMask, "LivePortraitMask", 0);
     }
     if (!s_livePortraitColor || !s_livePortraitMask) return;
@@ -574,13 +583,27 @@ void CSimpleModel::RenderCircleClipped(const CRect& rect) {
     GxXformView(view);
     float minX, maxX, minY, maxY, minZ, maxZ;
     GxXformViewport(minX, maxX, minY, maxY, minZ, maxZ);
+
+    // The size on screen, measured before the target changes what "window" means.
+    CRect screen = rect;
+    DDCToNDC(screen.minX, screen.minY, &screen.minX, &screen.minY);
+    DDCToNDC(screen.maxX, screen.maxY, &screen.maxX, &screen.maxY);
+    const CRect window = device->DeviceCurWindow();
+    const float pixels = std::max((screen.maxX - screen.minX) * maxX * window.maxX,
+                                  (screen.maxY - screen.minY) * maxY * window.maxY);
+    const float wanted = std::clamp(std::ceil(pixels * PortraitSupersample),
+        static_cast<float>(PortraitMinSize), static_cast<float>(PortraitTargetSize));
+    // The share of the target this portrait uses, as a viewport and as texture coordinates.
+    const float used = wanted / PortraitTargetSize;
+
     device->RsPush();
     if (!GxBindUiPortraitTarget(color, mask)) {
         device->RsPop();
         return;
     }
     GxRsSet(GxRs_ScissorTest, 0);
-    GxXformSetViewport(0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f);
+    // With a texture bound, viewport y counts down from the top of the texture.
+    GxXformSetViewport(0.0f, used, 0.0f, used, 0.0f, 1.0f);
     GxSceneClear(GxBufferBit_Color | GxBufferBit_Depth, CImVector(16, 13, 12, 255));
     CameraSetupWorldProjection(this->m_camera, CRect{0.0f, 0.0f, 1.0f, 1.0f}, 0);
     C3Vector cameraPos;
@@ -627,12 +650,13 @@ void CSimpleModel::RenderCircleClipped(const CRect& rect) {
         {rect.minX, rect.maxY, 0.0f}, {rect.minX, rect.minY, 0.0f},
         {rect.maxX, rect.maxY, 0.0f}, {rect.maxX, rect.minY, 0.0f},
     };
-    static const C2Vector uv[] = {{0.0f, 0.0f}, {0.0f, 1.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}};
+    const C2Vector colorUv[] = {{0.0f, 0.0f}, {0.0f, used}, {used, 0.0f}, {used, used}};
+    static const C2Vector maskUv[] = {{0.0f, 0.0f}, {0.0f, 1.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}};
     const CImVector tint(255, 255, 255, alpha);
     const CImVector colors[] = {tint, tint, tint, tint};
     static const uint16_t indices[] = {0, 1, 2, 3};
     GxPrimLockVertexPtrs(4, vertices, sizeof(vertices[0]), nullptr, 0, colors, sizeof(colors[0]),
-                        nullptr, 0, uv, sizeof(uv[0]), uv, sizeof(uv[0]));
+                        nullptr, 0, colorUv, sizeof(colorUv[0]), maskUv, sizeof(maskUv[0]));
     GxDrawLockedElements(GxPrim_TriangleStrip, 4, indices);
     GxPrimUnlockVertexPtrs();
     GxXformPop(GxXform_World);

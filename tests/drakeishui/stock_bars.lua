@@ -84,6 +84,10 @@ assert(S:Set("unit.arena.healthWidth", 160))
 local arena = frame("ArenaEnemyFrame1", true)
 M.event("ADDON_LOADED", "Blizzard_ArenaUI")
 assert(arena.healthBar:GetWidth() == 160)
+-- Each width slider leaves the other bar alone.
+local petPower = pet.powerBar:GetWidth()
+assert(S:Set("unit.pet.healthWidth", 197) and pet.healthBar:GetWidth() == 197)
+assert(pet.powerBar:GetWidth() == petPower)
 M.combat = true
 S:Reset("Unit Frames")
 assert(player.healthBar:GetWidth() == 200 and S.pending["unit.player.healthWidth"])

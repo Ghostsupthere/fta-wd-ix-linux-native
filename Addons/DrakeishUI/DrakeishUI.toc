@@ -38,5 +38,6 @@ pretty_unit_tooltip.lua
 pretty_object_tooltip.lua
 nameplate_options.lua
 unit_bar_sizes.lua
+unit_frame_art.lua
 stock_unit_bar_sizes.lua
 fta_ui_tweaks.lua
