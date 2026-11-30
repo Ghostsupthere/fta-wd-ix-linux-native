@@ -5,7 +5,8 @@ local groups = {
     { "party", "Party", "Party and Raid" }, { "raid", "Full raid cells", "Party and Raid", true },
     { "raidThin", "Thin raid cells", "Party and Raid", true }, { "pet", "Pet", "Unit Frames" },
     { "target", "Target", "Unit Frames" }, { "targettarget", "Target of target", "Unit Frames" },
-    { "focus", "Focus", "Unit Frames" }, { "boss", "Boss", "Unit Frames" }, { "arena", "Arena", "Unit Frames" },
+    { "focus", "Focus", "Unit Frames" }, { "focustarget", "Focus target", "Unit Frames", true },
+    { "boss", "Boss", "Unit Frames" }, { "arena", "Arena", "Unit Frames" },
 }
 local entries, byFrame = {}, {}
 local keys = {"health","power","format","short","separator","font","size","outline",
@@ -411,6 +412,14 @@ render = function(entry)
     end
 end
 
+-- The game sends no health or power events for the "target of" units; it only moves their
+-- bars. Their text follows the bars.
+local followsBars = { targettarget = true, focustarget = true }
+local function followBars(entry)
+    local function update() if S:IsReady() then render(entry) end end
+    for _, bar in ipairs({ entry.health, entry.power }) do bar:HookScript("OnValueChanged", update) end
+end
+
 local function adopt(frame, unit, group, health, power, healthStock, powerStock, raid)
     if not frame or not health or byFrame[frame] then return end
     local entry = { frame=frame,unit=unit,group=group,health=health,power=power,raid=raid,
@@ -419,6 +428,7 @@ local function adopt(frame, unit, group, health, power, healthStock, powerStock,
     frame:HookScript("OnEnter",function() entry.hover=true; if S:IsReady() then render(entry) end end)
     frame:HookScript("OnLeave",function() entry.hover=false; if S:IsReady() then render(entry) end end)
     frame:HookScript("OnShow",function() if S:IsReady() then render(entry) end end)
+    if followsBars[group] then followBars(entry) end
     if S:IsReady() then render(entry) end
 end
 
@@ -450,6 +460,7 @@ local function discover()
     named("TargetFrame","target","target")
     named("TargetFrameToT","targettarget","targettarget")
     named("FocusFrame","focus","focus")
+    named("FocusFrameToT","focustarget","focustarget")
     named("PetFrame","pet","pet")
     for i=1,5 do
         named("Boss"..i.."TargetFrame","boss"..i,"boss")
@@ -478,7 +489,8 @@ events:SetScript("OnEvent",function(_,event,unit)
     for _, entry in ipairs(entries) do
         local token = unitOf(entry)
         if not unitEvent or token==unit or event=="UNIT_PET" or
-            (event=="UNIT_TARGET" and unit=="target" and token=="targettarget") then render(entry) end
+            (event=="UNIT_TARGET" and (unit=="target" and token=="targettarget" or
+                unit=="focus" and token=="focustarget")) then render(entry) end
     end
 end)
 addon.RefreshUnitValues = function() if S:IsReady() then discover(); refresh() end end

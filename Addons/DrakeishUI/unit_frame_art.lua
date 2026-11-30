@@ -1,5 +1,5 @@
--- The player, target, focus and party frames drawn from separate parts, so that each
--- resizes on its own: the ring scales with the portrait and stays round, and the bar borders
+-- The unit frames (player, target, focus, party, pet and the two "target of" frames) drawn
+-- from separate parts, so that each resizes on its own: the ring scales with the portrait and stays round, and the bar borders
 -- grow with the bars and tuck under it. The textures are made by
 -- tools/drakeishui-art/frame_parts.py in the client source, and the numbers below must
 -- match that script.
@@ -32,6 +32,15 @@ local PARTY_BOX = {
     width = 144, height = 50, u = 288 / 512, v = 100 / 128, upright = {8, 3},
     art = {hw = 85, hh = 12, pw = 85, ph = 7, gap = 2, mid = 1, foot = 1},
     lines = "PartyFrameLines", shadow = "PartyFrameShadow", glow = "PartyFrameLineGlow",
+}
+
+-- The target of target, focus target and pet frames share a box, measured on their 128x64
+-- art. The top border is half a unit above the health bar.
+local SMALL_BOX = {
+    top = 16.5, mid = 27.5, bottom = 35.5, right = 114.5, healthLeft = 43.5, stripRise = 12.5,
+    width = 128, height = 42, u = 256 / 256, v = 84 / 128, upright = {6, 3},
+    art = {hw = 70.5, hh = 10.5, pw = 70.5, ph = 7.5, gap = .25, mid = .5, foot = .75},
+    lines = "SmallFrameLines", shadow = "SmallFrameShadow", glow = "SmallFrameLineGlow",
 }
 
 -- Half the width of the mirrored near end, in units either side of its edge.
@@ -79,6 +88,28 @@ local function mirrored(name, method)
     }
 end
 
+-- The three small frames: a round ring on the left, over the bars' near ends. The health
+-- bar hangs from the middle of the portrait's side, so it grows both ways. drop: how far
+-- below the top border the portrait's centre is, besides half the health bar's height.
+-- background: the black patch the game keeps behind its own shorter bars.
+local function small(name, health, portrait, art, method, extra)
+    local spec = {
+        frame = name, side = "left", box = SMALL_BOX, regions = namedRegions,
+        health = health, portrait = portrait, art = art, method = method,
+        ring = "SmallFrameRing", ringBox = {-26, 26}, ringOuter = 19.65, ringDx = -.13, ringDy = -1.27,
+        ringSize = 52, ringUV = 104 / 128, portraitRadius = 17.5, portraitGap = 2, drop = .25, lift = .5,
+        underPortrait = true, raisePortrait = true, stock = {hw = 70.5, hh = 10, pw = 74, ph = 7.5},
+        gap = .25, foot = .75, start = -3.5,
+    }
+    for key, value in pairs(extra) do spec[key] = value end
+    return spec
+end
+
+local function targetOf(name, method, extra)
+    extra.background, extra.textFrame = name .. "Background", name .. "TextureFrame"
+    return small(name, name .. "HealthBar", name .. "Portrait", "DragonflightUI" .. name, method, extra)
+end
+
 local function partyRegions(spec)
     local frame = _G[spec.frame]
     if not frame then return {} end
@@ -106,7 +137,7 @@ local function geometry(spec, m)
     local s = m.scale
     local outward = spec.side == "left" and spec.ringDx or -spec.ringDx
     return -(spec.portraitRadius * s + spec.portraitGap) + outward * s,
-        (spec.portraitY or -m.hh / 2) + spec.ringDy * s, spec.ringOuter * s
+        (spec.portraitY or -m.hh / 2) - (spec.drop or 0) + spec.ringDy * s, spec.ringOuter * s
 end
 
 -- The d where the ring ends at height y, or nil above and below it.
@@ -452,16 +483,59 @@ local function adoptDragon(spec)
     return apply
 end
 
--- The game's target bar images have a slanted dark end painted on, made to sit under the
--- fixed frame art. A bar stretches its image, so a longer bar shows it. The player's
--- images have square ends.
-local SHAPED, SQUARE = "Target%-PortraitOn%-Bar%-", "Player-PortraitOn-Bar-"
+-- The game's target and small-frame bar images have a dark end painted on, made to sit
+-- under the fixed frame art. A bar stretches its image, so a longer bar shows it. The
+-- player's images have square ends.
+local SHAPED, SQUARE = {"TargetofTarget%-PortraitOn%-Bar%-", "Target%-PortraitOn%-Bar%-"}, "Player-PortraitOn-Bar-"
 local function squareFill(texture)
     local function swap(self, path)
-        if type(path) == "string" and path:find(SHAPED) then self:SetTexture((path:gsub(SHAPED, SQUARE))) end
+        if type(path) ~= "string" then return end
+        -- The longer name first: it ends in the shorter one.
+        for _, shape in ipairs(SHAPED) do
+            if path:find(shape) then self:SetTexture((path:gsub(shape, SQUARE))); return end
+        end
     end
     hooksecurefunc(texture, "SetTexture", swap)
     swap(texture, texture:GetTexture())
+end
+
+-- The focus target keeps the game's plain bar images and the pet's power colour is the
+-- game's own, unlike the target of target beside them. Both get the same images, and the
+-- power image keeps its own colour when the game tints the bar.
+local FILLS = "Interface\\Addons\\DrakeishUI\\modules\\DragonflightUI\\Textures\\Unitframe\\"
+    .. "UI-HUD-UnitFrame-Player-PortraitOn-Bar-"
+local POWER_IMAGES = {MANA = "Mana", FOCUS = "Focus", RAGE = "Rage", ENERGY = "Energy", RUNIC_POWER = "RunicPower"}
+
+local function dressHealth(bar)
+    local fill = bar and bar.GetStatusBarTexture and bar:GetStatusBarTexture()
+    if fill then fill:SetTexture(FILLS .. "Health") end
+end
+
+local function dressPower(bar, unit)
+    local fill = bar and bar.GetStatusBarTexture and bar:GetStatusBarTexture()
+    if not fill then return end
+    local _, token = UnitPowerType(bar.unit or unit)
+    local image = POWER_IMAGES[token or ""]
+    if not image then return end -- a vehicle's own power keeps the game's look
+    if fill:GetTexture() ~= FILLS .. image then fill:SetTexture(FILLS .. image) end
+    fill:SetVertexColor(1, 1, 1)
+end
+
+local function dressFills(art)
+    local spec = art.spec
+    if spec.dressHealth and not art.dressedHealth then
+        art.dressedHealth = true
+        dressHealth(_G[spec.health])
+    end
+    if not spec.dressPower then return end
+    local bar = _G[spec.frame .. "ManaBar"]
+    if not bar then return end
+    if not art.dressedPower then
+        art.dressedPower = true
+        -- The game colours the bar whenever the unit or its kind of power changes.
+        hooksecurefunc(bar, "SetStatusBarColor", function() dressPower(bar, spec.dressPower) end)
+    end
+    dressPower(bar, spec.dressPower)
 end
 
 -- With square ends the bars run under the portrait, whose round edge trims them along
@@ -470,7 +544,10 @@ end
 local function runUnderPortrait(art)
     local spec = art.spec
     local frame = _G[spec.frame]
-    for _, name in ipairs({spec.health, spec.frame .. "ManaBar"}) do
+    -- The game draws the small frames' portraits lower than that.
+    local portrait = art.parts.portrait
+    if spec.raisePortrait then portrait:SetDrawLayer("ARTWORK") end
+    for _, name in ipairs({spec.health, spec.power or spec.frame .. "ManaBar"}) do
         local bar = _G[name]
         local fill = bar and bar.GetStatusBarTexture and bar:GetStatusBarTexture()
         if fill then
@@ -551,7 +628,12 @@ function Art:Draw()
     parts.border:Hide()
     local deco = _G[spec.deco or ""]
     if deco then deco:SetAlpha(0) end
-    if spec.underPortrait then runUnderPortrait(self) end
+    local background = _G[spec.background or ""]
+    if background then background:Hide() end
+    if spec.underPortrait then
+        runUnderPortrait(self)
+        dressFills(self)
+    end
     -- After the bars have their levels.
     local level = parts.over:GetFrameLevel() + 1
     parts.top:SetFrameLevel(level)
@@ -619,7 +701,15 @@ local lib = LibStub and LibStub("AceAddon-3.0", true)
 local dragonflight = lib and lib:GetAddon("DragonflightUI", true)
 local unitframe = dragonflight and dragonflight:GetModule("Unitframe", true)
 
-local list = {PLAYER, mirrored("TargetFrame", "ChangeTargetFrame"), mirrored("FocusFrame", "ChangeFocusFrame")}
+local list = {
+    PLAYER, mirrored("TargetFrame", "ChangeTargetFrame"), mirrored("FocusFrame", "ChangeFocusFrame"),
+    -- The target of target's power shows on a bar the addon adds.
+    targetOf("TargetFrameToT", "ChangeToT", {power = "DragonflightUIToTManaBar"}),
+    targetOf("FocusFrameToT", "ChangeFocusToT",
+        {drop = 1.25, ringDy = -.27, dressHealth = true, dressPower = "focustarget"}),
+    small("PetFrame", "PetFrameHealthBar", "PetPortrait", "DragonflightUIPetFrame", "ChangePetFrame",
+        {portraitRadius = 18.5, portraitGap = .5, dressPower = "pet"}),
+}
 for i = 1, 4 do list[#list + 1] = party(i) end
 for _, spec in ipairs(list) do
     local art = setmetatable({spec = spec, revision = 0, current = stockMetrics(spec)}, Art)

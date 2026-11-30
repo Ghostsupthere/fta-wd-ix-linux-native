@@ -12,7 +12,8 @@ local layouts = {
         widen="FocusFrameTextureFrameName"},
     {group="focustarget", frame="FocusFrameToT", portrait="FocusFrameToTPortrait", side="left",
         method="ChangeFocusToT", name="FocusFrameToTTextureFrameName"},
-    {group="pet", frame="PetFrame", portrait="PetPortrait", side="left", method="ChangePetFrame", name="PetName"},
+    {group="pet", frame="PetFrame", portrait="PetPortrait", side="left", method="ChangePetFrame", name="PetName",
+        nameRoom=20},
 }
 for i = 1, 5 do
     layouts[#layouts + 1] = {group="boss", frame="Boss" .. i .. "TargetFrame", side="right"}
@@ -240,6 +241,7 @@ local function deactivate(entry, spec, frame, health)
     local own = ownArt(spec)
     if own then own:Apply() end
     B:PlaceTargetAuras(frame)
+    B:PlaceSmallExtras(frame)
 end
 
 -- Where the stock layout puts the health bar and each art layer, for the grid.
@@ -351,6 +353,45 @@ end
 
 if Target_Spellbar_AdjustPosition then
     hooksecurefunc("Target_Spellbar_AdjustPosition", function(bar) B:PlaceTargetCastbar(bar:GetParent()) end)
+end
+
+-- The debuffs of the small frames, and the pet's mood, are placed by the game around its
+-- own shorter bars. They follow the bars: the target of target's debuffs go past the end of
+-- the bars, the pet's go below them, and the pet's mood sits past the end.
+local SMALL_FRAMES = {TargetFrameToT = "beside", FocusFrameToT = "beside", PetFrame = "below"}
+local SMALL_POWER_START = -3.5 -- where the power bar starts, from the health bar's end by the portrait
+
+local function barEnds(name, frame)
+    local health, power = findBars(name, frame)
+    if name == "TargetFrameToT" then power = DragonflightUIToTManaBar or power end
+    if not health then return end
+    local past, height = 0, 7.5
+    if power then
+        local _, anchor, _, x = power:GetPoint(1)
+        local start = anchor == health and x or SMALL_POWER_START
+        past = math.max(0, start + (power:GetWidth() or 0) - (health:GetWidth() or 0))
+        height = power:GetHeight() or height
+    end
+    return health, past, height
+end
+
+function B:PlaceSmallExtras(frame)
+    local name = frame and frame:GetName()
+    local place = SMALL_FRAMES[name or ""]
+    if not place then return end
+    local health, past, powerHeight = barEnds(name, frame)
+    if not health then return end
+    local debuff = _G[name .. "Debuff1"]
+    if debuff then
+        debuff:ClearAllPoints()
+        if place == "beside" then debuff:SetPoint("TOPLEFT", health, "TOPRIGHT", past + 5, 3)
+        else debuff:SetPoint("TOPLEFT", health, "BOTTOMLEFT", 3.5, -(powerHeight + 5)) end
+    end
+    local mood = name == "PetFrame" and PetFrameHappiness
+    if mood then
+        mood:ClearAllPoints()
+        mood:SetPoint("LEFT", health, "TOPRIGHT", past + 6, -((health:GetHeight() or 10) + powerHeight) / 2 - 2)
+    end
 end
 
 local function resize(spec, rebuilt)
@@ -468,7 +509,8 @@ local function resize(spec, rebuilt)
     if entry.name then
         entry.name:ClearAllPoints()
         entry.name:SetPoint("BOTTOMLEFT", health, "TOPLEFT", 0, 1)
-        entry.name:SetWidth(hw)
+        -- The pet's level sits at the far end of its name strip.
+        entry.name:SetWidth(spec.nameRoom and math.max(30, hw - spec.nameRoom) or hw)
     end
     -- Names grow with the bar, so a longer frame shows more of them.
     if entry.widen then entry.widen.region:SetWidth(math.max(30, entry.widen.width + hw - entry.health.width)) end
@@ -484,6 +526,7 @@ local function resize(spec, rebuilt)
         own:Apply(hw, hh, entry.power and pw, entry.power and ph, scale)
     end
     B:PlaceTargetAuras(frame)
+    B:PlaceSmallExtras(frame)
 end
 
 -- Stretches another art layer (the combat glow) along with a resized frame. source must
@@ -521,6 +564,10 @@ end
 
 local function refresh()
     for _, spec in ipairs(layouts) do resize(spec) end
+    -- At stock size too, where nothing else moves them off the longer bars.
+    if S:IsReady() and not InCombatLockdown() then
+        for name in pairs(SMALL_FRAMES) do B:PlaceSmallExtras(_G[name]) end
+    end
     if addon.RefreshUnitValues then addon.RefreshUnitValues() end
 end
 

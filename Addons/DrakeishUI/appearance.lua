@@ -256,7 +256,8 @@ local function layout()
 end
 A.StyleLayout=layout
 local function owners()
-    local units={{"TargetFrame","target"},{"TargetFrameToT","targettarget"},{"FocusFrame","focus"},{"PetFrame","pet"}}
+    local units={{"TargetFrame","target"},{"TargetFrameToT","targettarget"},{"FocusFrame","focus"},
+        {"FocusFrameToT","focustarget"},{"PetFrame","pet"}}
     for _, row in ipairs(units) do
         stylize(_G[row[1].."TextureFrameName"],"units",row[2])
         stylize(_G[row[1].."Name"],"units",row[2])

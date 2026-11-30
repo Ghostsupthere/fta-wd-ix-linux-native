@@ -1,6 +1,7 @@
-"""Draws the player, target, focus and party unit frames as separate parts, so each can
-resize on its own. Target and focus use the player's bar box, mirrored, with a round ring.
-The party frames have a smaller box and ring of their own.
+"""Draws the unit frames as separate parts, so each can resize on its own. Target and focus
+use the player's bar box, mirrored, with a round ring. The party frames have a smaller box
+and ring of their own, and so do the target of target, focus target and pet frames, which
+share one.
 
 All geometry is in interface units (x right, y down), the player's on the stock 198x71
 player art.
@@ -65,6 +66,23 @@ PARTY_GOLD = [(0, (158, 126, 44)), (20, (198, 170, 74)), (40, (232, 208, 100)), 
               (80, (176, 144, 60)), (100, (148, 116, 42)), (120, (140, 108, 36)), (160, (142, 114, 44)),
               (180, (170, 143, 56)), (200, (200, 168, 76)), (220, (244, 220, 108)), (240, (222, 198, 92)),
               (260, (166, 138, 52)), (280, (156, 124, 42)), (300, (148, 120, 42)), (340, (148, 120, 50)),
+              (360, (158, 126, 44))]
+# The box shared by the target of target, focus target and pet frames, measured from their
+# 128x64 art, in that art's own pixels. x = 43.5 is the health bar's left edge on the target
+# of target; the top border is half a unit above the health bar.
+SMALL_BOX = {
+    "size": (0.0, 0.0, 128.0, 42.0), "top": 16.5, "mid": 27.5, "bottom": 35.5, "right": 114.5,
+    "strip": 4.0,
+    "metal": [(43, (138, 131, 114)), (52, (165, 157, 144)), (64, (192, 192, 176)), (72, (190, 193, 174)),
+              (84, (174, 172, 158)), (94, (146, 142, 128)), (104, (132, 126, 114)), (115, (118, 112, 102))],
+    "shadow": [(1.4, 120), (2.0, 66), (2.9, 22), (4.0, 0)],
+}
+SMALL_OUTER, SMALL_INNER = 19.65, 16.75
+SMALL_RING_BOX = (-26.0, -26.0, 26.0, 26.0)
+SMALL_GOLD = [(0, (158, 126, 44)), (20, (196, 168, 74)), (40, (228, 204, 98)), (60, (226, 200, 92)),
+              (80, (174, 142, 60)), (100, (148, 116, 42)), (120, (140, 108, 36)), (160, (142, 114, 44)),
+              (180, (170, 142, 56)), (200, (196, 164, 74)), (220, (236, 212, 100)), (240, (220, 196, 90)),
+              (260, (164, 136, 52)), (280, (156, 122, 42)), (300, (148, 120, 42)), (340, (148, 120, 48)),
               (360, (158, 126, 44))]
 
 
@@ -276,6 +294,7 @@ def export(directory):
     ring_glow, line_glow = glow_textures()
     target_ring, target_glow = round_ring_textures(TARGET_BOX, TARGET_OUTER, TARGET_INNER, TARGET_GOLD)
     party_ring, party_glow = round_ring_textures(PARTY_RING_BOX, PARTY_OUTER, PARTY_INNER, PARTY_GOLD, lip=.7)
+    small_ring, small_glow = round_ring_textures(SMALL_RING_BOX, SMALL_OUTER, SMALL_INNER, SMALL_GOLD, lip=.6)
     files = {
         "UnitFrameRing": padded(ring_texture()),
         "UnitFrameShadow": padded(shadow_texture()),
@@ -289,6 +308,11 @@ def export(directory):
         "PartyFrameShadow": padded(shadow_texture(PARTY_BOX)),
         "PartyFrameLines": padded(line_texture(PARTY_BOX)),
         "PartyFrameLineGlow": white(line_glow_texture(PARTY_BOX)),
+        "SmallFrameRing": padded(small_ring),
+        "SmallFrameRingGlow": white(small_glow),
+        "SmallFrameShadow": padded(shadow_texture(SMALL_BOX)),
+        "SmallFrameLines": padded(line_texture(SMALL_BOX)),
+        "SmallFrameLineGlow": white(line_glow_texture(SMALL_BOX)),
     }
     for name, image in files.items():
         image.save("%s/%s.tga" % (directory, name), orientation=-1)

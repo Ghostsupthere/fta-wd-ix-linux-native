@@ -27,8 +27,8 @@
     },
     {
       "path": "appearance.lua",
-      "size": 13472,
-      "sha256": "7cca9d96f9832b65b89e7295424ec72a1a08a6f280592b1f2e26b286f4982411",
+      "size": 13513,
+      "sha256": "2d82211e13af0e18b993cfce06af40b5fe983d33c8a6ee800e80e68b88ef99d1",
       "source": "fta-tweaks"
     },
     {
@@ -5468,6 +5468,36 @@
       "source": "fta-tweaks"
     },
     {
+      "path": "assets/SmallFrameLineGlow.tga",
+      "size": 131116,
+      "sha256": "f4acf701bee4c698cb60de540686468cbe2a99cef8cadb37645a71e4446f5632",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/SmallFrameLines.tga",
+      "size": 131116,
+      "sha256": "c9c37eba74806b6ecca0fbcb214bec5aa6055aa262b91345858108757f6ee99c",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/SmallFrameRing.tga",
+      "size": 65580,
+      "sha256": "5764b626b3640f7ac89c536353700fb398e7896d1a6719a06b7923b91ae6a9ca",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/SmallFrameRingGlow.tga",
+      "size": 65580,
+      "sha256": "330a7b5196b7bc0d27519a739e64f99a868097922e695f6e8c555f8db5c6d2dd",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/SmallFrameShadow.tga",
+      "size": 131116,
+      "sha256": "0c223512a138e7ac5bd340a0ce561b234bf2812bb4ebe71d241c0e6bc1e57a2b",
+      "source": "fta-tweaks"
+    },
+    {
       "path": "assets/Tooltip/frame.tga",
       "size": 16428,
       "sha256": "7a2a501b7e1ac532a4094db89ccc1940daa506ee513464ab98af93d7557d27ff",
@@ -9495,8 +9525,8 @@
     },
     {
       "path": "stock_unit_bar_sizes.lua",
-      "size": 26083,
-      "sha256": "43616f29307a6f359dc5f926a749c3fa30817681fa6d548c5d5053c8d58ec0bf",
+      "size": 28262,
+      "sha256": "f77ada9e77caa866e04e3796f8d8d476527d70a61b9d5d36b3b37c5f5c8e00be",
       "source": "fta-tweaks"
     },
     {
@@ -9513,8 +9543,8 @@
     },
     {
       "path": "unit_frame_art.lua",
-      "size": 27441,
-      "sha256": "3450fd5ffe8fbaf80ef1abf60da108ac685e582b56e23f2061e5a0a1ffdec5c2",
+      "size": 31994,
+      "sha256": "aeb8583ba766c1a7e25437acc8ae5a274ee3459a80139c8f6b4f3d7bfc575b32",
       "source": "fta-tweaks"
     },
     {
@@ -9525,8 +9555,8 @@
     },
     {
       "path": "unit_values.lua",
-      "size": 23049,
-      "sha256": "498fc93b9252641bf8a5ac130a932ef4acd6fd534475dede95831dcb64e5042d",
+      "size": 23682,
+      "sha256": "fca16911a8bda6a633307600db2e160e7f21dffdb9d334c8f0f6b8d9914a625d",
       "source": "fta-tweaks"
     },
     {
