@@ -47,6 +47,24 @@ function DrakeishUI_UpdateRaidFrames() frameUpdates = frameUpdates + 1 end
 local opened
 InterfaceOptions_AddCategory = function(panel) opened = panel end
 
+-- Keybind labels: the game anchors them, and anchors them again whenever bindings change.
+local function hotkey(button)
+    local frame = CreateFrame("Button", button, UIParent)
+    function frame:GetName() return button end
+    local label = { calls = 0 }
+    function label:GetPoint() if self.point then return unpack(self.point) end end
+    function label:SetPoint(...) self.point, self.calls = { ... }, self.calls + 1 end
+    label.point = { "TOPLEFT", frame, "TOPLEFT", -2, -2 }
+    _G[button .. "HotKey"] = label
+    return frame, label
+end
+local keyButton, keyLabel = hotkey("ActionButton1")
+local petButton, petLabel = hotkey("PetActionButton3")
+local keyInset = -2
+function ActionButton_UpdateHotkeys(button)
+    _G[button:GetName() .. "HotKey"]:SetPoint("TOPLEFT", button, "TOPLEFT", keyInset, -2)
+end
+
 M.load(addon, "settings_profiles.lua")
 M.load(addon, "settings_commands.lua")
 local S = addon.Settings
@@ -171,6 +189,43 @@ M.event("PLAYER_LEAVING_WORLD")
 a, b, c, d = savedBars()
 assert(a == false and b == true and c == true and d == false, "the last change was not saved")
 toggles = live
+
+-- Keybind text offsets: nothing is touched at zero, offsets add to the game's anchor, and survive re-anchoring.
+local function at(label, x, y) return label.point[4] == x and label.point[5] == y end
+assert(S:Get("actionbars.keybindX") == 0 and S:Get("actionbars.keybindY") == 0)
+assert(keyLabel.calls == 0 and petLabel.calls == 0, "labels were moved without an offset")
+assert(S:Set("actionbars.keybindY", -4) and at(keyLabel, -2, -6) and at(petLabel, -2, -6))
+assert(S:Set("actionbars.keybindX", 3) and at(keyLabel, 1, -6) and at(petLabel, 1, -6))
+assert(S:Set("actionbars.keybindY", -5) and at(keyLabel, 1, -7), "offsets piled up")
+ActionButton_UpdateHotkeys(keyButton)
+assert(at(keyLabel, 1, -7), "the game's re-anchor undid the offset")
+keyInset = 1
+ActionButton_UpdateHotkeys(keyButton)
+assert(at(keyLabel, 4, -7), "a different anchor from the game was ignored")
+assert(S:Set("actionbars.keybindX", 99) and S:Get("actionbars.keybindX") == 20 and at(keyLabel, 21, -7))
+M.combat = true
+assert(S:Set("actionbars.keybindX", 0) and at(keyLabel, 1, -7), "text must move in combat too")
+M.combat = false
+S:Reset("Action Bars")
+assert(at(keyLabel, 1, -2) and at(petLabel, -2, -2), "reset did not restore the game's places")
+local calls = petLabel.calls
+S:Reset("Action Bars")
+assert(petLabel.calls == calls, "a label at home was moved again")
+
+-- Unit frame sizes sit with the other element sizes, and resetting Unit Frames leaves them alone.
+for _, key in ipairs({ "player", "target", "targettarget", "focus", "focustarget", "pet", "party", "raid", "boss",
+    "arena" }) do
+    local option = assert(S.byID["scale." .. key], key)
+    assert(option.category == "Layout" and option.group == "Unit frames", key)
+end
+local sized = {}
+addon.Layout.ElementScale = function(_, name) return sized[name] or 1 end
+addon.Layout.SetElementScale = function(_, names, value) for _, name in ipairs(names) do sized[name] = value end end
+assert(S:Set("scale.party", 1.4) and S:Set("scale.player", 1.15))
+S:Reset("Unit Frames")
+assert(sized.CustomPartyFrame4 == 1.4 and sized.PlayerFrame == 1.15, "resetting Unit Frames changed frame sizes")
+S:Reset("Layout")
+assert(sized.CustomPartyFrame4 == 1 and sized.PlayerFrame == 1)
 
 -- Old openers now open the settings window; the Interface page is only a pointer.
 addon.Layout:OpenOptions()

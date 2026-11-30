@@ -603,9 +603,8 @@ end
 local hiddenOptions = { ["tooltip.spellID"] = true, ["tooltip.npcID"] = true }
 local function populate()
     for _, option in ipairs(S.options) do
-        -- Unit Frames > Element Scale is retired in favor of per-frame Portrait Size and Bar Size sliders.
         -- Tooltip ID toggles are hidden because IDs are shown via Alt by pretty tooltips.
-        if not (option.id and (hiddenOptions[option.id] or (option.id:match("^scale%.") and option.category == "Unit Frames"))) then
+        if not (option.id and hiddenOptions[option.id]) then
             addToPage(option,route(option))
         end
     end

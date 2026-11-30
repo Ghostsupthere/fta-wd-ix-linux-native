@@ -71,7 +71,7 @@ for _, spec in ipairs({
     local key, name, names, other = unpack(spec, 1, 4)
     register("scale." .. key, {
         name = name .. " scale", type = "slider", default = 1, min = .5, max = 2, step = .05,
-        category = other and "Layout" or "Unit Frames", group = other or "Frames",
+        category = "Layout", group = other or "Unit frames",
         keywords = "size bigger smaller resize overall element " .. key, protected = true,
         localGet = function() return L:ElementScale(names[1]) end,
         localSet = function(value) L:SetElementScale(names, value or 1) end,
@@ -190,6 +190,47 @@ register("actionbars.spacing", {
         if MultiActionBar_Update then MultiActionBar_Update() end
     end,
 })
+
+-- Where the key binding label sits on a button, moved from the place the game gives it.
+local keybindButtons = { "ActionButton", "BonusActionButton", "MultiBarBottomLeftButton",
+    "MultiBarBottomRightButton", "MultiBarRightButton", "MultiBarLeftButton", "PetActionButton",
+    "ShapeshiftButton", "MultiCastActionButton", "VehicleMenuBarActionButton" }
+local homes, moved = {}, {} -- per label: the game's own anchor, and whether we have moved it from there
+-- anchored: the game has just anchored the label again, so where it is now is its own place.
+local function placeKeybind(button, anchored)
+    local name = button and button.GetName and button:GetName()
+    local label = name and _G[name .. "HotKey"]
+    if not (label and label.GetPoint and S:IsReady()) then return end
+    local home = homes[label]
+    if anchored or not home then
+        home = { label:GetPoint(1) }
+        if not home[1] then return end
+        homes[label], moved[label] = home, nil
+    end
+    local x, y = S:Get("actionbars.keybindX") or 0, S:Get("actionbars.keybindY") or 0
+    local offset = x ~= 0 or y ~= 0
+    if not offset and not moved[label] then return end
+    label:SetPoint(home[1], home[2] or button, home[3] or home[1], (home[4] or 0) + x, (home[5] or 0) + y)
+    moved[label] = offset or nil
+end
+local function placeKeybinds()
+    for _, prefix in ipairs(keybindButtons) do
+        for i = 1, 12 do placeKeybind(_G[prefix .. i]) end
+    end
+end
+if ActionButton_UpdateHotkeys then
+    hooksecurefunc("ActionButton_UpdateHotkeys", function(button) placeKeybind(button, true) end)
+end
+for _, spec in ipairs({
+    { "keybindX", "Keybind text horizontal offset" },
+    { "keybindY", "Keybind text vertical offset" },
+}) do
+    register("actionbars." .. spec[1], {
+        name = spec[2], type = "slider", default = 0, min = -20, max = 20, step = 1,
+        category = "Action Bars", group = "Keybind text", apply = placeKeybinds,
+        keywords = "hotkey key binding label move position left right up down",
+    })
+end
 
 -- Bags: the Bagster windows ----------------------------------------------------------------------------------
 -- bagster_native.lua hands these to Bagster; a change only has to repaint its windows.
