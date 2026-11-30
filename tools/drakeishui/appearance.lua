@@ -106,6 +106,8 @@ function A:ApplyFont(fs,group,font,size,flags,cap,roleSize)
         if outline and outline~="current" then flags=outline end
     end
     if roleSize and roleSize > 0 then size = roleSize end
+    local own = old and old.own
+    if own then path, size, flags = own.font or path, own.size or size, own.flags or flags end
     if cap then size=math.min(size,cap) end
     local current,currentSize,currentFlags=fs:GetFont()
     if current~=path or currentSize~=size or (currentFlags or "")~=flags then
@@ -118,6 +120,13 @@ function A:ApplyFont(fs,group,font,size,flags,cap,roleSize)
         elseif old.x then fs:SetShadowOffset(old.x,old.y) end
     end
     return size
+end
+
+-- Settings made for one piece of text, such as a unit's name size. They win over the section and global choices,
+-- every time the text is styled again. own = { font, size, flags }, each optional; nil clears them.
+function A:SetOwn(fs,own)
+    local old=state(fs)
+    if old then old.own=own end
 end
 
 local function overrideColor(group,unit)

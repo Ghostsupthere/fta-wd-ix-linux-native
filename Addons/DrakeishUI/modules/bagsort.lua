@@ -1328,13 +1328,16 @@ moveFrame:SetScript("OnUpdate", function(self, elapsed)
         end
     end
 
-    DEFAULT_CHAT_FRAME:AddMessage("|cff00cc66DragonUI:|r " .. T("Sort complete.", "Sort complete."), 0.4, 1, 0.4)
+    if not BagSortModule.quiet then
+        DEFAULT_CHAT_FRAME:AddMessage("|cff00cc66DragonUI:|r " .. T("Sort complete.", "Sort complete."), 0.4, 1, 0.4)
+    end
     StopSorting()
 end)
 moveFrame:Hide()
 
 StopSorting = function(message)
     running = false
+    BagSortModule.quiet = nil
     guildBankSortActive = false
     current_id = nil
     current_target = nil
@@ -1361,7 +1364,7 @@ end
 -- PUBLIC SORT FUNCTIONS
 -- ============================================================================
 
-local function SortPlayerBags()
+local function SortPlayerBags(quiet)
     if running then
         DEFAULT_CHAT_FRAME:AddMessage("|cff00cc66DragonUI:|r " .. T("Sort already in progress.", "Sort already in progress."), 1, 0.8, 0)
         return
@@ -1370,8 +1373,10 @@ local function SortPlayerBags()
     ScanBags(ALL_BAGS)
     CompressAndSortBagGroups(PLAYER_BAGS)
     StartSorting()
+    -- Only the automatic sort passes true: the button and slash command pass other things.
+    BagSortModule.quiet = quiet == true and running or nil
 
-    if #moves == 0 then
+    if #moves == 0 and quiet ~= true then
         DEFAULT_CHAT_FRAME:AddMessage("|cff00cc66DragonUI:|r " .. T("Bags already sorted!", "Bags already sorted!"), 0.4, 1, 0.4)
     end
 end
@@ -1827,6 +1832,45 @@ local function AttachBagsterButtons(frame, sortRef, clearRef, sellScrapRef, sort
     return sortBtn, clearBtn, sellScrapBtn
 end
 
+-- Sorting moves items around. On its own it must never do that where a click could then sell, mail, trade,
+-- auction or bank the wrong one. A merchant opens the bags by itself.
+local BUSY_FRAMES = { "MerchantFrame", "MailFrame", "TradeFrame", "AuctionFrame" }
+local function AutoSortAllowed()
+    if InCombatLockdown() or running or bank_open or guild_bank_open or CursorHasItem() then return false end
+    for _, name in ipairs(BUSY_FRAMES) do
+        local frame = _G[name]
+        if frame and frame:IsShown() then return false end
+    end
+    return true
+end
+
+-- Wait a moment after the bags open, so the window that opened them is up by the time we look.
+local function ScheduleAutoSort(inventoryFrame)
+    local timer = BagSortModule.autoSortTimer
+    if not timer then
+        timer = CreateFrame("Frame")
+        timer:Hide()
+        timer:SetScript("OnUpdate", function(self, elapsed)
+            self.wait = self.wait - elapsed
+            if self.wait > 0 then return end
+            self:Hide()
+            if self.bags:IsShown() and AutoSortAllowed() then addon.SortPlayerBags(true) end
+        end)
+        -- Opening one of those windows while our own sort is running stops it.
+        for _, event in ipairs({ "MERCHANT_SHOW", "MAIL_SHOW", "TRADE_SHOW", "AUCTION_HOUSE_SHOW", "BANKFRAME_OPENED",
+            "GUILDBANKFRAME_OPENED" }) do
+            timer:RegisterEvent(event)
+        end
+        timer:SetScript("OnEvent", function(self)
+            self:Hide()
+            if BagSortModule.quiet then StopSorting() end
+        end)
+        BagSortModule.autoSortTimer = timer
+    end
+    timer.bags, timer.wait = inventoryFrame, 0.2
+    timer:Show()
+end
+
 local function CreateBagsterSortButtons()
     local inventoryFrame = GetBagsterFrame(1)
     local bankFrame = GetBagsterFrame(2)
@@ -1844,9 +1888,7 @@ local function CreateBagsterSortButtons()
             inventoryFrame._drakeishAutoSortHooked = true
             inventoryFrame:HookScript("OnShow", function()
                 local cfg = addon.GetModuleConfig and addon:GetModuleConfig("bagsort")
-                if cfg and cfg.auto_sort_on_open and not InCombatLockdown() then
-                    SortPlayerBags()
-                end
+                if cfg and cfg.auto_sort_on_open then ScheduleAutoSort(inventoryFrame) end
             end)
         end
     end

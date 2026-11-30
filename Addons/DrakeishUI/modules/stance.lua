@@ -44,7 +44,9 @@ function anchor:stancebar_update()
 	if InCombatLockdown() then return end
 	if addon.Layout and addon.Layout.DB then
 		local db = addon.Layout:DB()
-		if db and db.bars and db.bars.pUiStanceHolder then return end
+		-- Only a bar the player has dragged stays put; a resized one keeps following the bars under it.
+		local saved = db and db.bars and db.bars.pUiStanceHolder
+		if saved and saved.x then return end
 	end
 	local leftbar = MultiBarBottomLeft and MultiBarBottomLeft:IsShown();
 	local rightbar = MultiBarBottomRight and MultiBarBottomRight:IsShown();

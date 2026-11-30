@@ -439,4 +439,27 @@ assert(#asked == 0 and said[#said]:find("No scrap", 1, true), "asked with nothin
 popup.OnAccept(); assert(#used == 0)
 print, GetItemInfo, GetContainerItemID = realPrint, realInfo, realContainerID
 print("Sell Scrap: asks first, sells on Sell, nothing without a merchant")
+-- Sorting on open: off by default, quiet, and never while items could be sold or banked by mistake.
+local sorts, realSort = {}, addon.SortPlayerBags
+addon.SortPlayerBags = function(quiet) sorts[#sorts + 1] = quiet end
+MerchantFrame:Hide()
+event("BANKFRAME_CLOSED"); settle()
+local function reopen() module.frames[1]:Hide(); settle(); OpenBackpack(); settle() end
+reopen(); assert(#sorts == 0, "sorted with the option off")
+assert(S:Set("bagster.sort.autoOpen", true)); settle()
+reopen(); assert(#sorts == 1 and sorts[1] == true, "did not sort quietly on open")
+MerchantFrame:Show(); reopen(); assert(#sorts == 1, "sorted while a merchant was open")
+MerchantFrame:Hide()
+-- A merchant that appears just after the bags open still blocks it.
+module.frames[1]:Hide(); settle(); OpenBackpack(); MerchantFrame:Show(); settle()
+assert(#sorts == 1, "sorted although a merchant came up with the bags")
+MerchantFrame:Hide()
+event("BANKFRAME_OPENED"); settle(); reopen(); assert(#sorts == 1, "sorted at the bank")
+event("BANKFRAME_CLOSED"); settle()
+local cursor = CursorHasItem
+CursorHasItem = function() return true end
+reopen(); assert(#sorts == 1, "sorted while holding an item")
+CursorHasItem = cursor
+addon.SortPlayerBags = realSort
+print("Sorting on open: quiet, and not at a merchant or bank or while holding an item")
 print("Bagster: takes over the bags, bank and guild bank open and close, and its settings reach it")

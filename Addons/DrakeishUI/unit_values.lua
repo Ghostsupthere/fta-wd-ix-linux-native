@@ -19,6 +19,8 @@ local function refresh()
         entry.style = nil
         render(entry)
     end
+    -- Party names are cut to fit the frame: measure them again with the new text.
+    if DrakeishUI_RefreshPartyFrames and not InCombatLockdown() then DrakeishUI_RefreshPartyFrames() end
 end
 local function choices(...)
     local args, result = {...}, {}
@@ -131,6 +133,12 @@ local function stock(entry, key, suppress)
     end
 end
 
+-- A unit's own value setting once it differs from its default; until then "Unit frame text" decides.
+local function chosen(style, key)
+    local option = S.byID["unit." .. style.group .. "." .. key]
+    if option and style[key] ~= option.default then return style[key] end
+end
+
 local function valueRegion(entry, key, bar)
     local fs = entry[key.."Text"]
     if fs then
@@ -213,6 +221,7 @@ local function paint(entry, key, style, unit, blocked)
         local value=valueText(current,maximum,style)
         fs:SetWidth(0)
         if appearance and style.font == "inherit" then
+            appearance:SetOwn(fs, { size = chosen(style, "size") and size, flags = chosen(style, "outline") })
             size = appearance:ApplyFont(fs,"units",font,size,style.outline,math.floor(height+1))
         else fs:SetFont(font,size,style.outline) end
         fs:SetText(value)
@@ -256,59 +265,122 @@ local function nameRegionFor(entry)
     return fs
 end
 
-local function paintName(entry, style)
-    local fs = nameRegionFor(entry)
-    if not fs then return end
-    local customPos = enabled and (style.nameAnchor and style.nameAnchor ~= "legacy" or (style.nameX or 0) ~= 0 or (style.nameY or 0) ~= 0)
-    local customFont = enabled and ((style.nameFont and style.nameFont ~= "inherit") or (style.nameSize and style.nameSize > 0) or (style.nameOutline and style.nameOutline ~= "legacy"))
-    local mode = enabled and style.nameMode or "legacy"
-
-    if not entry.nameOrig and (customPos or customFont or mode ~= "legacy") then
-        local fnt, sz, flg = fs:GetFont()
-        local pts = {}
-        if fs.GetNumPoints then
-            for i = 1, fs:GetNumPoints() do pts[i] = { fs:GetPoint(i) } end
-        end
-        entry.nameOrig = { font = fnt, size = sz, flags = flg, alpha = fs:GetAlpha(), points = pts }
-    end
-    local orig = entry.nameOrig
-    if not orig then return end
-
-    if mode == "never" or (mode == "hover" and not entry.hover) then
-        fs:SetAlpha(0)
+-- Other code anchors names too: bar sizes, raid layouts and the game's own frame updates. We keep what it last
+-- asked for, so offsets start from there, and put ours back.
+local function placeName(entry)
+    local fs, want = entry.nameFS, entry.namePos
+    if not want then return end
+    entry.placing = true
+    fs:ClearAllPoints()
+    if want.anchor then
+        fs:SetPoint(want.anchor, entry.health or entry.frame, want.anchor, want.x, want.y)
     else
-        fs:SetAlpha(orig.alpha or 1)
-    end
-
-    if customFont then
-        local baseFont = orig.font or STANDARD_TEXT_FONT
-        local font = addon.ResolveFontPath and addon.ResolveFontPath(style.nameFont, baseFont) or baseFont
-        local size = (style.nameSize and style.nameSize > 0) and style.nameSize or orig.size or 11
-        local flags = (style.nameOutline and style.nameOutline ~= "legacy") and style.nameOutline or (orig.flags or "")
-        if style.nameFont == "inherit" and addon.Appearance then
-            addon.Appearance:ApplyFont(fs, "units", font, size, flags)
-        elseif font then
-            fs:SetFont(font, size, flags)
+        for _, point in ipairs(entry.nameHome) do
+            fs:SetPoint(point[1], point[2] or fs:GetParent(), point[3], (point[4] or 0) + want.x, (point[5] or 0) + want.y)
         end
-    elseif entry.nameFontApplied then
-        if orig.font then fs:SetFont(orig.font, orig.size or 11, orig.flags or "") end
     end
-    entry.nameFontApplied = customFont or nil
+    entry.placing = nil
+end
 
-    if customPos and not entry.raid then
-        local anchor = (style.nameAnchor and style.nameAnchor ~= "legacy") and style.nameAnchor or "CENTER"
+local function watchName(entry, fs)
+    if entry.nameHome then return end
+    entry.nameHome = {}
+    for i = 1, fs:GetNumPoints() do entry.nameHome[i] = { fs:GetPoint(i) } end
+    hooksecurefunc(fs, "ClearAllPoints", function()
+        if not entry.placing then entry.nameHome = {} end
+    end)
+    hooksecurefunc(fs, "SetPoint", function(_, name)
+        if entry.placing then return end
+        for i = 1, fs:GetNumPoints() do
+            local point = { fs:GetPoint(i) }
+            if point[1] == tostring(name):upper() then
+                local slot = #entry.nameHome + 1
+                for n, old in ipairs(entry.nameHome) do
+                    if old[1] == point[1] then slot = n end
+                end
+                entry.nameHome[slot] = point
+            end
+        end
+        placeName(entry)
+    end)
+end
+
+local function placeNameBy(entry, fs, style)
+    local chosenAnchor = style.nameAnchor and style.nameAnchor ~= "legacy" and style.nameAnchor or nil
+    local x, y = style.nameX or 0, style.nameY or 0
+    local want = enabled and (chosenAnchor or x ~= 0 or y ~= 0)
+    if not (want or entry.namePos) or not fs.GetNumPoints then return end
+    watchName(entry, fs)
+    if want then
+        entry.namePos = { anchor = chosenAnchor, x = x, y = y }
+        placeName(entry)
+    else
+        entry.namePos = nil
+        entry.placing = true
         fs:ClearAllPoints()
-        fs:SetPoint(anchor, entry.health or entry.frame, anchor, style.nameX or 0, style.nameY or 0)
-        entry.namePosApplied = true
-    elseif entry.namePosApplied and not entry.raid then
-        fs:ClearAllPoints()
-        for _, pt in ipairs(orig.points) do fs:SetPoint(unpack(pt, 1, 5)) end
-        entry.namePosApplied = nil
+        for _, point in ipairs(entry.nameHome) do fs:SetPoint(unpack(point, 1, 5)) end
+        entry.placing = nil
+    end
+    -- With a chosen anchor the text has to hug the same side of its box.
+    local side = want and chosenAnchor and (chosenAnchor:match("LEFT") or chosenAnchor:match("RIGHT") or "CENTER")
+    if side and fs.GetJustifyH then
+        entry.nameJustify = entry.nameJustify or fs:GetJustifyH()
+        fs:SetJustifyH(side)
+    elseif entry.nameJustify then
+        fs:SetJustifyH(entry.nameJustify)
+        entry.nameJustify = nil
     end
 end
 
+local function paintName(entry, style)
+    local fs = nameRegionFor(entry)
+    if not fs then return end
+    local own
+    if enabled then
+        local font = style.nameFont and style.nameFont ~= "inherit" and addon.ResolveFontPath and
+            addon.ResolveFontPath(style.nameFont) or nil
+        local size = (style.nameSize or 0) > 0 and style.nameSize or nil
+        local flags = nil
+        if style.nameOutline and style.nameOutline ~= "legacy" then flags = style.nameOutline end
+        if font or size or flags then own = { font = font, size = size, flags = flags } end
+    end
+    local mode = enabled and style.nameMode or "legacy"
+
+    if not entry.nameOrig and (own or mode ~= "legacy") then
+        local font, size, flags = fs:GetFont()
+        entry.nameOrig = { font = font, size = size, flags = flags, alpha = fs:GetAlpha() }
+    end
+    local orig = entry.nameOrig
+    if orig then
+        if mode == "never" or (mode == "hover" and not entry.hover) then
+            fs:SetAlpha(0)
+        else
+            fs:SetAlpha(orig.alpha or 1)
+        end
+        if own or entry.nameFontApplied then
+            if addon.Appearance then
+                addon.Appearance:SetOwn(fs, own)
+                addon.Appearance:ApplyFont(fs, "units")
+            else
+                local chosenFont = own or {}
+                fs:SetFont(chosenFont.font or orig.font, chosenFont.size or orig.size or 11,
+                    chosenFont.flags or orig.flags or "")
+            end
+            entry.nameFontApplied = own and true or nil
+        end
+    end
+
+    placeNameBy(entry, fs, style)
+end
+
+-- The player and pet frames change places while riding a vehicle.
+local function unitOf(entry)
+    if entry.frame == PlayerFrame or entry.frame == PetFrame then return entry.frame.unit or entry.unit end
+    return entry.unit or entry.frame.unit
+end
+
 render = function(entry)
-    local unit = entry.unit or entry.frame.unit
+    local unit = unitOf(entry)
     local style = styleFor(entry)
     local blocked = not entry.frame:IsVisible() or not unit or not UnitExists(unit) or
         (style.hideDead and UnitIsDeadOrGhost(unit)) or (style.hideOffline and not UnitIsConnected(unit))
@@ -404,7 +476,7 @@ events:SetScript("OnEvent",function(_,event,unit)
     local unitEvent=event:match("^UNIT_")
     if not unitEvent or event=="UNIT_PET" then discover() end
     for _, entry in ipairs(entries) do
-        local token = entry.unit or entry.frame.unit
+        local token = unitOf(entry)
         if not unitEvent or token==unit or event=="UNIT_PET" or
             (event=="UNIT_TARGET" and unit=="target" and token=="targettarget") then render(entry) end
     end

@@ -11,10 +11,26 @@ PlayerFrameHealthBarText = player.healthbar:CreateFontString("PlayerFrameHealthB
 PlayerFrameManaBarText = player.manabar:CreateFontString("PlayerFrameManaBarText")
 PlayerName = player:CreateFontString("PlayerName")
 local capturedNameFont
-local origSetFont = PlayerName.SetFont
-PlayerName.SetFont = function(self, path, size, flags)
-    capturedNameFont = path
-    return origSetFont(self, path, size, flags)
+local nameFont, namePoints, nameJustify = {}, {}, "CENTER"
+function PlayerName:SetFont(path, size, flags)
+    capturedNameFont, nameFont = path, { path, size, flags }
+    return true
+end
+function PlayerName:GetFont() return unpack(nameFont) end
+function PlayerName:SetPoint(point, relative, relativePoint, x, y)
+    local anchor = { point, relative, relativePoint, x or 0, y or 0 }
+    for i, old in ipairs(namePoints) do
+        if old[1] == point then namePoints[i] = anchor; return end
+    end
+    namePoints[#namePoints + 1] = anchor
+end
+function PlayerName:ClearAllPoints() namePoints = {} end
+function PlayerName:GetNumPoints() return #namePoints end
+function PlayerName:GetPoint(i) local point = namePoints[i or 1]; if point then return unpack(point) end end
+function PlayerName:SetJustifyH(value) nameJustify = value end
+function PlayerName:GetJustifyH() return nameJustify end
+local function nameAt(point, x, y)
+    return #namePoints == 1 and namePoints[1][1] == point and namePoints[1][4] == x and namePoints[1][5] == y
 end
 PlayerName:SetFont("Fonts\\FRIZQT__.TTF", 11, "")
 PlayerName:SetPoint("CENTER", player, "TOP", 0, -10)
@@ -114,6 +130,77 @@ assert(S:Set("unit.player.nameMode", "always"))
 assert(PlayerName:GetAlpha() == 1)
 local _, pSize = PlayerName:GetFont()
 assert(capturedNameFont and capturedNameFont:find("FiraSans-Regular.ttf", 1, true) and pSize == 14)
+
+-- A unit's own name settings win over "Unit frame text", also after the appearance code styles names again.
+assert(S:Set("unit.player.nameFont", "inherit"))
+assert(S:Set("appearance.units.size", 11) and S:Set("appearance.units.outline", "OUTLINE"))
+local function nameIs(size, flags, what)
+    local _, gotSize, gotFlags = PlayerName:GetFont()
+    assert(gotSize == size and gotFlags == flags, what .. ": " .. tostring(gotSize) .. " " .. tostring(gotFlags))
+end
+assert(S:Set("unit.player.nameSize", 18))
+nameIs(18, "OUTLINE", "name size lost to the Unit frame text size")
+for _, event in ipairs({ "PLAYER_TARGET_CHANGED", "UNIT_SPELLCAST_STOP", "PLAYER_ENTERING_WORLD" }) do
+    M.event(event)
+    nameIs(18, "OUTLINE", "name size lost after " .. event)
+end
+assert(S:Set("unit.player.nameOutline", "THICKOUTLINE"))
+M.event("UNIT_SPELLCAST_STOP")
+nameIs(18, "THICKOUTLINE", "name outline")
+assert(S:Set("unit.player.nameFont", "firasans"))
+M.event("UNIT_SPELLCAST_STOP")
+assert(PlayerName:GetFont():find("FiraSans", 1, true), "name font lost after a spell cast")
+assert(S:Set("unit.player.nameFont", "inherit") and S:Set("unit.player.nameSize", 0) and
+    S:Set("unit.player.nameOutline", "legacy"))
+nameIs(11, "OUTLINE", "back to Unit frame text")
+assert(S:Set("appearance.units.size", 14))
+nameIs(14, "OUTLINE", "Unit frame text size")
+assert(S:Set("appearance.units.size", 0) and S:Set("appearance.units.outline", "current"))
+nameIs(11, "", "back to the game's font")
+
+-- Values: the same rule. A changed size or outline wins; the defaults follow Unit frame text.
+local function valueFont()
+    for _, frame in ipairs(M.frames) do
+        if frame.kind == "FontString" and frame.drakeishBar == player.healthbar then
+            local _, size, flags = frame:GetFont()
+            return size, flags
+        end
+    end
+end
+player.healthbar:SetSize(120, 30)
+assert(S:Set("appearance.units.size", 12))
+M.event("UNIT_HEALTH", "player")
+assert(valueFont() == 12, "default value size should follow Unit frame text, got " .. tostring(valueFont()))
+assert(S:Set("unit.player.size", 20))
+assert(valueFont() == 20, "value size lost to the Unit frame text size, got " .. tostring(valueFont()))
+assert(S:Set("unit.player.size", 9) and S:Set("appearance.units.size", 0))
+
+-- Offsets move the name from where it is; they must not jump to the middle of the health bar.
+assert(S:Set("unit.player.nameX", 5) and nameAt("CENTER", 5, -10), "horizontal offset")
+assert(S:Set("unit.player.nameY", 3) and nameAt("CENTER", 5, -7), "vertical offset piled up or jumped")
+-- The game or a bar size change anchors it again: the offset follows.
+PlayerName:ClearAllPoints()
+PlayerName:SetPoint("BOTTOMLEFT", player.healthbar, "TOPLEFT", 0, 2)
+assert(nameAt("BOTTOMLEFT", 5, 5), "offset not applied to the new place")
+assert(S:Set("unit.player.nameAnchor", "RIGHT") and nameAt("RIGHT", 5, 3) and nameJustify == "RIGHT", "anchor point")
+PlayerName:ClearAllPoints()
+PlayerName:SetPoint("BOTTOMLEFT", player.healthbar, "TOPLEFT", 0, 4)
+assert(nameAt("RIGHT", 5, 3), "chosen anchor was undone")
+assert(S:Set("unit.player.nameAnchor", "legacy") and S:Set("unit.player.nameX", 0) and S:Set("unit.player.nameY", 0))
+assert(nameAt("BOTTOMLEFT", 0, 4) and nameJustify == "CENTER", "did not go back to the latest place")
+
+-- In a vehicle the player frame shows the vehicle, so its text must too.
+player.unit = "vehicle"
+local exists, health = UnitExists, UnitHealth
+UnitExists = function(u) return u == "vehicle" or exists(u) end
+UnitHealth = function(u) return u == "vehicle" and 4321 or health(u) end
+M.event("UNIT_HEALTH", "vehicle")
+local shown
+for _, frame in ipairs(M.frames) do
+    if frame.kind == "FontString" and frame.drakeishBar == player.healthbar then shown = frame:GetText() end
+end
+assert(shown == "4.3k", "vehicle health not shown: " .. tostring(shown))
+player.unit, UnitExists, UnitHealth = nil, exists, health
 
 -- 3. Tooltip scale applies and restores cleanly.
 tip:SetScale(1)
