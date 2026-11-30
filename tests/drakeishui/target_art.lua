@@ -17,6 +17,11 @@ function methods:GetTexCoord() return 0, 0, 0, 1, 1, 0, 1, 1 end
 function methods:SetVertexColor(r, g, b, a) self.vertex = { r, g, b }; if a then self.alpha = a end end
 function methods:SetParent(parent) self.parent = parent end
 function methods:SetDrawLayer(layer) self.layer = layer end
+function methods:CreateTexture(name, layer)
+    local texture = CreateFrame("Texture", name, self)
+    texture.layer = layer or "ARTWORK"
+    return texture
+end
 
 -- The stock layout, in the frame's own coordinates with y from its bottom.
 local function build(name)
@@ -45,6 +50,7 @@ local function build(name)
     local border = unit:CreateTexture("DragonflightUI" .. name .. "Border")
     border:SetTexture("stock border")
     local texts = CreateFrame("Frame", name .. "TextureFrame", unit)
+    texts.level = 3
     local dragon = unit:CreateTexture("DragonflightUI" .. name .. "PortraitExtra")
     dragon:SetSize(80, 79); dragon:SetPoint("CENTER", portrait, "CENTER", 4, 1)
     dragon.UpdateStyle = function()
@@ -77,7 +83,7 @@ local function shown(art, kind)
     for _, item in ipairs(M.frames) do
         local path = item.kind == "Texture" and item:GetTexture()
         if path and path:match("\\" .. kind .. "$") and item:IsShown() and item.point
-            and (item.parent == art.health or item.parent == art.unit) then
+            and (item.parent == art.health or item.parent == art.unit or item.parent.parent == art.health) then
             list[#list + 1] = item
         end
     end
@@ -91,6 +97,17 @@ local function ends(list)
         if item.coords[1] < item.coords[2] then result[#result + 1] = item end
     end
     return result
+end
+-- What the engine guarantees: frames of one level are drawn together, one draw layer at
+-- a time, sorted by texture file within it. So art that must be on top of other art needs
+-- a higher frame level or draw layer.
+local LAYER = { BACKGROUND = 0, BORDER = 1, ARTWORK = 2, OVERLAY = 3 }
+local function rank(item) return item.parent:GetFrameLevel() * 10 + LAYER[item.layer] end
+local function above(upper, lower, what)
+    assert(#upper > 0 and #lower > 0, what .. ": nothing to compare")
+    for _, a in ipairs(upper) do
+        for _, b in ipairs(lower) do assert(rank(a) > rank(b), what .. " is not guaranteed to be on top") end
+    end
 end
 local function checkRing(art, scale)
     local list = shown(art, "TargetFrameRing")
@@ -127,6 +144,9 @@ for name, art in pairs(frames) do
     assert(#ends(shown(art, "UnitFrameLines")) == 0 and near(farEdge(art), 133), farEdge(art))
     -- The dragon moved above the ring, under the names, at its stock size.
     assert(art.dragon.parent == art.texts and art.dragon.layer == "BACKGROUND")
+    assert(art.texts:GetFrameLevel() > shown(art, "TargetFrameRing")[1].parent:GetFrameLevel(), "names under the ring")
+    above({ art.dragon }, shown(art, "TargetFrameRing"), name .. " dragon")
+    above(shown(art, "TargetFrameRing"), shown(art, "UnitFrameLines"), name .. " ring")
     assert(art.dragon:GetWidth() == 80 and art.dragon.point[4] == 4)
     -- Fills with square ends, one layer below the portrait so that it trims them.
     for _, bar in ipairs({ { art.health, art.healthFill, "Health" }, { art.power, art.powerFill, "Energy" } }) do
@@ -200,6 +220,9 @@ M.tick(.1)
 local glow = shown(art, "TargetFrameRingGlow")
 assert(#glow == 1 and glow[1].blend == "ADD" and near(glow[1]:GetWidth(), 114))
 assert(#shown(art, "UnitFrameLineGlow") > 0)
+above(shown(art, "UnitFrameLineGlow"), shown(art, "UnitFrameLines"), "border glow")
+above(glow, shown(art, "TargetFrameRing"), "ring glow")
+above(shown(art, "TargetFrameRing"), shown(art, "UnitFrameLineGlow"), "ring over the border glow")
 assert(#shown(frames.FocusFrame, "TargetFrameRingGlow") == 0)
 art.flash:Hide()
 M.tick(.1)

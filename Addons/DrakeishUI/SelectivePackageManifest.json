@@ -3,8 +3,8 @@
   "files": [
     {
       "path": "DrakeishUI.toc",
-      "size": 2159,
-      "sha256": "496ced66e0a134379b527193f19a5cb2f56107d70943c0983f945562fb598dda",
+      "size": 2184,
+      "sha256": "37b32c908a32846b11da30dd1b35bfda5d208dfba97fa4332d2ccf07467a330b",
       "source": "windows"
     },
     {
@@ -15,8 +15,8 @@
     },
     {
       "path": "action_cooldowns.lua",
-      "size": 14417,
-      "sha256": "c500ee021bc36d132a3e6bf8c6dd31629f661644bd3b0c0c5b48d9213ae197e5",
+      "size": 14462,
+      "sha256": "77d43de497741873a3de1aef24946b1f4cf4b2f4e241b0671974c2a408758c04",
       "source": "fta-tweaks"
     },
     {
@@ -27,8 +27,8 @@
     },
     {
       "path": "appearance.lua",
-      "size": 12322,
-      "sha256": "6f1791a914b97688e6587c2897fc071058b10401680248945fb8cb41b4c60be8",
+      "size": 13043,
+      "sha256": "90dc9bca673c112583686265352742da93e6d90c8325d87c1d91ad496fc96d22",
       "source": "fta-tweaks"
     },
     {
@@ -282,6 +282,18 @@
       "size": 66708,
       "sha256": "4e9ea172efa7d736c20924384c30663c6ad01b1381a0687a5036dadc29c4f7e4",
       "source": "upstream-media"
+    },
+    {
+      "path": "assets/ChatPanelBg.tga",
+      "size": 16428,
+      "sha256": "9a4414a31bb1ddd7328b338120fee5115f544e7033da6bb1cf12c7a60e9bd187",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/ChatPanelBorder.tga",
+      "size": 16428,
+      "sha256": "4c7a2873fcd2d0867483d760d174339df706d5230522c8db84449dcc2c42907a",
+      "source": "fta-tweaks"
     },
     {
       "path": "assets/ClassIcons/DEATHKNIGHT.blp",
@@ -4712,6 +4724,48 @@
       "source": "upstream-media"
     },
     {
+      "path": "assets/Fonts/ActionMan.ttf",
+      "size": 49408,
+      "sha256": "eb1b65f3b0020b7e435a50274a24a252bebec2190e3b8fdcb8e588c7db549b64",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/Fonts/ContinuumMedium.ttf",
+      "size": 46584,
+      "sha256": "b5766d37c228e1775c5961d58014c8fc36c85ef675e57c54a5447e67d076ef3e",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/Fonts/FiraMono-Medium.ttf",
+      "size": 173516,
+      "sha256": "5f9173ce3d05fadef74c7eed06570d54e4f75bd0cd9860726fb2987a7f848292",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/Fonts/FiraSans-Regular.ttf",
+      "size": 487472,
+      "sha256": "43c240a110cf888686d13cd17400fd0ca376ce55656150e52abff95f67a9532e",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/Fonts/NotoSerif-Medium.ttf",
+      "size": 732392,
+      "sha256": "afed2854f24565479063b854b22a21ec88673d9413fd3eb7a5b2a3b00f4dd64b",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/Fonts/NotoSerifDisplay-Medium.ttf",
+      "size": 680660,
+      "sha256": "635e159e584cf9ec5b2d2fd8ac370003798682ef93a86513adbaa9c2522adc5d",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/Fonts/PTSansNarrow.ttf",
+      "size": 316044,
+      "sha256": "130561a9534af4d953cf51f3c360820fda2f73024441d6673a7e4fb53204cff3",
+      "source": "fta-tweaks"
+    },
+    {
       "path": "assets/INV_Misc_Bag_08.blp",
       "size": 23060,
       "sha256": "bb1209bd4ad4fa73e3686ba75dcbd40f2937227e6f527a0e6624d9ee4209354e",
@@ -4754,6 +4808,12 @@
       "source": "upstream-media"
     },
     {
+      "path": "assets/MinimapRing.tga",
+      "size": 1048620,
+      "sha256": "29ef2d11aab521cace0fbdaad2c790366bae2d68491539d2b6ee51b9e43fd4ba",
+      "source": "fta-tweaks"
+    },
+    {
       "path": "assets/Outline.tga",
       "size": 618,
       "sha256": "a894005aeef8e4144eed4e35b098c395b3994386e709f052ed61901b219a9793",
@@ -4785,9 +4845,9 @@
     },
     {
       "path": "assets/PortraitGlow.tga",
-      "source": "fta-tweaks",
       "size": 65554,
-      "sha256": "dbf755821798613cfd31b332630c16bf3d66b505c682854dcbd213cc49123527"
+      "sha256": "dbf755821798613cfd31b332630c16bf3d66b505c682854dcbd213cc49123527",
+      "source": "fta-tweaks"
     },
     {
       "path": "assets/RaidFrame/Raid-Bar-Hp-Bg.blp",
@@ -5366,6 +5426,66 @@
       "source": "upstream-media"
     },
     {
+      "path": "assets/TargetFrameRing.tga",
+      "size": 262188,
+      "sha256": "de0f7212950a2971bc1ed4f6efb3f9c86d52866c55ed4193ad312eb3f5d5cad2",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/TargetFrameRingGlow.tga",
+      "size": 262188,
+      "sha256": "cc87a6eefb1b6667a889a716d00fb7cbc96535c8d86c07bf47c53069b3a33281",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/PartyFrameRing.tga",
+      "size": 65580,
+      "sha256": "752626e21f057d704f677c6cbe3cc1fcccabb3acec7b08a65a77ee877c589e09",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/PartyFrameRingGlow.tga",
+      "size": 65580,
+      "sha256": "f79797aa62d9a8ac8a0436dd1963e6988b9c4753d09bceff646867f58bc38256",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/PartyFrameShadow.tga",
+      "size": 262188,
+      "sha256": "80dab773626a1d8a10ba860ae2e9ad7bb0226105825a90332017b2948957912a",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/PartyFrameLines.tga",
+      "size": 262188,
+      "sha256": "3efa41e77cfebbfc2d38dbf156a47e77d008a08d57e7e4f98fdf3b1d9b523dc7",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/PartyFrameLineGlow.tga",
+      "size": 262188,
+      "sha256": "4591ecbf73f106e51417f2b9cf825083f1a8f3121ec700442fcc752d14f926b0",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/Tooltip/frame.tga",
+      "size": 16428,
+      "sha256": "7a2a501b7e1ac532a4094db89ccc1940daa506ee513464ab98af93d7557d27ff",
+      "source": "fta"
+    },
+    {
+      "path": "assets/Tooltip/glow.tga",
+      "size": 16428,
+      "sha256": "2110633e203cdf7d88cfa42ea536e61a78396cc73a13a692753cf9625fc558e8",
+      "source": "fta"
+    },
+    {
+      "path": "assets/Tooltip/star.tga",
+      "size": 16428,
+      "sha256": "23454506fbd703b7e7c27f1140c28a05a3d796f12d97b9455dac8f2ad4a9c4e2",
+      "source": "fta"
+    },
+    {
       "path": "assets/UI/BagSlotsKey.blp",
       "size": 23060,
       "sha256": "1d57df48622a7ba7f89043f5023d7d7a0c60fd1d6108ee719602906a3cedf5ab",
@@ -5552,18 +5672,6 @@
       "source": "upstream-media"
     },
     {
-      "path": "assets/TargetFrameRing.tga",
-      "size": 262188,
-      "sha256": "de0f7212950a2971bc1ed4f6efb3f9c86d52866c55ed4193ad312eb3f5d5cad2",
-      "source": "fta-tweaks"
-    },
-    {
-      "path": "assets/TargetFrameRingGlow.tga",
-      "size": 262188,
-      "sha256": "cc87a6eefb1b6667a889a716d00fb7cbc96535c8d86c07bf47c53069b3a33281",
-      "source": "fta-tweaks"
-    },
-    {
       "path": "assets/UnitFrameLineGlow.tga",
       "size": 524332,
       "sha256": "9d48dded97133960274d1e4f09a981c11646bf3c4c8b79af5eb2210ed71d9f9a",
@@ -5573,12 +5681,6 @@
       "path": "assets/UnitFrameLines.tga",
       "size": 524332,
       "sha256": "0a3aac568b51ba19ab814ed1b865513cc727fb256400ef31e4b68e5cd9eb815c",
-      "source": "fta-tweaks"
-    },
-    {
-      "path": "assets/MinimapRing.tga",
-      "size": 1048620,
-      "sha256": "29ef2d11aab521cace0fbdaad2c790366bae2d68491539d2b6ee51b9e43fd4ba",
       "source": "fta-tweaks"
     },
     {
@@ -5967,20 +6069,20 @@
     },
     {
       "path": "bag_quality.lua",
-      "size": 8868,
-      "sha256": "090e01be01be5e11bd4938012972154f47d984926c8f6895e84b36e76e739c2f",
+      "size": 9111,
+      "sha256": "16171e9b7deabfede8d6d77f0acffe19e1ebd6d73ba37eb9661dd81b0086d03f",
       "source": "fta-tweaks"
     },
     {
       "path": "chat_footer.lua",
-      "size": 12168,
-      "sha256": "ba05a69218c7ad67bf55193dcc1d87a6fe2ef764fab8a391305125e8e8ad66e1",
+      "size": 16648,
+      "sha256": "24858d8e73f6686ea3877bd38b6255e3b576965bad8e99a53e6f28546a3160b3",
       "source": "fta-tweaks"
     },
     {
       "path": "chat_options.lua",
-      "size": 10483,
-      "sha256": "923aac789f13402569d8149088d72d376a1620b80842f9575f52588d877289b5",
+      "size": 13115,
+      "sha256": "db21104706fddeab6fa42adddbe6e64ad5addc35466dd089b5240c10275b9959",
       "source": "fta-tweaks"
     },
     {
@@ -6812,6 +6914,12 @@
       "source": "windows"
     },
     {
+      "path": "libs/LibItemSearch-1.0/LibItemSearch-1.0.lua",
+      "size": 10295,
+      "sha256": "1f8eb7485802db8999022f6de048549112680fbb2218a74c6b416429c50f1de5",
+      "source": "upstream-bagster"
+    },
+    {
       "path": "libs/LibStub/LibStub.lua",
       "size": 1367,
       "sha256": "a59b4c745c1fdb1b5ad22a86394814afecf8549516c18f6a16353960646b47f8",
@@ -7106,696 +7214,6 @@
       "source": "windows"
     },
     {
-      "path": "modules/Kui_Nameplates/Modules/Drakeish.lua",
-      "size": 3927,
-      "sha256": "2c797c511b6bfa29241219a8573fe198b02ef19edb37a728726a1786ded13da4",
-      "source": "fta"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/t/drakeish-fill.tga",
-      "size": 65580,
-      "sha256": "831c0f82187ea3fc05825f752539f891cf6fdc539548a633c8c8708aaab28eb7",
-      "source": "fta"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/t/drakeish-spark.tga",
-      "size": 4140,
-      "sha256": "a41c5509ae676fc5ec7a27171c16d0e8cfa584a55e92ecbafba32b9e83492db8",
-      "source": "fta"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Modules/TextFonts.lua",
-      "size": 2131,
-      "sha256": "96bcf6f7d47afdcfd124957a124a8c328ad481d5295b7fe740fe8c0de7355973",
-      "source": "fta"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/f/expressway-bold.ttf",
-      "size": 99820,
-      "sha256": "06a2106170c2b5b736955cc749ed755f3757d103230645158f0bd5b5b91c386b",
-      "source": "fta"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/f/nimbus-sans-narrow-bold.otf",
-      "size": 81340,
-      "sha256": "6d7cec07f5a9035e208532dab35a51312aef4a7f26eb524dd614c9fcd97c3264",
-      "source": "fta"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Modules/Debuffs.lua",
-      "size": 7944,
-      "sha256": "bd3c5da8bc346d6dd003dc5b69d7b5af5a8a20c3cb944f0e1b316fb842a27084",
-      "source": "fta"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Modules/QuestieIcons.lua",
-      "size": 3853,
-      "sha256": "b4a684ef7615110b391b80c949203b5739eec36a91ba063b713f3f53c1783b39",
-      "source": "fta"
-    },
-    {
-      "path": "shipped_defaults.lua",
-      "size": 6418,
-      "sha256": "62b472e4364741bc360f20fa917f8f586db1334a48d5eea6978baad5203e6a8c",
-      "source": "fta"
-    },
-    {
-      "path": "pretty_object_tooltip.lua",
-      "size": 6279,
-      "sha256": "132cc6831a6642f8f3893779a1e515f38d4dbfb46d7065712d7642d15d036364",
-      "source": "fta"
-    },
-    {
-      "path": "pretty_unit_tooltip.lua",
-      "size": 21851,
-      "sha256": "6e8a05e491b2079a2bb6259248287e21234c7e9bf7e0217433f03649d9afb0be",
-      "source": "fta"
-    },
-    {
-      "path": "pretty_tooltip.lua",
-      "size": 37122,
-      "sha256": "098da77db368c2b7494edf2e1136d1ae6ab6a8ddaee98a1efda2089995f3a9cb",
-      "source": "fta"
-    },
-    {
-      "path": "assets/Tooltip/frame.tga",
-      "size": 16428,
-      "sha256": "7a2a501b7e1ac532a4094db89ccc1940daa506ee513464ab98af93d7557d27ff",
-      "source": "fta"
-    },
-    {
-      "path": "assets/Tooltip/glow.tga",
-      "size": 16428,
-      "sha256": "2110633e203cdf7d88cfa42ea536e61a78396cc73a13a692753cf9625fc558e8",
-      "source": "fta"
-    },
-    {
-      "path": "assets/Tooltip/star.tga",
-      "size": 16428,
-      "sha256": "23454506fbd703b7e7c27f1140c28a05a3d796f12d97b9455dac8f2ad4a9c4e2",
-      "source": "fta"
-    },
-    {
-      "path": "nameplate_options.lua",
-      "size": 15187,
-      "sha256": "1f1427264bafeca684ec97e93652963126a8765b1b6a1e1a6e0072ff6f1903fc",
-      "source": "fta"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Core.xml",
-      "size": 310,
-      "sha256": "3d17f76746705a9860e5305a020fc4208b0dbc4ce9cfe452c643169b5cf0ced1",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Core/Config.lua",
-      "size": 30922,
-      "sha256": "ae601b6ac5f26ac7bbcb191ed708fdb6551681dc767b738a44d9efe345ddf8d6",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Core/Core.lua",
-      "size": 17742,
-      "sha256": "f66c1176e6efaf86e764c4749ef78053f7ac5f4958eef6864845b7c1e656c3e6",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Core/Create.lua",
-      "size": 9353,
-      "sha256": "90df364f212f2c0265b42fe5f85dd4ffbf1666b3bf47e545d83eed05aa5c4301",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Core/Layout.lua",
-      "size": 31016,
-      "sha256": "8a549397dc16e1ac036f778560245da845b6185da091365c83e777f44053890c",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceAddon-3.0/AceAddon-3.0.lua",
-      "size": 25669,
-      "sha256": "d69fd971860407126e674334614144733712788704d7ae2cc297c87f3c2b72e8",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceConfig-3.0/AceConfig-3.0.lua",
-      "size": 2183,
-      "sha256": "e393b49c61d06a12340d3e1f36fdc6df170bc5bd652d8c09b404aa61df06f04b",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceConfig-3.0/AceConfig-3.0.xml",
-      "size": 473,
-      "sha256": "72e34a78a8f8d0377d4e62cc33d8bacff42f4871d4f04f58ebc169b92c0ae347",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceConfig-3.0/AceConfigCmd-3.0/AceConfigCmd-3.0.lua",
-      "size": 23282,
-      "sha256": "c38fd096b19305c3d1f83e95b6c583d5a6526e7a7c3fa206096cf0b855817021",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceConfig-3.0/AceConfigCmd-3.0/AceConfigCmd-3.0.xml",
-      "size": 215,
-      "sha256": "db2f8281fbed72fe1ac5f65a4e063011f45aff4d4841b8dd2aad0d50a0813164",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceConfig-3.0/AceConfigDialog-3.0/AceConfigDialog-3.0.lua",
-      "size": 54836,
-      "sha256": "1c3ab2e2669ae630cd2823ab7980f654eb5c6ae050f11a32e1993e018d5cbf14",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceConfig-3.0/AceConfigDialog-3.0/AceConfigDialog-3.0.xml",
-      "size": 218,
-      "sha256": "c10388710651ef39d7c8e5920e9ef232b8bb9abcc3eb8fbf179ba9ac1c77e413",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceConfig-3.0/AceConfigRegistry-3.0/AceConfigRegistry-3.0.lua",
-      "size": 11810,
-      "sha256": "cf2da7103076faf842252100be64365bc149b1c6571129545d861e16a2ff7aec",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceConfig-3.0/AceConfigRegistry-3.0/AceConfigRegistry-3.0.xml",
-      "size": 220,
-      "sha256": "9ef73f2e0598eb51564f53b71d66179768a950cce0d6602746070556e3a25fed",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceDB-3.0/AceDB-3.0.lua",
-      "size": 24979,
-      "sha256": "32e3e4d6f2bcacbf3750aae452fe85990b60e10d8585949dc448c9f8418b34e4",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceDBOptions-3.0/AceDBOptions-3.0.lua",
-      "size": 18501,
-      "sha256": "821f7cdae33b8560b48f70341db4f983c795566003e69116ad0e2df5ff5bc4bb",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceEvent-3.0/AceEvent-3.0.lua",
-      "size": 4700,
-      "sha256": "71691994fc82eca5c4e2d87e734920c3d958380394482441a6ff6ea52fb55176",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0-SharedMediaWidgets/BackgroundWidget.lua",
-      "size": 6371,
-      "sha256": "ae0464784cf70aa33ec06bd022da0a6d4dce8fb61cc4f9c99cbd3bb137e73bde",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0-SharedMediaWidgets/BorderWidget.lua",
-      "size": 6370,
-      "sha256": "e3b2b23422fcf6c714146b8ba146ce01bea44e4140844b1b5c0f5c7c6ced1b9b",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0-SharedMediaWidgets/FontWidget.lua",
-      "size": 5864,
-      "sha256": "f04f92a4b972803d18b01aba092839f2a8e62b3034540776b0b5bbbca789802b",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0-SharedMediaWidgets/SoundWidget.lua",
-      "size": 7511,
-      "sha256": "247766c42ae059dd827724a4ae44d39256082b95b0f25aa2045561d275f3c082",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0-SharedMediaWidgets/StatusbarWidget.lua",
-      "size": 6260,
-      "sha256": "77959761d4b15bc8c8ad7b8f866fd356c518c70ae8e6cb17b977778e565b7403",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0-SharedMediaWidgets/prototypes.lua",
-      "size": 8680,
-      "sha256": "b514ee26948f87c0a4f7e83a4801f58677e7bc52b55414e171188222affe5ea7",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0-SharedMediaWidgets/widget.xml",
-      "size": 394,
-      "sha256": "e3ff6572bc7d29da4f6591511c923bb9e22673e81883ba9df6683a6896212895",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/AceGUI-3.0.lua",
-      "size": 23422,
-      "sha256": "12609c88da79599408f8687a2bb30780f86e3c5ca455d418dbf799932ebe4f29",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/AceGUI-3.0.xml",
-      "size": 1451,
-      "sha256": "e54bd15393700719dbec2b1b433e570a3f364fa5e927f9227f63037eb16ad522",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIContainer-BlizOptionsGroup.lua",
-      "size": 3491,
-      "sha256": "9ef06000191a3f5ddfc009c3f8fe651e27afc0e6569b27fbcbee4b210d54e0c2",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIContainer-DropDownGroup.lua",
-      "size": 4503,
-      "sha256": "f12dcc4aa09a0aaf6231bdb0ab5869a9c18fa56a0066a967cb47959075d5641e",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIContainer-Frame.lua",
-      "size": 8824,
-      "sha256": "701efcf82849f998b27ba68591a9d0019813e5353c8ef517fcf26aacde84eeb5",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIContainer-InlineGroup.lua",
-      "size": 2946,
-      "sha256": "8a39f0eee1e8a3a4544d06c21646ef4ad007e3b17af256d376f4fa250fc44b61",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIContainer-ScrollFrame.lua",
-      "size": 6489,
-      "sha256": "43442c44c925d4dbcd2cbb4d6def5d5e1910c173124e0f80358554c0733dcf94",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIContainer-SimpleGroup.lua",
-      "size": 1890,
-      "sha256": "d65968489c0fa5749d2e35be69c60d0dd7969189aa14a9031f0654715625d214",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIContainer-TabGroup.lua",
-      "size": 10062,
-      "sha256": "7af6116b8afcf93a222ddc4a7d897c32e2ee7e539901376dbb11c092bb123393",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIContainer-TreeGroup.lua",
-      "size": 18764,
-      "sha256": "35294593938f9d8e14a854ad3d9f255e4aec63d4423200c4350ba6790fbd239d",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIContainer-Window.lua",
-      "size": 9726,
-      "sha256": "bd927384490922ac8c95f487cce34fa04d1a743c82fa23cdbaa67664504fb742",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-Button.lua",
-      "size": 2460,
-      "sha256": "41fc03de5c51b4c2ebb42db31945a8d6e15afcb13647ea06409994325a0e0c75",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-CheckBox.lua",
-      "size": 7799,
-      "sha256": "f8d8fc6afd9e11f5e65b9e38821f18a4afd5fe735218cb1814d2d0e5a00b4231",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-ColorPicker.lua",
-      "size": 5327,
-      "sha256": "60aaa249f4efbc727c74a2e6afb0f464c7e263b6e859da8a11868727c2506aa7",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-DropDown-Items.lua",
-      "size": 10360,
-      "sha256": "ff8f3303f0cf2a1cb20d5856467cd6163fd32efb1d2e3bebe1c7c1c26ae9407c",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-DropDown.lua",
-      "size": 17544,
-      "sha256": "45550ea5d70e641051279cccbbac765247d798f487325c432e88d8afaba6124b",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-EditBox.lua",
-      "size": 6564,
-      "sha256": "418ff3e8a885c8fa4b6a4d49d7ef62ed16464742eb916efc57f430ac5cc9d518",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-Heading.lua",
-      "size": 2216,
-      "sha256": "4a75e4316320b15903682c058d77250636e6e19d7a2d6c43ef7d79e3c35446b1",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-Icon.lua",
-      "size": 3992,
-      "sha256": "c3d823092993162a85cf6c1d6b3e33a26918225ae615d7bd06a51c7a039461ef",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-InteractiveLabel.lua",
-      "size": 2814,
-      "sha256": "fa8407b129286d7ea6aacf3e5d44be4182b23500b4034029c4b94d68707cc16f",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-Keybinding.lua",
-      "size": 6285,
-      "sha256": "9378b8b2bc1f101d0339657a8dcb8e6500dca0ea7c05a6b4e9bcbeb141c7a17d",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-Label.lua",
-      "size": 4327,
-      "sha256": "c2c2f3a07fb9dea33e4433e80835754b19bc93a4c69b9cd1d0ebbb64396508cd",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-MultiLineEditBox.lua",
-      "size": 9392,
-      "sha256": "0e27cc3d4db1b550db8ee6a1f243ad57fb1eace9a16787e62b54c838727eb647",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-Slider.lua",
-      "size": 7974,
-      "sha256": "8d1f78eb8d0326213527c3bfebab43ff02994f3701c5da7981371af239119f93",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceLocale-3.0/AceLocale-3.0.lua",
-      "size": 5749,
-      "sha256": "34bdba4a439ed7b0d8ec45e3afdf07c2a8885a214aacbf00b491b29fff53395f",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/AceTimer-3.0/AceTimer-3.0.lua",
-      "size": 17508,
-      "sha256": "4a47e33d920258db1b16f706f2c7327057a767c184ca64e4c0902e28339f2fca",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/CallbackHandler-1.0/CallbackHandler-1.0.lua",
-      "size": 8796,
-      "sha256": "46c4676a11167cb7049dbedb5632b6b480731908695adad5c8d8b186f6b0447f",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/Kui/Kui.lua",
-      "size": 9875,
-      "sha256": "a31b19e8a1ba09a6eaeca4a8283b7a8a4c587b10b65b9fc2eba4473ca4570408",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/LibSharedMedia-3.0/LibSharedMedia-3.0.lua",
-      "size": 9229,
-      "sha256": "84e5760b34b138745f33d91ac6f67f0af445a916829b1b79ead14f2862ebc6b6",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Libs/LibStub/LibStub.lua",
-      "size": 1367,
-      "sha256": "a59b4c745c1fdb1b5ad22a86394814afecf8549516c18f6a16353960646b47f8",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Locales.xml",
-      "size": 491,
-      "sha256": "504c0e0c9d25a721738f4be6eb4633d5eec955e1e993a67cd9c131b89ad5ac93",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Locales/deDE.lua",
-      "size": 101,
-      "sha256": "1fef7dfe2a9475287f0978732bfcf8eab03ca5d35235cf87d5e1f8df061ce3bd",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Locales/enUS.lua",
-      "size": 9628,
-      "sha256": "6ffaa9054a40ba1167909963ea229caeca46139835b1bdd233ff36ed614fd0b1",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Locales/esES.lua",
-      "size": 101,
-      "sha256": "8e535da7da1bd7afeb6537729de05f799cd01eee0e3b97b406a185c2a52316c2",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Locales/esMX.lua",
-      "size": 101,
-      "sha256": "e8434031ed5d0fd48b53ba1dc1b91f22acf3883019b79b82134c033f1dc2719f",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Locales/frFR.lua",
-      "size": 101,
-      "sha256": "2994d341624990db1c16f27e4151ec52ed30a2b19d8788af96863a1b48fbe963",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Locales/koKR.lua",
-      "size": 101,
-      "sha256": "6cc3e710ab353bfb55393233cff36a8a77250c2504479f650e44b7b82d35f184",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Locales/ruRU.lua",
-      "size": 101,
-      "sha256": "70a38318a3b4991d1391a464c2e0d1397c4dd6e8f8a99ef9354c5a87fb1de0a4",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Locales/zhCN.lua",
-      "size": 101,
-      "sha256": "e0be69951797b7f5084666689bf4e9a2f47657d19892268a6aa25517d8513288",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Locales/zhTW.lua",
-      "size": 101,
-      "sha256": "db58e75e6b1b9e9b14d7c4b5195810a6ab1295f5d7f8e68448f2dc59288c65d9",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/FrameGlow.tga",
-      "size": 10105,
-      "sha256": "7dc685e184cc62c24923643f5866f4277bc63f7649b985362302cb6f7414b4c4",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/Readme.txt",
-      "size": 98,
-      "sha256": "2f5912b21e591275bda031e2eaccf286f89a4c140e29782bce6cc916149047a2",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/Shield.tga",
-      "size": 4140,
-      "sha256": "bc82ed309fc28c6a2697aa48f35fead955c473e1c7f0e453d67872bb7f5c78b3",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/combopoint-glow.tga",
-      "size": 1068,
-      "sha256": "fc576f295cc5f4ce3c4a243e9db09f8518b7fdbdb5cf6e1b2282ef00279f5139",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/combopoint-round.tga",
-      "size": 1068,
-      "sha256": "4c3a60dc23f0c760f332b2d13010a9896a453d5b8d2dcc7ccbf490e37effa577",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/f/Readme.txt",
-      "size": 243,
-      "sha256": "15194c8cc87733faf6c34460b64dfaaa77400bee80fd89fed6e9767b672f2070",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/f/francois.ttf",
-      "size": 141796,
-      "sha256": "28a1d37668b4cf94fff5256e9639f175baf4dd654ec84ba910485d38beefa6bd",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/f/yanone.ttf",
-      "size": 83980,
-      "sha256": "c8e6a221ebbbf23d30f25017ee2c2f853f75d4c934d60fd0887b3564267072b5",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/t/CheckButtonHilightWhite.tga",
-      "size": 6365,
-      "sha256": "ef7f4ddb43e0a4685829903da2d9dcf1a38743e63b972aff49e42af6c05ad823",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/t/Readme.txt",
-      "size": 195,
-      "sha256": "3e3587b9daa9b774a55b63816dbdfc52b2b6aef981c5313c181e241f067dcb4f",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/t/bar-old.tga",
-      "size": 15147,
-      "sha256": "8efe1628c2281378435aff3445630911581aa76e6203bcadc8a26928913096f4",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/t/bar.tga",
-      "size": 32812,
-      "sha256": "39cf0e1a7ef9edc8192a28b41a43d50bdabe339c96cd0cfe97ea0dbb0e811d0b",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/t/barSmall.tga",
-      "size": 10863,
-      "sha256": "ccac87b4d6aecf02d3ba39d8dd206d59d292f994734a47e279192b71a0f0e290",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/t/empty.tga",
-      "size": 124,
-      "sha256": "b3fc6b4c921bff522638c448bf2672f8648c74c694c25c414eec8d2310a4254a",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/t/innerShade.tga",
-      "size": 262188,
-      "sha256": "898d09cc15f4b9388e6d9e29b7c891ee45344864d1e50d208be3d678c20632d8",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/t/shadowBorder.tga",
-      "size": 8236,
-      "sha256": "39a96ec195f5fb7f61d102e1581b4c43c548d49cfe419ab468d0ba3cb7969cda",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/t/solid.tga",
-      "size": 300,
-      "sha256": "a8e0d3ee000d69782cec58e3a2e975fd3285c84e8d1ebcec9cd4a30181ef9c8f",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/t/solidRoundedBorder.tga",
-      "size": 8236,
-      "sha256": "a5444ef314b893f768119428669587cc5328ebb7b641321a0a079c44273a2b1a",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/t/spark.tga",
-      "size": 1068,
-      "sha256": "7dfcf7ba16c232c690001db0621bd87884e801d8e5228ad4fcf6245328b11f9a",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/target-arrow.tga",
-      "size": 4140,
-      "sha256": "c2413ccb2654ef7e054bfcd1c5b85714e855ba88b4cfc3112b0638c2283b20cd",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/target-arrow2.blp",
-      "size": 5268,
-      "sha256": "b480c0a589e5465da8dc7a6e790cf3c1274b405c858086a4aeee81c3cd8661a1",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/target-arrow3.blp",
-      "size": 5268,
-      "sha256": "c1b83652521c2e056f1ca8716fb69cfa558f6d259bfbf4aa87afb4810315ae50",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/target-glow.tga",
-      "size": 8236,
-      "sha256": "c169dcdc2806501dde4763f25b68bf4cf7d9e910968533694cd5b4ef5c6b9321",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Media/threat-bracket.tga",
-      "size": 8236,
-      "sha256": "12f5b161d92abbb126e8bb13ee3a389fcf065fb216a94fee9c316943147178c7",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Modules.xml",
-      "size": 699,
-      "sha256": "ae423b6559453baeb77fb10d547e25cb6797b6cf1ac5bbea9e9682de9dfdbc87",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Modules/Arena.lua",
-      "size": 1960,
-      "sha256": "572518e08637afc7a0c0cdee05547317393f899e8b0cef10e6fea8fa7509e998",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Modules/CastWarnings.lua",
-      "size": 6328,
-      "sha256": "67d8defced04be20d7e480997cadd26dc9aebcfb84488664c24d9bf9b76ec3f7",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Modules/Castbar.lua",
-      "size": 12052,
-      "sha256": "ac224e19e5345dd8d19a8ff723533859c5f643b294f5de0efffc513a150dc569",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Modules/ClassColours.lua",
-      "size": 4949,
-      "sha256": "84da01bc7b943fc9c69d43e75e1b0e53884e4a43811e668d78829d178ae3602e",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Modules/ComboPoints.lua",
-      "size": 5433,
-      "sha256": "fc213224460f94d97041b1761d6c545cc35c049e30af0aa3a17cb7f30c914a50",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Modules/LowHealth.lua",
-      "size": 3249,
-      "sha256": "eb7f5a661838bee0cb5e7ac5f5cfce2f090fe315926a22bf36812900bc12106a",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Modules/NameOnly.lua",
-      "size": 8903,
-      "sha256": "3ddc50000a59e7034f8570da235eb90d7e6154d325aaa3ad29492374d0cf2de9",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Modules/TankMode.lua",
-      "size": 9664,
-      "sha256": "bb74d1a1cd9337b65ca2145a2642de8f6610e5ee8b3dac46caf440f1e62d1c89",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/Modules/TargetArrows.lua",
-      "size": 1864,
-      "sha256": "3d7fa130fd0e34ad147c62eef04c40ddc40c1a9f7aa6488c9455e00741866bdb",
-      "source": "kui-nameplates"
-    },
-    {
-      "path": "modules/Kui_Nameplates/embeds.xml",
-      "size": 866,
-      "sha256": "a9da9d1156da66c18ccd1f7346a4ebfc929efb3ebd3b423900e32d2fc4e6e89e",
-      "source": "kui-nameplates"
-    },
-    {
       "path": "modules/DragonflightUI/Modules/Unitframe.lua",
       "size": 102726,
       "sha256": "84b834d0c41deb6047c1668d78650e03581bfb2449c772a08415086f1a992566",
@@ -7803,8 +7221,8 @@
     },
     {
       "path": "modules/DragonflightUI/Modules/partyframes.lua",
-      "size": 30811,
-      "sha256": "4e24e71c5937a467ea7f8a5ba2709c1c3d63e6b83b4b92cf18812589eadab646",
+      "size": 30865,
+      "sha256": "220b483517095ef8e745ea1a30dee130e386d8f29788608f8f211573bc8792c5",
       "source": "windows"
     },
     {
@@ -8384,6 +7802,714 @@
       "source": "upstream-media"
     },
     {
+      "path": "modules/Kui_Nameplates/Core.xml",
+      "size": 310,
+      "sha256": "3d17f76746705a9860e5305a020fc4208b0dbc4ce9cfe452c643169b5cf0ced1",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Core/Config.lua",
+      "size": 30922,
+      "sha256": "ae601b6ac5f26ac7bbcb191ed708fdb6551681dc767b738a44d9efe345ddf8d6",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Core/Core.lua",
+      "size": 17742,
+      "sha256": "f66c1176e6efaf86e764c4749ef78053f7ac5f4958eef6864845b7c1e656c3e6",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Core/Create.lua",
+      "size": 9353,
+      "sha256": "90df364f212f2c0265b42fe5f85dd4ffbf1666b3bf47e545d83eed05aa5c4301",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Core/Layout.lua",
+      "size": 31016,
+      "sha256": "8a549397dc16e1ac036f778560245da845b6185da091365c83e777f44053890c",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceAddon-3.0/AceAddon-3.0.lua",
+      "size": 25669,
+      "sha256": "d69fd971860407126e674334614144733712788704d7ae2cc297c87f3c2b72e8",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceConfig-3.0/AceConfig-3.0.lua",
+      "size": 2183,
+      "sha256": "e393b49c61d06a12340d3e1f36fdc6df170bc5bd652d8c09b404aa61df06f04b",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceConfig-3.0/AceConfig-3.0.xml",
+      "size": 473,
+      "sha256": "72e34a78a8f8d0377d4e62cc33d8bacff42f4871d4f04f58ebc169b92c0ae347",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceConfig-3.0/AceConfigCmd-3.0/AceConfigCmd-3.0.lua",
+      "size": 23282,
+      "sha256": "c38fd096b19305c3d1f83e95b6c583d5a6526e7a7c3fa206096cf0b855817021",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceConfig-3.0/AceConfigCmd-3.0/AceConfigCmd-3.0.xml",
+      "size": 215,
+      "sha256": "db2f8281fbed72fe1ac5f65a4e063011f45aff4d4841b8dd2aad0d50a0813164",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceConfig-3.0/AceConfigDialog-3.0/AceConfigDialog-3.0.lua",
+      "size": 54836,
+      "sha256": "1c3ab2e2669ae630cd2823ab7980f654eb5c6ae050f11a32e1993e018d5cbf14",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceConfig-3.0/AceConfigDialog-3.0/AceConfigDialog-3.0.xml",
+      "size": 218,
+      "sha256": "c10388710651ef39d7c8e5920e9ef232b8bb9abcc3eb8fbf179ba9ac1c77e413",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceConfig-3.0/AceConfigRegistry-3.0/AceConfigRegistry-3.0.lua",
+      "size": 11810,
+      "sha256": "cf2da7103076faf842252100be64365bc149b1c6571129545d861e16a2ff7aec",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceConfig-3.0/AceConfigRegistry-3.0/AceConfigRegistry-3.0.xml",
+      "size": 220,
+      "sha256": "9ef73f2e0598eb51564f53b71d66179768a950cce0d6602746070556e3a25fed",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceDB-3.0/AceDB-3.0.lua",
+      "size": 24979,
+      "sha256": "32e3e4d6f2bcacbf3750aae452fe85990b60e10d8585949dc448c9f8418b34e4",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceDBOptions-3.0/AceDBOptions-3.0.lua",
+      "size": 18501,
+      "sha256": "821f7cdae33b8560b48f70341db4f983c795566003e69116ad0e2df5ff5bc4bb",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceEvent-3.0/AceEvent-3.0.lua",
+      "size": 4700,
+      "sha256": "71691994fc82eca5c4e2d87e734920c3d958380394482441a6ff6ea52fb55176",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0-SharedMediaWidgets/BackgroundWidget.lua",
+      "size": 6371,
+      "sha256": "ae0464784cf70aa33ec06bd022da0a6d4dce8fb61cc4f9c99cbd3bb137e73bde",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0-SharedMediaWidgets/BorderWidget.lua",
+      "size": 6370,
+      "sha256": "e3b2b23422fcf6c714146b8ba146ce01bea44e4140844b1b5c0f5c7c6ced1b9b",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0-SharedMediaWidgets/FontWidget.lua",
+      "size": 5864,
+      "sha256": "f04f92a4b972803d18b01aba092839f2a8e62b3034540776b0b5bbbca789802b",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0-SharedMediaWidgets/SoundWidget.lua",
+      "size": 7511,
+      "sha256": "247766c42ae059dd827724a4ae44d39256082b95b0f25aa2045561d275f3c082",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0-SharedMediaWidgets/StatusbarWidget.lua",
+      "size": 6260,
+      "sha256": "77959761d4b15bc8c8ad7b8f866fd356c518c70ae8e6cb17b977778e565b7403",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0-SharedMediaWidgets/prototypes.lua",
+      "size": 8680,
+      "sha256": "b514ee26948f87c0a4f7e83a4801f58677e7bc52b55414e171188222affe5ea7",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0-SharedMediaWidgets/widget.xml",
+      "size": 394,
+      "sha256": "e3ff6572bc7d29da4f6591511c923bb9e22673e81883ba9df6683a6896212895",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/AceGUI-3.0.lua",
+      "size": 23422,
+      "sha256": "12609c88da79599408f8687a2bb30780f86e3c5ca455d418dbf799932ebe4f29",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/AceGUI-3.0.xml",
+      "size": 1451,
+      "sha256": "e54bd15393700719dbec2b1b433e570a3f364fa5e927f9227f63037eb16ad522",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIContainer-BlizOptionsGroup.lua",
+      "size": 3491,
+      "sha256": "9ef06000191a3f5ddfc009c3f8fe651e27afc0e6569b27fbcbee4b210d54e0c2",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIContainer-DropDownGroup.lua",
+      "size": 4503,
+      "sha256": "f12dcc4aa09a0aaf6231bdb0ab5869a9c18fa56a0066a967cb47959075d5641e",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIContainer-Frame.lua",
+      "size": 8824,
+      "sha256": "701efcf82849f998b27ba68591a9d0019813e5353c8ef517fcf26aacde84eeb5",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIContainer-InlineGroup.lua",
+      "size": 2946,
+      "sha256": "8a39f0eee1e8a3a4544d06c21646ef4ad007e3b17af256d376f4fa250fc44b61",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIContainer-ScrollFrame.lua",
+      "size": 6489,
+      "sha256": "43442c44c925d4dbcd2cbb4d6def5d5e1910c173124e0f80358554c0733dcf94",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIContainer-SimpleGroup.lua",
+      "size": 1890,
+      "sha256": "d65968489c0fa5749d2e35be69c60d0dd7969189aa14a9031f0654715625d214",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIContainer-TabGroup.lua",
+      "size": 10062,
+      "sha256": "7af6116b8afcf93a222ddc4a7d897c32e2ee7e539901376dbb11c092bb123393",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIContainer-TreeGroup.lua",
+      "size": 18764,
+      "sha256": "35294593938f9d8e14a854ad3d9f255e4aec63d4423200c4350ba6790fbd239d",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIContainer-Window.lua",
+      "size": 9726,
+      "sha256": "bd927384490922ac8c95f487cce34fa04d1a743c82fa23cdbaa67664504fb742",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-Button.lua",
+      "size": 2460,
+      "sha256": "41fc03de5c51b4c2ebb42db31945a8d6e15afcb13647ea06409994325a0e0c75",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-CheckBox.lua",
+      "size": 7799,
+      "sha256": "f8d8fc6afd9e11f5e65b9e38821f18a4afd5fe735218cb1814d2d0e5a00b4231",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-ColorPicker.lua",
+      "size": 5327,
+      "sha256": "60aaa249f4efbc727c74a2e6afb0f464c7e263b6e859da8a11868727c2506aa7",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-DropDown-Items.lua",
+      "size": 10360,
+      "sha256": "ff8f3303f0cf2a1cb20d5856467cd6163fd32efb1d2e3bebe1c7c1c26ae9407c",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-DropDown.lua",
+      "size": 17544,
+      "sha256": "45550ea5d70e641051279cccbbac765247d798f487325c432e88d8afaba6124b",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-EditBox.lua",
+      "size": 6564,
+      "sha256": "418ff3e8a885c8fa4b6a4d49d7ef62ed16464742eb916efc57f430ac5cc9d518",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-Heading.lua",
+      "size": 2216,
+      "sha256": "4a75e4316320b15903682c058d77250636e6e19d7a2d6c43ef7d79e3c35446b1",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-Icon.lua",
+      "size": 3992,
+      "sha256": "c3d823092993162a85cf6c1d6b3e33a26918225ae615d7bd06a51c7a039461ef",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-InteractiveLabel.lua",
+      "size": 2814,
+      "sha256": "fa8407b129286d7ea6aacf3e5d44be4182b23500b4034029c4b94d68707cc16f",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-Keybinding.lua",
+      "size": 6285,
+      "sha256": "9378b8b2bc1f101d0339657a8dcb8e6500dca0ea7c05a6b4e9bcbeb141c7a17d",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-Label.lua",
+      "size": 4327,
+      "sha256": "c2c2f3a07fb9dea33e4433e80835754b19bc93a4c69b9cd1d0ebbb64396508cd",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-MultiLineEditBox.lua",
+      "size": 9392,
+      "sha256": "0e27cc3d4db1b550db8ee6a1f243ad57fb1eace9a16787e62b54c838727eb647",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceGUI-3.0/widgets/AceGUIWidget-Slider.lua",
+      "size": 7974,
+      "sha256": "8d1f78eb8d0326213527c3bfebab43ff02994f3701c5da7981371af239119f93",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceLocale-3.0/AceLocale-3.0.lua",
+      "size": 5749,
+      "sha256": "34bdba4a439ed7b0d8ec45e3afdf07c2a8885a214aacbf00b491b29fff53395f",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/AceTimer-3.0/AceTimer-3.0.lua",
+      "size": 17508,
+      "sha256": "4a47e33d920258db1b16f706f2c7327057a767c184ca64e4c0902e28339f2fca",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/CallbackHandler-1.0/CallbackHandler-1.0.lua",
+      "size": 8796,
+      "sha256": "46c4676a11167cb7049dbedb5632b6b480731908695adad5c8d8b186f6b0447f",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/Kui/Kui.lua",
+      "size": 9875,
+      "sha256": "a31b19e8a1ba09a6eaeca4a8283b7a8a4c587b10b65b9fc2eba4473ca4570408",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/LibSharedMedia-3.0/LibSharedMedia-3.0.lua",
+      "size": 9229,
+      "sha256": "84e5760b34b138745f33d91ac6f67f0af445a916829b1b79ead14f2862ebc6b6",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Libs/LibStub/LibStub.lua",
+      "size": 1367,
+      "sha256": "a59b4c745c1fdb1b5ad22a86394814afecf8549516c18f6a16353960646b47f8",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Locales.xml",
+      "size": 491,
+      "sha256": "504c0e0c9d25a721738f4be6eb4633d5eec955e1e993a67cd9c131b89ad5ac93",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Locales/deDE.lua",
+      "size": 101,
+      "sha256": "1fef7dfe2a9475287f0978732bfcf8eab03ca5d35235cf87d5e1f8df061ce3bd",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Locales/enUS.lua",
+      "size": 9628,
+      "sha256": "6ffaa9054a40ba1167909963ea229caeca46139835b1bdd233ff36ed614fd0b1",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Locales/esES.lua",
+      "size": 101,
+      "sha256": "8e535da7da1bd7afeb6537729de05f799cd01eee0e3b97b406a185c2a52316c2",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Locales/esMX.lua",
+      "size": 101,
+      "sha256": "e8434031ed5d0fd48b53ba1dc1b91f22acf3883019b79b82134c033f1dc2719f",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Locales/frFR.lua",
+      "size": 101,
+      "sha256": "2994d341624990db1c16f27e4151ec52ed30a2b19d8788af96863a1b48fbe963",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Locales/koKR.lua",
+      "size": 101,
+      "sha256": "6cc3e710ab353bfb55393233cff36a8a77250c2504479f650e44b7b82d35f184",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Locales/ruRU.lua",
+      "size": 101,
+      "sha256": "70a38318a3b4991d1391a464c2e0d1397c4dd6e8f8a99ef9354c5a87fb1de0a4",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Locales/zhCN.lua",
+      "size": 101,
+      "sha256": "e0be69951797b7f5084666689bf4e9a2f47657d19892268a6aa25517d8513288",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Locales/zhTW.lua",
+      "size": 101,
+      "sha256": "db58e75e6b1b9e9b14d7c4b5195810a6ab1295f5d7f8e68448f2dc59288c65d9",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/FrameGlow.tga",
+      "size": 10105,
+      "sha256": "7dc685e184cc62c24923643f5866f4277bc63f7649b985362302cb6f7414b4c4",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/Readme.txt",
+      "size": 98,
+      "sha256": "2f5912b21e591275bda031e2eaccf286f89a4c140e29782bce6cc916149047a2",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/Shield.tga",
+      "size": 4140,
+      "sha256": "bc82ed309fc28c6a2697aa48f35fead955c473e1c7f0e453d67872bb7f5c78b3",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/combopoint-glow.tga",
+      "size": 1068,
+      "sha256": "fc576f295cc5f4ce3c4a243e9db09f8518b7fdbdb5cf6e1b2282ef00279f5139",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/combopoint-round.tga",
+      "size": 1068,
+      "sha256": "4c3a60dc23f0c760f332b2d13010a9896a453d5b8d2dcc7ccbf490e37effa577",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/f/Readme.txt",
+      "size": 243,
+      "sha256": "15194c8cc87733faf6c34460b64dfaaa77400bee80fd89fed6e9767b672f2070",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/f/expressway-bold.ttf",
+      "size": 99820,
+      "sha256": "06a2106170c2b5b736955cc749ed755f3757d103230645158f0bd5b5b91c386b",
+      "source": "fta"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/f/francois.ttf",
+      "size": 141796,
+      "sha256": "28a1d37668b4cf94fff5256e9639f175baf4dd654ec84ba910485d38beefa6bd",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/f/nimbus-sans-narrow-bold.otf",
+      "size": 81340,
+      "sha256": "6d7cec07f5a9035e208532dab35a51312aef4a7f26eb524dd614c9fcd97c3264",
+      "source": "fta"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/f/yanone.ttf",
+      "size": 83980,
+      "sha256": "c8e6a221ebbbf23d30f25017ee2c2f853f75d4c934d60fd0887b3564267072b5",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/t/CheckButtonHilightWhite.tga",
+      "size": 6365,
+      "sha256": "ef7f4ddb43e0a4685829903da2d9dcf1a38743e63b972aff49e42af6c05ad823",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/t/Readme.txt",
+      "size": 195,
+      "sha256": "3e3587b9daa9b774a55b63816dbdfc52b2b6aef981c5313c181e241f067dcb4f",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/t/bar-old.tga",
+      "size": 15147,
+      "sha256": "8efe1628c2281378435aff3445630911581aa76e6203bcadc8a26928913096f4",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/t/bar.tga",
+      "size": 32812,
+      "sha256": "39cf0e1a7ef9edc8192a28b41a43d50bdabe339c96cd0cfe97ea0dbb0e811d0b",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/t/barSmall.tga",
+      "size": 10863,
+      "sha256": "ccac87b4d6aecf02d3ba39d8dd206d59d292f994734a47e279192b71a0f0e290",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/t/drakeish-fill.tga",
+      "size": 65580,
+      "sha256": "831c0f82187ea3fc05825f752539f891cf6fdc539548a633c8c8708aaab28eb7",
+      "source": "fta"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/t/drakeish-spark.tga",
+      "size": 4140,
+      "sha256": "a41c5509ae676fc5ec7a27171c16d0e8cfa584a55e92ecbafba32b9e83492db8",
+      "source": "fta"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/t/empty.tga",
+      "size": 124,
+      "sha256": "b3fc6b4c921bff522638c448bf2672f8648c74c694c25c414eec8d2310a4254a",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/t/innerShade.tga",
+      "size": 262188,
+      "sha256": "898d09cc15f4b9388e6d9e29b7c891ee45344864d1e50d208be3d678c20632d8",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/t/shadowBorder.tga",
+      "size": 8236,
+      "sha256": "39a96ec195f5fb7f61d102e1581b4c43c548d49cfe419ab468d0ba3cb7969cda",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/t/solid.tga",
+      "size": 300,
+      "sha256": "a8e0d3ee000d69782cec58e3a2e975fd3285c84e8d1ebcec9cd4a30181ef9c8f",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/t/solidRoundedBorder.tga",
+      "size": 8236,
+      "sha256": "a5444ef314b893f768119428669587cc5328ebb7b641321a0a079c44273a2b1a",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/t/spark.tga",
+      "size": 1068,
+      "sha256": "7dfcf7ba16c232c690001db0621bd87884e801d8e5228ad4fcf6245328b11f9a",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/target-arrow.tga",
+      "size": 4140,
+      "sha256": "c2413ccb2654ef7e054bfcd1c5b85714e855ba88b4cfc3112b0638c2283b20cd",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/target-arrow2.blp",
+      "size": 5268,
+      "sha256": "b480c0a589e5465da8dc7a6e790cf3c1274b405c858086a4aeee81c3cd8661a1",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/target-arrow3.blp",
+      "size": 5268,
+      "sha256": "c1b83652521c2e056f1ca8716fb69cfa558f6d259bfbf4aa87afb4810315ae50",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/target-glow.tga",
+      "size": 8236,
+      "sha256": "c169dcdc2806501dde4763f25b68bf4cf7d9e910968533694cd5b4ef5c6b9321",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Media/threat-bracket.tga",
+      "size": 8236,
+      "sha256": "12f5b161d92abbb126e8bb13ee3a389fcf065fb216a94fee9c316943147178c7",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Modules.xml",
+      "size": 699,
+      "sha256": "ae423b6559453baeb77fb10d547e25cb6797b6cf1ac5bbea9e9682de9dfdbc87",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Modules/Arena.lua",
+      "size": 1960,
+      "sha256": "572518e08637afc7a0c0cdee05547317393f899e8b0cef10e6fea8fa7509e998",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Modules/CastWarnings.lua",
+      "size": 6328,
+      "sha256": "67d8defced04be20d7e480997cadd26dc9aebcfb84488664c24d9bf9b76ec3f7",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Modules/Castbar.lua",
+      "size": 12052,
+      "sha256": "ac224e19e5345dd8d19a8ff723533859c5f643b294f5de0efffc513a150dc569",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Modules/ClassColours.lua",
+      "size": 4949,
+      "sha256": "84da01bc7b943fc9c69d43e75e1b0e53884e4a43811e668d78829d178ae3602e",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Modules/ComboPoints.lua",
+      "size": 5433,
+      "sha256": "fc213224460f94d97041b1761d6c545cc35c049e30af0aa3a17cb7f30c914a50",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Modules/Debuffs.lua",
+      "size": 7944,
+      "sha256": "bd3c5da8bc346d6dd003dc5b69d7b5af5a8a20c3cb944f0e1b316fb842a27084",
+      "source": "fta"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Modules/Drakeish.lua",
+      "size": 3927,
+      "sha256": "2c797c511b6bfa29241219a8573fe198b02ef19edb37a728726a1786ded13da4",
+      "source": "fta"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Modules/LowHealth.lua",
+      "size": 3249,
+      "sha256": "eb7f5a661838bee0cb5e7ac5f5cfce2f090fe315926a22bf36812900bc12106a",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Modules/NameOnly.lua",
+      "size": 8903,
+      "sha256": "3ddc50000a59e7034f8570da235eb90d7e6154d325aaa3ad29492374d0cf2de9",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Modules/QuestieIcons.lua",
+      "size": 3853,
+      "sha256": "b4a684ef7615110b391b80c949203b5739eec36a91ba063b713f3f53c1783b39",
+      "source": "fta"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Modules/TankMode.lua",
+      "size": 9664,
+      "sha256": "bb74d1a1cd9337b65ca2145a2642de8f6610e5ee8b3dac46caf440f1e62d1c89",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Modules/TargetArrows.lua",
+      "size": 1864,
+      "sha256": "3d7fa130fd0e34ad147c62eef04c40ddc40c1a9f7aa6488c9455e00741866bdb",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/Kui_Nameplates/Modules/TextFonts.lua",
+      "size": 2975,
+      "sha256": "1cc7193a4f0609ad0ba73a49c8a99dffb2ed2a587438c177053009442756bfc4",
+      "source": "fta"
+    },
+    {
+      "path": "modules/Kui_Nameplates/embeds.xml",
+      "size": 866,
+      "sha256": "a9da9d1156da66c18ccd1f7346a4ebfc929efb3ebd3b423900e32d2fc4e6e89e",
+      "source": "kui-nameplates"
+    },
+    {
+      "path": "modules/bags_usability.lua",
+      "size": 10620,
+      "sha256": "4b49acf43c2a1d64b8f38d2f0e71be1d827778654ef8c5e94947cfceb9f3f917",
+      "source": "upstream-bagster"
+    },
+    {
+      "path": "modules/bagsort.lua",
+      "size": 89545,
+      "sha256": "4895bfcf0e03df7cd69a138d362961b37c43dc4fe079932a61597834e4978ba2",
+      "source": "upstream-bagster"
+    },
+    {
+      "path": "modules/bagster/bagster.lua",
+      "size": 19157,
+      "sha256": "e7a51373290c1179a7bab503cc4a27508d966ee0f13243839e7ab9a10b9ac9fd",
+      "source": "upstream-bagster"
+    },
+    {
+      "path": "modules/bagster/bagster.xml",
+      "size": 321,
+      "sha256": "1ba705739d41958dbfce5e6353a80309d8e97393ef9b3a9d0a2762634cfd6aa7",
+      "source": "upstream-bagster"
+    },
+    {
+      "path": "modules/bagster/bagster_classes.lua",
+      "size": 72587,
+      "sha256": "5aeac00c17449ec2784a15e6951dcde554ea42c0f741c18b3a41681ef351c6e0",
+      "source": "upstream-bagster"
+    },
+    {
+      "path": "modules/bagster/bagster_data.lua",
+      "size": 24290,
+      "sha256": "5ebe6cd99aa622e6f1a89031c3ddbe6acc983f59420c9f3fcb5ab681900e1842",
+      "source": "upstream-bagster"
+    },
+    {
+      "path": "modules/bagster/bagster_frame.lua",
+      "size": 35661,
+      "sha256": "052bebd31f23efaaa3d7a0afce4f28778051fbe0fdf892d016c0a0743aa7c7c4",
+      "source": "upstream-bagster"
+    },
+    {
+      "path": "modules/bagster/bagster_guild.lua",
+      "size": 38981,
+      "sha256": "1ae2aad47c4cfd102d62a9c005f3d07544e47b2e8c1c023b6123ab4915877cd0",
+      "source": "upstream-bagster"
+    },
+    {
+      "path": "modules/bagster/bagster_sets.lua",
+      "size": 6643,
+      "sha256": "16fce70d31445bca468160aa284e13326cb08d0145be9d6fabe1ddcb4e069c12",
+      "source": "upstream-bagster"
+    },
+    {
+      "path": "modules/bagster/bagster_system.lua",
+      "size": 15372,
+      "sha256": "49c9cc18fda9486b16a38b39cd73ec0ac0d243e7bfa9f522ae3085bac6db83f9",
+      "source": "upstream-bagster"
+    },
+    {
+      "path": "modules/bagster_native.lua",
+      "size": 3885,
+      "sha256": "937ae1690abbf228330d9e80ec8cee957725ce0d1c4ce3b43555e037b09a500a",
+      "source": "fta"
+    },
+    {
       "path": "modules/buffs.lua",
       "size": 13494,
       "sha256": "24bde92f9245dfec05eb982d179f8b84084ecd861a121a970d4ba7108d22c7b6",
@@ -8595,14 +8721,14 @@
     },
     {
       "path": "modules/chat.lua",
-      "size": 15814,
-      "sha256": "ea34d51bef1464e875f4c4901afeccc891ebc5aaa8a7384c90b9449c3c1eb7a2",
+      "size": 19920,
+      "sha256": "156f0392062a136bd9bc4f8dd815ae48b597b5a35204bde8b96a2ed3a014ce94",
       "source": "windows"
     },
     {
       "path": "modules/chatcopy.lua",
-      "size": 14079,
-      "sha256": "3b1ef9a140677e73499148336250d63d5bcc734fe1178ad9097470d6006c9590",
+      "size": 14265,
+      "sha256": "37e565b748221f3655969acf2bd292ca70f9e86082aeb2160844df5dce9f7526",
       "source": "windows"
     },
     {
@@ -8769,8 +8895,8 @@
     },
     {
       "path": "modules/mainbars.lua",
-      "size": 26131,
-      "sha256": "ed3434f197742c7fe8d9fb735f9e56cea70ec05b8d24253144b51495e4bc7635",
+      "size": 27389,
+      "sha256": "618c0af8ce014f7d706c2c16a38f51f37eb9a8dac943f6d7c7ff2abba6424029",
       "source": "windows"
     },
     {
@@ -8781,8 +8907,8 @@
     },
     {
       "path": "modules/minimap.lua",
-      "size": 16150,
-      "sha256": "3d16ac6ad59f9e53ea344a7f6cc0e9082f1d62819d83eb721cad15f17cefe620",
+      "size": 16430,
+      "sha256": "43df4fd460d6b0084338ed1c53060cf4c26067e677a939e9c1545047cb2e759a",
       "source": "windows"
     },
     {
@@ -8820,78 +8946,6 @@
       "size": 8421,
       "sha256": "c51858b843fe87949fe11212a113d4c605c60e2669cc48c99281016b33f914ea",
       "source": "windows"
-    },
-    {
-      "path": "modules/bagster_native.lua",
-      "size": 3805,
-      "sha256": "e09e1176e449424e61118bdffc034ad2d61482197db8beb612c6456f4d9a94f3",
-      "source": "fta"
-    },
-    {
-      "path": "modules/bags_usability.lua",
-      "size": 10620,
-      "sha256": "4b49acf43c2a1d64b8f38d2f0e71be1d827778654ef8c5e94947cfceb9f3f917",
-      "source": "upstream-bagster"
-    },
-    {
-      "path": "modules/bagsort.lua",
-      "size": 89115,
-      "sha256": "af379e52112e24773eb7715468e6ef0abfe9adbc0814a479cc3abb1e2d7d5329",
-      "source": "upstream-bagster"
-    },
-    {
-      "path": "libs/LibItemSearch-1.0/LibItemSearch-1.0.lua",
-      "size": 10295,
-      "sha256": "1f8eb7485802db8999022f6de048549112680fbb2218a74c6b416429c50f1de5",
-      "source": "upstream-bagster"
-    },
-    {
-      "path": "modules/bagster/bagster.xml",
-      "size": 321,
-      "sha256": "1ba705739d41958dbfce5e6353a80309d8e97393ef9b3a9d0a2762634cfd6aa7",
-      "source": "upstream-bagster"
-    },
-    {
-      "path": "modules/bagster/bagster.lua",
-      "size": 19157,
-      "sha256": "e7a51373290c1179a7bab503cc4a27508d966ee0f13243839e7ab9a10b9ac9fd",
-      "source": "upstream-bagster"
-    },
-    {
-      "path": "modules/bagster/bagster_data.lua",
-      "size": 24290,
-      "sha256": "5ebe6cd99aa622e6f1a89031c3ddbe6acc983f59420c9f3fcb5ab681900e1842",
-      "source": "upstream-bagster"
-    },
-    {
-      "path": "modules/bagster/bagster_sets.lua",
-      "size": 6643,
-      "sha256": "16fce70d31445bca468160aa284e13326cb08d0145be9d6fabe1ddcb4e069c12",
-      "source": "upstream-bagster"
-    },
-    {
-      "path": "modules/bagster/bagster_classes.lua",
-      "size": 72587,
-      "sha256": "5aeac00c17449ec2784a15e6951dcde554ea42c0f741c18b3a41681ef351c6e0",
-      "source": "upstream-bagster"
-    },
-    {
-      "path": "modules/bagster/bagster_frame.lua",
-      "size": 35661,
-      "sha256": "052bebd31f23efaaa3d7a0afce4f28778051fbe0fdf892d016c0a0743aa7c7c4",
-      "source": "upstream-bagster"
-    },
-    {
-      "path": "modules/bagster/bagster_guild.lua",
-      "size": 38981,
-      "sha256": "1ae2aad47c4cfd102d62a9c005f3d07544e47b2e8c1c023b6123ab4915877cd0",
-      "source": "upstream-bagster"
-    },
-    {
-      "path": "modules/bagster/bagster_system.lua",
-      "size": 15372,
-      "sha256": "49c9cc18fda9486b16a38b39cd73ec0ac0d243e7bfa9f522ae3085bac6db83f9",
-      "source": "upstream-bagster"
     },
     {
       "path": "modules/native_layout.lua",
@@ -9177,8 +9231,8 @@
     },
     {
       "path": "modules/stance.lua",
-      "size": 5600,
-      "sha256": "cc721c48e34e9a7e537884e183c97ae207887c25d9ad437f2cd0cb0398ed581e",
+      "size": 6414,
+      "sha256": "21811b6d74229d4a9b4690cf5239858d792e022ed7332bcc7ef96c3baea648cf",
       "source": "windows"
     },
     {
@@ -9368,6 +9422,36 @@
       "source": "windows"
     },
     {
+      "path": "nameplate_options.lua",
+      "size": 15187,
+      "sha256": "1f1427264bafeca684ec97e93652963126a8765b1b6a1e1a6e0072ff6f1903fc",
+      "source": "fta"
+    },
+    {
+      "path": "pretty_object_tooltip.lua",
+      "size": 6279,
+      "sha256": "132cc6831a6642f8f3893779a1e515f38d4dbfb46d7065712d7642d15d036364",
+      "source": "fta"
+    },
+    {
+      "path": "pretty_spell_tooltip.lua",
+      "size": 8100,
+      "sha256": "30fe1316ead80be2f457790d5059136969192a953ac01c52364301c626624709",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "pretty_tooltip.lua",
+      "size": 37122,
+      "sha256": "098da77db368c2b7494edf2e1136d1ae6ab6a8ddaee98a1efda2089995f3a9cb",
+      "source": "fta"
+    },
+    {
+      "path": "pretty_unit_tooltip.lua",
+      "size": 21851,
+      "sha256": "6e8a05e491b2079a2bb6259248287e21234c7e9bf7e0217433f03649d9afb0be",
+      "source": "fta"
+    },
+    {
       "path": "profile_exchange.lua",
       "size": 3068,
       "sha256": "783cf73706575569765a82de819a1da4681b3295903ff2caa62378d7eed7d4ac",
@@ -9387,21 +9471,27 @@
     },
     {
       "path": "settings_interface.lua",
-      "size": 16442,
-      "sha256": "52e037ad5e0aad3129a72057fcfcd41851e04908c4d3ef2624d1bc2bba2c7702",
+      "size": 17167,
+      "sha256": "86fa0193246bb6af64501fdcee2ff1650a3a1702dad90794985df8f5951182c5",
       "source": "fta-tweaks"
     },
     {
       "path": "settings_profiles.lua",
-      "size": 17862,
-      "sha256": "3c3af4ead19e2760614493a09aad6f82e36301403654828f44a5cb3da6cf9912",
+      "size": 20596,
+      "sha256": "d4e3769076aeccbd7ec1c863704312229c6f8edf859ba40f3bcd8160c64ea28c",
       "source": "fta-tweaks"
     },
     {
       "path": "settings_window.lua",
-      "size": 41174,
-      "sha256": "3eef7c9a072289abb72f92e0949a247e6aface172dda52eda4c60dd82ed78f9d",
+      "size": 42616,
+      "sha256": "73a0ecfe402dcd03a12f25ef4d98bbd0b61712ae4c8bc5491d3f5f2565e023a5",
       "source": "fta-tweaks"
+    },
+    {
+      "path": "shipped_defaults.lua",
+      "size": 6418,
+      "sha256": "62b472e4364741bc360f20fa917f8f586db1334a48d5eea6978baad5203e6a8c",
+      "source": "fta"
     },
     {
       "path": "stock_unit_bar_sizes.lua",
@@ -9411,20 +9501,20 @@
     },
     {
       "path": "tooltip_options.lua",
-      "size": 13463,
-      "sha256": "a0bd3b9c7664e095dea1131dc37998249bfb5ef8e6fbb1c864a7c3c210959765",
+      "size": 14437,
+      "sha256": "7079239121bd4ecf327d06335518e7b2ddaa5d358b8887e571100910d77b8964",
       "source": "fta-tweaks"
     },
     {
       "path": "unit_bar_sizes.lua",
-      "size": 21574,
-      "sha256": "010b412f877fcd004296498a7bbb336879badff74793a7453f9b727e5eb44556",
+      "size": 22812,
+      "sha256": "a3228c59ca55468de27b728f001a49b8a6312d3836a00c5562f3d03f94c82129",
       "source": "fta-tweaks"
     },
     {
       "path": "unit_frame_art.lua",
-      "size": 22433,
-      "sha256": "af154958b4ef347590bb8c2a396a89cba3ebccbb8824665c2df4637e2ab1b6ea",
+      "size": 26671,
+      "sha256": "9b55597596c36c67586ec219169e6201333f7731394933cfd72010bed2241d4e",
       "source": "fta-tweaks"
     },
     {
@@ -9435,8 +9525,8 @@
     },
     {
       "path": "unit_values.lua",
-      "size": 15162,
-      "sha256": "b5276777b1c8f83eaf44cf1509b216462fe4cdc7ae9b87ec64ab2b6cd0ce6809",
+      "size": 20414,
+      "sha256": "63a151a573f28e8ec422e73334dff09cac8fe6b531f194b42309110079228a9e",
       "source": "fta-tweaks"
     },
     {
@@ -9539,7 +9629,7 @@
     "Talents": 58504040,
     "UI": 9169678,
     "WorldMap": 5794536,
-    "assets": 24799128,
+    "assets": 25716852,
     "fallbacks": 8264568,
     "libs": 994140,
     "modules": 7216060

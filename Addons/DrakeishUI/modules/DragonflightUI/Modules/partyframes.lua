@@ -203,10 +203,10 @@ local function SetPartyNameTruncated(frame, name)
 
     -- Space from name left edge to level left edge (with padding)
     local maxWidth = 52
-    if levelString and frame:GetWidth() then
+    if levelString and frame.healthBar and frame.healthBar:GetWidth() then
         local levelWidth = levelString:GetStringWidth() or 14
-        -- portrait(4+40) + gap(10) ... level anchored RIGHT -16
-        maxWidth = frame:GetWidth() - 16 - levelWidth - 4 - (4 + 40 + 10)
+        -- name starts 10 into the health bar, level ends 5 before its end, 4 between them
+        maxWidth = frame.healthBar:GetWidth() - 10 - levelWidth - 4 - 5
         if maxWidth < 24 then maxWidth = 24 end
     end
 

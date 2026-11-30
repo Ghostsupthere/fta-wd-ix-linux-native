@@ -283,9 +283,28 @@ local function hidePartyArt(frame, key)
     for _, texture in ipairs(piece.cells) do texture:Hide() end
 end
 
--- The red threat glow around a resized party frame. Returns false at stock size,
+-- The redrawn party art, if the frame art module made it and its files load.
+local function partyArt(frame)
+    local art = addon.FrameArt and addon.FrameArt[frame:GetName() or ""]
+    if art and art:Active() then return art end
+end
+
+-- The red threat glow around a party frame. Returns false at stock size with the old art,
 -- where the caller's own texture already fits.
 function B:PartyFlash(frame, shown)
+    local art = partyArt(frame)
+    if art then
+        for _, texture in ipairs((art:GlowPieces())) do
+            if shown then
+                texture:SetVertexColor(1, 0, 0)
+                texture:SetAlpha(.5)
+                texture:Show()
+            else
+                texture:Hide()
+            end
+        end
+        return true
+    end
     if not frame.drakeishCustom then
         hidePartyArt(frame, "flash")
         return false
@@ -331,7 +350,10 @@ for _, group in ipairs({"raid", "raidThin"}) do
 end
 
 function B:ResizeParty(frame)
-    if InCombatLockdown() or not S:IsReady() then return end
+    if not S:IsReady() then return end
+    -- Drawing is allowed in combat; resizing the secure button is not.
+    local art = partyArt(frame)
+    if InCombatLockdown() then return end
     local hw, hh, pw, ph = self:LinkedDimensions("party", 85, 11, 87, 7)
     local scale = (S:Get("unit.party.portraitScale") or 100) / 100
     local previous = frame.drakeishBarMetrics
@@ -341,7 +363,13 @@ function B:ResizeParty(frame)
     if not custom and not previous then return end
     local health, power = frame.healthBar, frame.powerBar
     health:SetSize(hw, hh)
-    power:SetSize(pw, ph)
+    -- Redrawn art may ask the power bar not to reach as far under the portrait.
+    local inset = art and custom and art:PowerInset(hw, hh, pw, ph, scale) or 0
+    power:SetSize(pw - inset, ph)
+    if art then
+        power:ClearAllPoints()
+        power:SetPoint("TOPLEFT", health, "BOTTOMLEFT", -2 + inset, -2)
+    end
 
     if custom then
         -- Keep the portrait fixed and let the party's existing row anchors follow the new button bounds.
@@ -354,13 +382,14 @@ function B:ResizeParty(frame)
         health:SetPoint("TOPLEFT", frame.portrait, "TOPRIGHT", 0, 8 - 20 * scale)
         frame.name:ClearAllPoints()
         frame.name:SetPoint("TOPLEFT", frame.portrait, "TOPRIGHT", 10, 22 - 20 * scale)
+        -- The level stays at the end of the name strip, even when the power bar is longer.
         frame.level:ClearAllPoints()
-        frame.level:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -16, -1)
+        frame.level:SetPoint("RIGHT", health, "TOPRIGHT", -5, 9)
         frame.drakeishCustom = true
         -- A glow cut for the old size must not stay up.
         hidePartyArt(frame, "flash")
         frame.drakeishBarMetrics = {hw, hh, pw, ph, scale}
-        for _, layer in ipairs({
+        for _, layer in ipairs(art and {} or {
             {"back", "Interface\\AddOns\\DrakeishUI\\assets\\PartyFramesBackground", frame.background, "BACKGROUND"},
             {"front", "Interface\\AddOns\\DrakeishUI\\assets\\PartyFrames", frame.overlay, "ARTWORK"},
         }) do
@@ -371,6 +400,7 @@ function B:ResizeParty(frame)
         end
         frame.overlay:Hide()
         frame.background:Hide()
+        if art then art:Apply(hw, hh, pw, ph, scale) end
     else
         frame:SetSize(140, 40)
         frame.portrait:ClearAllPoints()
@@ -386,8 +416,11 @@ function B:ResizeParty(frame)
         hidePartyArt(frame, "back")
         hidePartyArt(frame, "front")
         hidePartyArt(frame, "flash")
-        frame.overlay:Show()
-        frame.background:Show()
+        if art then art:Apply()
+        else
+            frame.overlay:Show()
+            frame.background:Show()
+        end
     end
     frame.drakeishBarMetrics = {hw, hh, pw, ph, scale}
 end

@@ -5,6 +5,12 @@ local methods = getmetatable(UIParent).__index
 function methods:GetNumPoints() return self.point and 1 or 0 end
 function methods:GetPoint() return unpack(self.point, 1, 5) end
 function methods:ClearAllPoints() self.point = nil end
+function methods:SetDrawLayer(layer) self.layer = layer end
+function methods:CreateTexture(name, layer)
+    local texture = CreateFrame("Texture", name, self)
+    texture.layer = layer or "ARTWORK"
+    return texture
+end
 function methods:GetHitRectInsets() return 0, 0, 0, 0 end
 function methods:SetHitRectInsets() end
 function methods:GetBottom() return self.bottom end
@@ -66,6 +72,17 @@ local function shown(name, parent)
     return list
 end
 local function ring() local list = shown("UnitFrameRing"); assert(#list == 1, #list); return list[1] end
+-- What the engine guarantees: frames of one level are drawn together, one draw layer at
+-- a time, sorted by texture file within it. So art that must be on top of other art needs
+-- a higher frame level or draw layer.
+local LAYER = { BACKGROUND = 0, BORDER = 1, ARTWORK = 2, OVERLAY = 3 }
+local function rank(item) return item.parent:GetFrameLevel() * 10 + LAYER[item.layer] end
+local function above(upper, lower, what)
+    assert(#upper > 0 and #lower > 0, what .. ": nothing to compare")
+    for _, a in ipairs(upper) do
+        for _, b in ipairs(lower) do assert(rank(a) > rank(b), what .. " is not guaranteed to be on top") end
+    end
+end
 local function near(a, b) return math.abs(a - b) < 1e-6 end
 -- The box's own left end is the only mirrored art.
 local function ends(list)
@@ -133,6 +150,13 @@ M.tick(.1)
 local glow = shown("UnitFrameRingGlow")
 assert(#glow == 1 and glow[1].blend == "ADD" and near(glow[1]:GetWidth(), ring():GetWidth()))
 assert(#shown("UnitFrameLineGlow") > 0 and glow[1].vertex[1] == 1)
+above({ ring() }, shown("UnitFrameLines"), "ring")
+above(shown("UnitFrameLineGlow"), shown("UnitFrameLines"), "border glow")
+above(glow, { ring() }, "ring glow")
+above({ ring() }, shown("UnitFrameLineGlow"), "ring over the border glow")
+-- The player's name and icons are on a frame one level above the health bar, with the
+-- name in BACKGROUND (text draws after a layer's textures) and icons higher.
+assert(rank(ring()) == (health:GetFrameLevel() + 1) * 10 + 1, "ring over the icons")
 -- The addon's combat tint must not bring the old art back.
 back:SetVertexColor(1, 0, 0, 1); border:SetVertexColor(1, 1, 1, 1)
 assert(not back:IsShown() and not border:IsShown())

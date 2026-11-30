@@ -1,7 +1,9 @@
-"""Draws the player, target and focus unit frames as separate parts, so each can resize
-on its own. Target and focus use the player's bar box, mirrored, with a round ring.
+"""Draws the player, target, focus and party unit frames as separate parts, so each can
+resize on its own. Target and focus use the player's bar box, mirrored, with a round ring.
+The party frames have a smaller box and ring of their own.
 
-All geometry is in interface units on the stock 198x71 player art (x right, y down).
+All geometry is in interface units (x right, y down), the player's on the stock 198x71
+player art.
 Shapes are distance fields, so edges are smooth at any drawing resolution.
 Colours and fall-offs were measured from the stock art.
 """
@@ -38,6 +40,32 @@ TARGET_GOLD = [(0, (186, 152, 54)), (20, (212, 177, 71)), (40, (228, 196, 86)), 
 # Metal along the length of a line.
 METAL = [(36, (118, 110, 99)), (70, (150, 140, 128)), (90, (190, 182, 168)), (110, (210, 206, 192)),
          (130, (188, 183, 170)), (150, (163, 153, 139)), (180, (140, 131, 120)), (193, (122, 114, 105))]
+
+# A bar box on its texture: the three borders, the end line, the top of the name strip,
+# the colours along its lines, and the drop shadow below and beside it.
+PLAYER_BOX = {
+    "size": BOX_BOX, "top": LINE_TOP, "mid": LINE_MID, "bottom": LINE_BOTTOM, "right": LINE_RIGHT,
+    "strip": STRIP_TOP, "metal": METAL,
+    "shadow": [(1.4, 135), (2.4, 66), (3.4, 28), (4.8, 0)],
+}
+# The party box, measured from its 128x64 art (150x75 units). x = 52 is the health bar's
+# left edge; the top border is one unit above the health bar.
+PARTY_BOX = {
+    "size": (0.0, 0.0, 144.0, 50.0), "top": 20.0, "mid": 33.0, "bottom": 42.0, "right": 137.5,
+    "strip": 5.0,
+    "metal": [(52, (140, 133, 117)), (62, (150, 145, 130)), (74, (178, 174, 160)), (86, (196, 194, 176)),
+              (98, (180, 177, 164)), (110, (150, 145, 131)), (122, (133, 127, 114)), (138, (118, 112, 102))],
+    "shadow": [(1.4, 125), (2.0, 66), (2.9, 22), (4.0, 0)],
+}
+# The party ring: round, thinner and smaller, with its brightest points upper left and
+# lower right.
+PARTY_OUTER, PARTY_INNER = 23.5, 19.9
+PARTY_RING_BOX = (-30.0, -30.0, 30.0, 30.0)
+PARTY_GOLD = [(0, (158, 126, 44)), (20, (198, 170, 74)), (40, (232, 208, 100)), (60, (236, 212, 98)),
+              (80, (176, 144, 60)), (100, (148, 116, 42)), (120, (140, 108, 36)), (160, (142, 114, 44)),
+              (180, (170, 143, 56)), (200, (200, 168, 76)), (220, (244, 220, 108)), (240, (222, 198, 92)),
+              (260, (166, 138, 52)), (280, (156, 124, 42)), (300, (148, 120, 42)), (340, (148, 120, 50)),
+              (360, (158, 126, 44))]
 
 
 def grid(box, scale):
@@ -127,24 +155,24 @@ def ring_texture(scale=SCALE):
     return canvas.image()
 
 
-def target_ring_textures(scale=SCALE):
-    """The round ring of the target and focus frames, and its glow."""
-    x, y = grid(TARGET_BOX, scale)
+def round_ring_textures(box, outer_radius, inner_radius, stops, lip=1.0, scale=SCALE):
+    """A plain circular ring and its glow. lip scales the shading over the portrait."""
+    x, y = grid(box, scale)
     radius = np.hypot(x, y)
-    outer, inner = radius - TARGET_OUTER, radius - TARGET_INNER
+    outer, inner = radius - outer_radius, radius - inner_radius
     ring = Canvas(x.shape)
     ring.paint((0, 0, 0), np.where(outer > 0, fall(outer, [(0, 150), (.6, 90), (1.6, 40), (2.6, 14), (3.8, 0)]), 0))
-    ring.paint((6, 4, 2), np.where(inner < 0, fall(-inner, [(0, 200), (1, 130), (2, 75), (3, 38), (4.2, 12), (5.5, 0)]), 0))
-    across = np.clip(inner / (TARGET_OUTER - TARGET_INNER), 0, 1)
+    ring.paint((6, 4, 2), np.where(inner < 0, fall(-inner / lip, [(0, 200), (1, 130), (2, 75), (3, 38), (4.2, 12), (5.5, 0)]), 0))
+    across = np.clip(inner / (outer_radius - inner_radius), 0, 1)
     shade = np.interp(across, [0, .12, .35, .62, .80, 1], [.62, .86, 1.0, 1.12, .98, .72])
-    colour = ramp(TARGET_GOLD, np.degrees(np.arctan2(y, x)) % 360)
+    colour = ramp(stops, np.degrees(np.arctan2(y, x)) % 360)
     ring.paint(np.clip(colour * shade[..., None], 0, 255), ((outer <= 0) & (inner >= 0)).astype(float))
     ring.paint((22, 16, 5), np.where(np.abs(outer - .25) < .35, .85, 0))
     ring.paint((22, 16, 5), np.where(np.abs(inner + .25) < .35, .85, 0))
 
     glow = Canvas(x.shape)
     glow.paint((255, 255, 255), np.where(outer > 0, fall(outer, [(0, 130), (1, 84), (2.2, 40), (3.8, 10), (5, 0)]), 0))
-    glow.paint((255, 255, 255), np.where(inner < 0, fall(-inner, [(0, 105), (1.5, 58), (3.5, 24), (7, 0)]), 0))
+    glow.paint((255, 255, 255), np.where(inner < 0, fall(-inner / lip, [(0, 105), (1.5, 58), (3.5, 24), (7, 0)]), 0))
     glow.paint((215, 220, 230), np.where((outer <= .3) & (inner >= -.3), .28, 0))
     return ring.image(), glow.image()
 
@@ -155,29 +183,30 @@ def chamfered(x, y, top, right, bottom, cut):
     return np.maximum.reduce([r, t, b, (r + t + cut) / np.sqrt(2), (r + b + cut) / np.sqrt(2)])
 
 
-def shadow_texture(scale=SCALE):
+def shadow_texture(shape=PLAYER_BOX, scale=SCALE):
     """Everything that belongs under the portrait and bars: name strip, backing, drop shadow."""
-    x, y = grid(BOX_BOX, scale)
+    x, y = grid(shape["size"], scale)
     canvas = Canvas(x.shape)
-    box = chamfered(x, y, LINE_TOP, LINE_RIGHT, LINE_BOTTOM, CHAMFER)
-    strip = chamfered(x, y, STRIP_TOP, LINE_RIGHT + .6, LINE_TOP, CHAMFER + 1)
+    box = chamfered(x, y, shape["top"], shape["right"], shape["bottom"], CHAMFER)
+    strip = chamfered(x, y, shape["strip"], shape["right"] + .6, shape["top"], CHAMFER + 1)
     canvas.paint((0, 0, 0), np.where(strip > 0, fall(strip, [(0, 50), (1, 22), (2.2, 0)]), 0))
     canvas.paint((0, 0, 0), np.where(strip <= 0, fall(-strip, [(0, 96), (.9, 96), (1.2, 74), (99, 74)]), 0))
-    canvas.paint((0, 0, 0), np.where(box > 1.4, fall(box, [(1.4, 135), (2.4, 66), (3.4, 28), (4.8, 0)]), 0))
+    canvas.paint((0, 0, 0), np.where(box > 1.4, fall(box, shape["shadow"]), 0))
     canvas.paint((16, 15, 14), np.where(box <= -1.4, 137 / 255.0, 0))
     return canvas.image()
 
 
-def line_texture(scale=SCALE):
+def line_texture(shape=PLAYER_BOX, scale=SCALE):
     """The metal borders and their dark outlines, drawn over the bars."""
-    x, y = grid(BOX_BOX, scale)
+    x, y = grid(shape["size"], scale)
     canvas = Canvas(x.shape)
-    box = chamfered(x, y, LINE_TOP, LINE_RIGHT, LINE_BOTTOM, CHAMFER)
-    middle = np.where(box < 0, np.abs(y - LINE_MID), 99)
+    top, right, bottom = shape["top"], shape["right"], shape["bottom"]
+    box = chamfered(x, y, top, right, bottom, CHAMFER)
+    middle = np.where(box < 0, np.abs(y - shape["mid"]), 99)
     canvas.paint((4, 4, 3), np.where((np.abs(box) < 1.45) | (middle < 1.45), .92, 0))
-    metal = ramp(METAL, x)
+    metal = ramp(shape["metal"], x)
     # The upright end is evenly lit.
-    metal = np.where(((x > LINE_RIGHT - CHAMFER - .5) & (y > LINE_TOP + 1) & (y < LINE_BOTTOM - 1))[..., None],
+    metal = np.where(((x > right - CHAMFER - .5) & (y > top + 1) & (y < bottom - 1))[..., None],
                      np.array((130, 122, 112), float), metal)
     line = (np.abs(box) < .52) | (middle < .52)
     canvas.paint(metal, line.astype(float))
@@ -193,17 +222,23 @@ def glow_textures(scale=SCALE):
     ring.paint((255, 255, 255), np.where(inner < 0, fall(-inner, [(0, 105), (1.5, 58), (3.5, 24), (7, 0)]), 0))
     ring.paint((215, 220, 230), np.where((outer <= .3) & (inner >= -.3), .28, 0))
 
-    x, y = grid(BOX_BOX, scale)
-    box = chamfered(x, y, LINE_TOP, LINE_RIGHT, LINE_BOTTOM, CHAMFER)
+    return ring.image(), line_glow_texture(scale=scale)
+
+
+def line_glow_texture(shape=PLAYER_BOX, scale=SCALE):
+    """White glow along the borders, fading upwards from the top one."""
+    x, y = grid(shape["size"], scale)
+    top, right = shape["top"], shape["right"]
+    box = chamfered(x, y, top, right, shape["bottom"], CHAMFER)
     lines = Canvas(x.shape)
-    above = LINE_TOP - y
-    lines.paint((255, 255, 255), np.where((above > 0) & (x < LINE_RIGHT),
+    above = top - y
+    lines.paint((255, 255, 255), np.where((above > 0) & (x < right),
                                           fall(above, [(0, 108), (2, 70), (5, 34), (9, 11), (13, 0)])
-                                          * np.clip((LINE_RIGHT - x) / 3, 0, 1), 0))
+                                          * np.clip((right - x) / 3, 0, 1), 0))
     lines.paint((255, 255, 255), np.where(box > 0, fall(box, [(0, 84), (1.2, 38), (2.8, 0)]), 0))
-    middle = np.where(box < 0, np.abs(y - LINE_MID), 99)
+    middle = np.where(box < 0, np.abs(y - shape["mid"]), 99)
     lines.paint((215, 220, 230), np.where((np.abs(box) < .6) | (middle < .6), .58, 0))
-    return ring.image(), lines.image()
+    return lines.image()
 
 
 def ring_edge(y):
@@ -239,7 +274,8 @@ def white(image):
 
 def export(directory):
     ring_glow, line_glow = glow_textures()
-    target_ring, target_glow = target_ring_textures()
+    target_ring, target_glow = round_ring_textures(TARGET_BOX, TARGET_OUTER, TARGET_INNER, TARGET_GOLD)
+    party_ring, party_glow = round_ring_textures(PARTY_RING_BOX, PARTY_OUTER, PARTY_INNER, PARTY_GOLD, lip=.7)
     files = {
         "UnitFrameRing": padded(ring_texture()),
         "UnitFrameShadow": padded(shadow_texture()),
@@ -248,6 +284,11 @@ def export(directory):
         "UnitFrameLineGlow": white(line_glow),
         "TargetFrameRing": padded(target_ring),
         "TargetFrameRingGlow": white(target_glow),
+        "PartyFrameRing": padded(party_ring),
+        "PartyFrameRingGlow": white(party_glow),
+        "PartyFrameShadow": padded(shadow_texture(PARTY_BOX)),
+        "PartyFrameLines": padded(line_texture(PARTY_BOX)),
+        "PartyFrameLineGlow": white(line_glow_texture(PARTY_BOX)),
     }
     for name, image in files.items():
         image.save("%s/%s.tga" % (directory, name), orientation=-1)
