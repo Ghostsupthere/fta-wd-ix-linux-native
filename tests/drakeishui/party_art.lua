@@ -81,7 +81,8 @@ local function shown(frame, kind)
     local list = {}
     for _, item in ipairs(M.frames) do
         local path = item.kind == "Texture" and item:GetTexture()
-        if path and path:match("\\" .. kind .. "$") and item:IsShown() and item.point
+        -- A plain-colour texture has no path.
+        if type(path) == "string" and path:match("\\" .. kind .. "$") and item:IsShown() and item.point
             and (item.parent == frame.overlayFrame or item.parent == frame.bgFrame
                 or item.parent.parent == frame.overlayFrame) then
             list[#list + 1] = item
@@ -279,3 +280,100 @@ for _, hw in ipairs({ 32, 85, 360 }) do
     end
 end
 print("Redrawn party frames: ring, layers, name strip, level and name, threat glow, combat, old art fallback and all sizes passed")
+
+-- Your target is marked in yellow, with textures of its own beside the red threat glow.
+function UnitIsUnit(a, b) return UnitGUID(a) ~= nil and UnitGUID(a) == UnitGUID(b) end
+function methods:SetGradientAlpha(...) self.gradient = { ... } end
+S:Reset("Party and Raid")
+threatChange(0, "party1")
+local function tick()
+    for _, item in ipairs(M.frames) do
+        if item.scripts and item.scripts.OnUpdate then item.scripts.OnUpdate(item, .2) end
+    end
+end
+local function target(guid)
+    M.units.target = guid
+    M.event("PLAYER_TARGET_CHANGED")
+end
+local function coloured(frame, kind, green)
+    local list = {}
+    for _, item in ipairs(shown(frame, kind)) do
+        if item.vertex and item.vertex[1] == 1 and (green and item.vertex[2] > .5 or not green and item.vertex[2] == 0) then
+            list[#list + 1] = item
+        end
+    end
+    return list
+end
+local function yellow(frame) return #coloured(frame, "PartyFrameRingGlow", true), #coloured(frame, "PartyFrameLineGlow", true) end
+local function unmarked(frame) local ring, lines = yellow(frame); return ring == 0 and lines == 0 end
+target(nil)
+assert(unmarked(one) and unmarked(two))
+target("a")
+local ring, lines = yellow(one)
+assert(ring == 2 and lines > 0 and unmarked(two), "target glow on the first frame")
+local strengths = {}
+for _, item in ipairs(coloured(one, "PartyFrameRingGlow", true)) do
+    assert(item.blend == "ADD")
+    strengths[#strengths + 1] = item.alpha
+end
+table.sort(strengths)
+assert(strengths[1] == .7 and strengths[2] == 1, "two passes, the second fainter")
+local fullLines = lines
+above(coloured(one, "PartyFrameLineGlow", true), shown(one, "PartyFrameLines"), "target border glow")
+above(coloured(one, "PartyFrameRingGlow", true), shown(one, "PartyFrameRing"), "target ring glow")
+-- Threat at the same time: both stay, and ending one leaves the other.
+threatChange(3, "party1"); tick()
+assert(yellow(one) == 1 and #coloured(one, "PartyFrameRingGlow", false) == 1, "red and yellow together")
+assert(select(2, yellow(one)) == fullLines / 2, "the second pass must go beside the red")
+for _, item in ipairs(coloured(one, "PartyFrameRingGlow", true)) do assert(item.alpha == 1) end
+threatChange(0, "party1"); tick()
+assert(yellow(one) == 2 and #coloured(one, "PartyFrameRingGlow", false) == 0)
+assert(select(2, yellow(one)) == fullLines)
+threatChange(3, "party1"); target("b")
+assert(unmarked(one) and yellow(two) == 2 and #coloured(one, "PartyFrameRingGlow", false) == 1, "threat lost with the target")
+threatChange(0, "party1")
+-- A size change while targeted: the glow follows the new shape.
+target("a")
+assert(S:Set("unit.party.healthWidth", 150)); tick()
+local far = 0
+for _, item in ipairs(coloured(one, "PartyFrameLineGlow", true)) do far = math.max(far, item.point[4] + item:GetWidth()) end
+assert(far > 150 and yellow(one) == 2, "glow kept the old size: " .. far)
+S:Reset("Party and Raid"); tick()
+far = 0
+for _, item in ipairs(coloured(one, "PartyFrameLineGlow", true)) do far = math.max(far, item.point[4] + item:GetWidth()) end
+assert(far > 85 and far < 110, "glow kept the longer size: " .. far)
+-- Off and on again, and a hidden frame.
+assert(S:Set("unit.targetHighlight", false)); assert(unmarked(one))
+tick(); assert(unmarked(one))
+assert(S:Set("unit.targetHighlight", true)); assert(yellow(one) == 2)
+one:Hide(); tick(); assert(unmarked(one) or not one:IsShown()); one:Show(); tick(); assert(yellow(one) == 2)
+-- Old art (new files missing): one stand-in glow.
+target("d")
+local glow = assert(four.drakeishTargetGlow, "no glow on the old art")
+assert(glow:IsShown() and glow.vertex[2] > .5 and glow.parent == four.overlayFrame and unmarked(one))
+target(nil)
+assert(not glow:IsShown())
+
+-- Compact raid cells: a yellow edge above the cell's own border, following the unit in the cell.
+local cell = CreateFrame("Button", "DrakeishUI_RaidUnit1", UIParent)
+local holder = CreateFrame("Frame", nil, cell)
+holder:SetFrameLevel(6)
+cell.border = holder:CreateTexture(nil, "OVERLAY")
+cell.unit = "raid1"
+M.units.raid1 = "r"
+tick(); assert(not cell.drakeishMark, "a cell that is not your target got a glow")
+target("r")
+local mark = assert(cell.drakeishMark)
+assert(mark:IsShown() and mark:GetFrameLevel() == 7 and mark.parent == cell)
+local solid, soft = 0, 0
+for _, item in ipairs(M.frames) do
+    if item.kind == "Texture" and item.parent == mark then
+        if item.gradient then soft = soft + 1 else solid = solid + 1 end
+    end
+end
+assert(solid == 4 and soft == 4, solid .. " " .. soft)
+target("a")
+assert(not mark:IsShown() and yellow(one) == 2)
+cell.unit = nil; target("r"); assert(not mark:IsShown(), "an emptied cell stayed lit")
+target(nil)
+print("Target highlight: party and raid frames, beside the threat glow, resizing, option and old art passed")

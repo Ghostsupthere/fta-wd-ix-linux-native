@@ -38,7 +38,7 @@ If `--3way` cannot find the base files in your checkout, use `git apply -p3 --re
 
 - **Settings window** with profiles, export and import, and a command for each option (`/drakeish`).
 - **Action bars and layout:** cooldown numbers, end cap fit, keybind mode, element sizes and scale sliders.
-- **Unit frames:** health and power text, bar sizes, portrait choices.
+- **Unit frames:** health and power text, bar sizes, portrait choices, and a yellow glow on your target in the party and raid frames.
 - **Redrawn frame art** (`unit_frame_art.lua`): the player, target, focus and party frames and the minimap ring use higher-resolution art that follows the bar sizes. The generators are in `tools/drakeishui-art`. If the new files cannot be loaded, the old art is used. The new textures are in `assets`, and a new texture file is only found after a full game restart. Sharper 3D portraits also need the Linux client engine in this repo.
 - **Bags:** Bagster's bag, bank and guild bank windows (`modules/bagster`, `modules/bagsort.lua`) replace the game's own. `modules/bagster_native.lua` connects them to the settings window.
 - **Chat, footer, fonts and tooltips** options.

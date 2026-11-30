@@ -292,6 +292,7 @@ end
 -- The red threat glow around a party frame. Returns false at stock size with the old art,
 -- where the caller's own texture already fits.
 function B:PartyFlash(frame, shown)
+    frame.drakeishThreat = shown and true or false -- the target highlight eases off beside the red
     local art = partyArt(frame)
     if art then
         for _, texture in ipairs((art:GlowPieces())) do
@@ -480,3 +481,144 @@ function B:UpdateRaidPower(frame, unit, value, maximum)
     power:SetMinMaxValues(0, math.max(1, maximum))
     power:SetValue((UnitIsDeadOrGhost(unit) or UnitIsConnected and not UnitIsConnected(unit)) and 0 or value)
 end
+
+-- Your target in the party and raid frames -------------------------------------------------------------------
+local MARK_R, MARK_G, MARK_B = 1, .82, 0
+local RIM, REACH = 2, 4 -- raid cells: the solid edge inside the cell, and the soft light outside it
+local OLD_GLOW = "Interface\\Addons\\DrakeishUI\\modules\\DragonflightUI\\Textures\\uiunitframe"
+
+-- The yellow glow around a party frame. With the redrawn art it follows the frame's shape; its textures are
+-- its own, so the red threat glow can show at the same time. The glow is drawn twice to stand out, but only once
+-- beside the red: any stronger and it would hide it, while one pass mixes with it to orange.
+function B:PartyMark(frame, shown)
+    local textures, alphas = {}, {}
+    local function add(pieces, alpha)
+        for _, texture in ipairs(pieces) do
+            textures[#textures + 1], alphas[texture] = texture, alpha
+        end
+    end
+    if shown then
+        local art = partyArt(frame)
+        if art then
+            add((art:GlowPieces("target")), 1)
+            if not frame.drakeishThreat then add((art:GlowPieces("targetBoost")), .7) end
+        elseif frame.drakeishCustom then
+            add(self:PartyArt(frame, "target", OLD_GLOW, PARTY_FLASH, frame.overlayFrame, "OVERLAY"), 1)
+        elseif frame.overlayFrame then
+            local glow = frame.drakeishTargetGlow
+            if not glow then
+                glow = frame.overlayFrame:CreateTexture(nil, "OVERLAY")
+                glow:SetTexture(OLD_GLOW)
+                glow:SetTexCoord(PARTY_FLASH.u0, PARTY_FLASH.u1, PARTY_FLASH.v0, PARTY_FLASH.v1)
+                glow:SetPoint("CENTER", frame, "CENTER", -6, 0)
+                glow:SetSize(135, 55)
+                frame.drakeishTargetGlow = glow
+            end
+            add({ glow }, 1)
+        end
+    end
+    for _, texture in ipairs(frame.drakeishMarked or {}) do
+        if not alphas[texture] then texture:Hide() end
+    end
+    frame.drakeishMarked = textures
+    for _, texture in ipairs(textures) do
+        texture:SetBlendMode("ADD")
+        texture:SetVertexColor(MARK_R, MARK_G, MARK_B)
+        texture:SetAlpha(alphas[texture])
+        texture:Show()
+    end
+end
+
+-- The solid edge: the two corners each strip joins, and whether it lies flat.
+local RAID_RIM = {
+    { "TOPLEFT", "TOPRIGHT", true }, { "BOTTOMLEFT", "BOTTOMRIGHT", true },
+    { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" },
+}
+-- The soft light outside: two anchors { own corner, cell corner, x }, whether it lies flat, and whether the cell
+-- is at the gradient's start. A gradient runs bottom to top, or left to right.
+local RAID_LIGHT = {
+    { { "BOTTOMLEFT", "TOPLEFT", -REACH }, { "BOTTOMRIGHT", "TOPRIGHT", REACH }, true, true }, -- above
+    { { "TOPLEFT", "BOTTOMLEFT", -REACH }, { "TOPRIGHT", "BOTTOMRIGHT", REACH }, true, false }, -- below
+    { { "TOPRIGHT", "TOPLEFT", 0 }, { "BOTTOMRIGHT", "BOTTOMLEFT", 0 }, false, false }, -- left
+    { { "TOPLEFT", "TOPRIGHT", 0 }, { "BOTTOMLEFT", "BOTTOMRIGHT", 0 }, false, true }, -- right
+}
+
+local function raidMark(frame)
+    local mark = CreateFrame("Frame", nil, frame)
+    mark:SetAllPoints(frame)
+    for _, spec in ipairs(RAID_RIM) do
+        local texture = mark:CreateTexture(nil, "OVERLAY")
+        texture:SetPoint(spec[1], mark, spec[1], 0, 0)
+        texture:SetPoint(spec[2], mark, spec[2], 0, 0)
+        if spec[3] then texture:SetHeight(RIM) else texture:SetWidth(RIM) end
+        texture:SetTexture(MARK_R, MARK_G, MARK_B, 1)
+    end
+    for _, spec in ipairs(RAID_LIGHT) do
+        local one, two, flat, cellFirst = unpack(spec)
+        local texture = mark:CreateTexture(nil, "OVERLAY")
+        texture:SetPoint(one[1], mark, one[2], one[3], 0)
+        texture:SetPoint(two[1], mark, two[2], two[3], 0)
+        if flat then texture:SetHeight(REACH) else texture:SetWidth(REACH) end
+        texture:SetTexture("Interface\\Buttons\\WHITE8X8")
+        texture:SetBlendMode("ADD")
+        texture:SetGradientAlpha(flat and "VERTICAL" or "HORIZONTAL",
+            MARK_R, MARK_G, MARK_B, cellFirst and 1 or 0, MARK_R, MARK_G, MARK_B, cellFirst and 0 or 1)
+    end
+    return mark
+end
+
+-- The compact raid cells are plain rectangles: a yellow edge with a soft glow outside it, on a frame above
+-- the cell's own border.
+function B:RaidMark(frame, shown)
+    local mark = frame.drakeishMark
+    if not shown then
+        if mark then mark:Hide() end
+        return
+    end
+    if not mark then
+        mark = raidMark(frame)
+        frame.drakeishMark = mark
+    end
+    local border = frame.border and frame.border:GetParent() or frame
+    mark:SetFrameLevel(border:GetFrameLevel() + 1)
+    mark:Show()
+end
+
+local function isTarget(frame, unit)
+    return unit and frame:IsVisible() and UnitExists("target") and UnitExists(unit) and UnitIsUnit(unit, "target")
+        and true or false
+end
+
+local function markTargets()
+    if not S:IsReady() then return end
+    local on = S:Get("unit.targetHighlight")
+    for i = 1, 4 do
+        local frame = _G["CustomPartyFrame" .. i]
+        if frame then B:PartyMark(frame, on and isTarget(frame, "party" .. i)) end
+    end
+    for i = 1, 41 do
+        local frame = _G["DrakeishUI_RaidUnit" .. (i == 41 and "Pet" or i)]
+        if frame then B:RaidMark(frame, on and isTarget(frame, frame.unit)) end
+    end
+end
+
+S:Register({
+    id = "unit.targetHighlight", name = "Highlight your target in party and raid frames", category = "Unit Frames",
+    group = "Frames", type = "toggle", default = true, apply = markTargets,
+    keywords = "target selected yellow glow border party raid highlight",
+    desc = "A yellow glow around the party or raid frame of whoever you have targeted.",
+})
+
+local targets, since = CreateFrame("Frame"), 0
+for _, event in ipairs({ "PLAYER_TARGET_CHANGED", "PARTY_MEMBERS_CHANGED", "RAID_ROSTER_UPDATE",
+    "PLAYER_ENTERING_WORLD" }) do
+    targets:RegisterEvent(event)
+end
+targets:SetScript("OnEvent", markTargets)
+-- Frames also appear, change units and change size on their own; look again a few times a second.
+targets:SetScript("OnUpdate", function(_, elapsed)
+    since = since + elapsed
+    if since < .1 then return end
+    since = 0
+    markTargets()
+end)

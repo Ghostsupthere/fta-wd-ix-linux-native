@@ -485,6 +485,25 @@ local function runUnderPortrait(art)
     end
 end
 
+-- Each glow has textures of its own, so two can show at once. They only add light, so which of
+-- the two is drawn first does not matter.
+local GLOWS = {
+    combat = {lines = "lineGlow", ring = "ringGlow"},
+    target = {lines = "targetLines", ring = "targetRing"},
+    targetBoost = {lines = "boostLines", ring = "boostRing"}, -- a second pass, to make the target stand out
+}
+local function glowTextures(spec, parts, names)
+    if parts[names.ring] then return end
+    local lines = reserve(parts.top, "BACKGROUND", MAX_CELLS)
+    for _, texture in ipairs(lines) do texture:SetBlendMode("ADD") end
+    local ring = parts.top:CreateTexture(nil, "ARTWORK")
+    ring:SetTexture(ASSETS .. spec.ring .. "Glow")
+    ring:SetTexCoord(0, spec.ringUV, 0, spec.ringUV)
+    ring:SetBlendMode("ADD")
+    ring:Hide()
+    parts[names.lines], parts[names.ring] = lines, ring
+end
+
 local Art = {}
 Art.__index = Art
 
@@ -515,16 +534,10 @@ function Art:Install()
     made.lines = reserve(r.over, "OVERLAY", MAX_CELLS)
     -- From the bottom: border glow, ring, ring glow. The player's name and icons share
     -- this level: the name's text is drawn over BACKGROUND, the icons are higher up.
-    made.lineGlow = reserve(top, "BACKGROUND", MAX_CELLS)
-    for _, texture in ipairs(made.lineGlow) do texture:SetBlendMode("ADD") end
     made.ring = top:CreateTexture(nil, "BORDER")
     made.ring:SetTexture(ASSETS .. spec.ring)
     made.ring:SetTexCoord(0, spec.ringUV, 0, spec.ringUV)
-    made.ringGlow = top:CreateTexture(nil, "ARTWORK")
-    made.ringGlow:SetTexture(ASSETS .. spec.ring .. "Glow")
-    made.ringGlow:SetTexCoord(0, spec.ringUV, 0, spec.ringUV)
-    made.ringGlow:SetBlendMode("ADD")
-    made.ringGlow:Hide()
+    glowTextures(spec, made, GLOWS.combat)
     made.dragon = adoptDragon(spec)
     self.parts = made
     return true
@@ -580,20 +593,26 @@ function Art:Refresh()
     if self:Active() then self:Draw() end
 end
 
--- The textures of the combat glow at the current size, hidden; the caller colours and
--- shows them. The second value changes whenever the size does.
-function Art:GlowPieces()
+-- The textures of a glow ("combat" unless named) at the current size, hidden; the caller
+-- colours and shows them. The second value changes whenever the size does.
+function Art:GlowPieces(kind)
     if not self:Active() then return end
-    if self.glowRevision ~= self.revision then
-        local spec, parts = self.spec, self.parts
-        place(spec, parts.lineGlow, lineCells(spec, self.current), parts.health, ASSETS .. spec.box.glow)
-        placeRing(spec, parts.portrait, parts.ringGlow, self.current)
-        local pieces = {parts.ringGlow}
-        for i = 1, parts.lineGlow.used do pieces[#pieces + 1] = parts.lineGlow[i] end
+    kind = kind or "combat"
+    self.glows = self.glows or {}
+    local glow = self.glows[kind]
+    if not glow or glow.revision ~= self.revision then
+        local spec, parts, names = self.spec, self.parts, GLOWS[kind]
+        glowTextures(spec, parts, names)
+        local lines, ring = parts[names.lines], parts[names.ring]
+        place(spec, lines, lineCells(spec, self.current), parts.health, ASSETS .. spec.box.glow)
+        placeRing(spec, parts.portrait, ring, self.current)
+        local pieces = {ring}
+        for i = 1, lines.used do pieces[#pieces + 1] = lines[i] end
         for _, texture in ipairs(pieces) do texture:Hide() end
-        self.glowRevision, self.glow = self.revision, pieces
+        glow = {revision = self.revision, pieces = pieces}
+        self.glows[kind] = glow
     end
-    return self.glow, self.revision
+    return glow.pieces, glow.revision
 end
 
 local lib = LibStub and LibStub("AceAddon-3.0", true)

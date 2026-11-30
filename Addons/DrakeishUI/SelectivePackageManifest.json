@@ -9507,14 +9507,14 @@
     },
     {
       "path": "unit_bar_sizes.lua",
-      "size": 22812,
-      "sha256": "a3228c59ca55468de27b728f001a49b8a6312d3836a00c5562f3d03f94c82129",
+      "size": 29108,
+      "sha256": "c02247d3c2e0fb4f6cfadff692a0fca252615a53d1bdb49e6ec4802b6341ffb8",
       "source": "fta-tweaks"
     },
     {
       "path": "unit_frame_art.lua",
-      "size": 26671,
-      "sha256": "9b55597596c36c67586ec219169e6201333f7731394933cfd72010bed2241d4e",
+      "size": 27441,
+      "sha256": "3450fd5ffe8fbaf80ef1abf60da108ac685e582b56e23f2061e5a0a1ffdec5c2",
       "source": "fta-tweaks"
     },
     {
