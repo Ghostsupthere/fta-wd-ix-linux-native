@@ -1,6 +1,8 @@
 #if defined(WOWDECOMP_LINUX)
 #if defined(WOWDECOMP_LINUX)
 #include "WoW/Common/ComponentCore/CharacterCompositor.hpp"
+#include "WoW/Common/ComponentCore/FullColorArmor.hpp"
+#include "Engine/Source/Services/Linux/TextureDiagnostics.h"
 #include "WoW/Common/ComponentCore/CharacterSectionCache.hpp"
 #include "Engine/Source/FrameScript/FrameScript.h"
 #endif
@@ -5168,6 +5170,20 @@ void CCharacterComponent::PasteToSection(COMPONENT_SECTIONS section, HTEXTURECAC
     info.m_alphaSize = 0;
     info.m_opaque = 1;
     if (!TextureCacheGetInfo(texture, info, 1) || !info.m_width || !info.m_height) return;
+#if defined(WOWDECOMP_LINUX)
+    // The texture cache leaves full-color armor unconverted (see KeepFullColor).
+    if (texture->m_data && texture->m_data->m_colorEncoding != COLOR_PAL) {
+        wxl::armor_color::Image image;
+        const auto* file = reinterpret_cast<const uint8_t*>(texture->m_data);
+        const auto& rect = s_sectionInfo[section];
+        if (!wxl::armor_color::ReadImage(file, texture->m_size, texture->m_size, image) ||
+            !wxl::armor_color::Compose(image, file, dstMips->m_mip, s_textureSize, rect.m_pos.x, rect.m_pos.y,
+                                       rect.m_size.x, rect.m_size.y)) {
+            WxlTextureFailure("armor-color", texture->m_fileName);
+        }
+        return;
+    }
+#endif
 #if defined(WOWDECOMP_LINUX)
     if (s_mipLevels == wxl::compositor::MaximumLevel && !ReadCompositorMipCount(texture, info)) return;
 #endif

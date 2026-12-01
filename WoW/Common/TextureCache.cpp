@@ -12,6 +12,9 @@
 #include "Engine/Source/Services/Types.h"
 #include "Engine/Source/Storm/H/storm.h"
 #if defined(WOWDECOMP_LINUX)
+#include <cstdlib>
+#include <strings.h>
+#include "WoW/Common/ComponentCore/FullColorArmor.hpp"
 #include "Engine/Source/ModernAssets/ModernBlp.h"
 #include "Engine/Source/ModernAssets/NativeDiagnostic.h"
 #include "Engine/Source/Services/Linux/TextureDiagnostics.h"
@@ -37,6 +40,21 @@ static void FreeRequest(CAsyncObject* object) {
     SMemFree(buffer, __FILE__, __LINE__, 0);
 }
 
+#if defined(WOWDECOMP_LINUX)
+// Full-color armor layers stay as they are: PasteToSection draws them without a palette.
+// WXL_ARMOR_FULL_COLOR=0 goes back to converting them.
+static bool KeepFullColor(const CACHEENTRY& entry, uint32_t size) {
+    static const bool enabled = [] {
+        const char* value = std::getenv("WXL_ARMOR_FULL_COLOR");
+        return !value || std::strcmp(value, "0") != 0;
+    }();
+    wxl::armor_color::Image image;
+    const char* name = entry.m_fileName;
+    return enabled && (strncasecmp(name, "item\\texturecomponents\\", 23) == 0) &&
+           wxl::armor_color::ReadImage(entry.m_data, size, size, image);
+}
+#endif
+
 // VERIFY: d664e324 manual
 // OFFSET: 0x004F2B70
 static void LoadSuccessCallback(void* param) {
@@ -46,8 +64,9 @@ static void LoadSuccessCallback(void* param) {
     // Everything cached here is composited on the CPU from palettized BLP (TextureCacheGetPal), so a
     // DXT, uncompressed or DDS source would paste as solid green. Convert it before anything reads it.
     std::vector<uint8_t> converted;
-    ModernBlpTransformResult conversion = TransformModernBlp(
-        entry->m_fileName, entry->m_data, entry->m_asyncObject->m_size, converted, true);
+    ModernBlpTransformResult conversion = KeepFullColor(*entry, entry->m_asyncObject->m_size)
+        ? ModernBlpTransformResult::NotApplicable
+        : TransformModernBlp(entry->m_fileName, entry->m_data, entry->m_asyncObject->m_size, converted, true);
     if (conversion == ModernBlpTransformResult::Transformed) {
         void* replacement = SMemAlloc(converted.size(), __FILE__, __LINE__, 0);
         if (replacement) {
