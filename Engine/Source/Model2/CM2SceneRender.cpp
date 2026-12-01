@@ -364,7 +364,11 @@ void CM2SceneRender::SetupMaterial() {
         if (mode == M2BLEND_OPAQUE || mode == M2BLEND_BLEND_ADD) {
             alphaRef = 0.0f;
         } else if (mode == M2BLEND_ALPHA_KEY) {
-            alphaRef = this->m_curElement->m_alpha * 0.87843138f;
+            // Only model batches (types 0-2) have a current model; particles and ribbons keep the old cutoff.
+            const float reference = this->m_curType <= 2 && this->m_curShared
+                ? this->m_curShared->m_alphaKeyReference
+                : CM2Shared::LegacyAlphaKeyReference;
+            alphaRef = this->m_curElement->m_alpha * (reference / 255.0f);
         } else {
             alphaRef = 0.0039215689f;
         }

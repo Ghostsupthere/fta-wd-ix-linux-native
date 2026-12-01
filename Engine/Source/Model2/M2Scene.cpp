@@ -1642,7 +1642,7 @@ void __stdcall CM2Scene::ComputeElementShaders(M2Element* element) {
     if (material->m_blendMode == M2BLEND_OPAQUE) {
         alphaTest = 0;
     } else if (material->m_blendMode == M2BLEND_ALPHA_KEY) {
-        alphaTest = static_cast<int32_t>(element->m_alpha * 224.0f);
+        alphaTest = static_cast<int32_t>(element->m_alpha * element->m_model->m_shared->m_alphaKeyReference);
     } else {
         alphaTest = 1;
     }

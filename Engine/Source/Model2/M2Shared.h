@@ -72,7 +72,12 @@ class CM2Shared {
     /* 0198 */ uint16_t m_billboardBoneCount;
     /* 019C */ uint32_t m_lastUsedTime;
     /* 01A0 */ TSLink<CM2Shared> m_updateLink;
+    static constexpr float LegacyAlphaKeyReference = 224.0f;
+    static constexpr float ModernAlphaKeyReference = 128.0f;
     bool m_loadFailed = false;
+    // Alpha-keyed meshes keep texels whose alpha reaches this (0-255, before the element's opacity).
+    // Models converted from newer formats are authored for 128; the rest use the client's own 224.
+    float m_alphaKeyReference = LegacyAlphaKeyReference;
 #if defined(WOWDECOMP_LINUX)
     uint32_t m_loadedSkinProfile = 0xFFFFFFFF;
     // Owner-thread cache for the model path's authored surface-light lookups.

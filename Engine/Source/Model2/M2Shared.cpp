@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include <cstdint>
 #include "Engine/Source/Storm/Source/Linux/CrashBreadcrumbs.h"
 #include <cstdio>
@@ -1722,7 +1723,15 @@ void CM2Shared::LoadSucceededCallback(void* param) {
         SIMD::FreeA16(shared->m_data);
         shared->m_data = data;
         shared->m_fileSize = static_cast<uint32_t>(converted.size());
-        if (conversion == ModernM2TransformResult::Transformed) RegisterModernM2Data(data);
+        if (conversion == ModernM2TransformResult::Transformed) {
+            RegisterModernM2Data(data);
+            // WXL_MODERN_ALPHA_KEY=0 keeps the old cutoff, for comparison.
+            static const bool softerCutoff = [] {
+                const char* value = std::getenv("WXL_MODERN_ALPHA_KEY");
+                return !value || std::strcmp(value, "0") != 0;
+            }();
+            if (softerCutoff) shared->m_alphaKeyReference = CM2Shared::ModernAlphaKeyReference;
+        }
         WxlNativeDiagnostic("modern-m2: %s %s",
             conversion == ModernM2TransformResult::RepairedNative ? "repaired native model" : "transformed", shared->m_fileName);
     } else if (conversion == ModernM2TransformResult::Rejected) {
