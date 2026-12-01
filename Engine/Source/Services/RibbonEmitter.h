@@ -1,6 +1,7 @@
 #ifndef ENGINE_SOURCE_SERVICES_RIBBONEMITTER_H
 #define ENGINE_SOURCE_SERVICES_RIBBONEMITTER_H
 
+#include "Engine/Source/Services/RibbonMaterial.h"
 #include <cstddef>
 #include <cstdint>
 #include "Engine/Source/Gx/CGxVertexPCT.h"
@@ -20,6 +21,8 @@ class CRibbonMat {
     uint32_t m_depthTest : 1;
     uint32_t m_depthWrite : 1;
     uint32_t m_cull : 1;
+    uint32_t m_wrapU : 1;
+    uint32_t m_wrapV : 1;
     /* 0004 */ uint32_t m_blendMode;
 
     CRibbonMat();
@@ -68,6 +71,8 @@ class CRibbonEmitter {
     /* 0174 */ float m_above;
     /* 0178 */ float m_below;
     /* 017C */ float m_gravity;
+
+    bool m_sharedPrimary = false;
 
     CRibbonEmitter();
     ~CRibbonEmitter();

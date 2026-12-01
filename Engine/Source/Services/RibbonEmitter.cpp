@@ -23,6 +23,8 @@ CRibbonMat::CRibbonMat() {
     this->m_depthTest = 1;
     this->m_depthWrite = 1;
     this->m_cull = 1;
+    this->m_wrapU = 0;
+    this->m_wrapV = 0;
     this->m_blendMode = 0;
 }
 
@@ -207,7 +209,7 @@ void CRibbonEmitter::ChangeFrameOfReference(const C44Matrix* matrix) {
 // VERIFY: b79ec970 auto
 // OFFSET: 0x0097FE40
 uint32_t CRibbonEmitter::GetNumBatches() {
-    return this->m_materials.Count();
+    return ribbon_material::Passes(this->m_sharedPrimary, this->m_materials.Count(), CShaderEffect::s_enableShaders);
 }
 
 // VERIFY: a63fdf92 manual
@@ -497,7 +499,8 @@ int32_t CRibbonEmitter::Render(const C44Matrix* frameOfReference) {
     batch.m_minIndex = 0;
     batch.m_maxIndex = this->m_vertices.Count() - 1;
 
-    for (uint32_t i = 0; i < this->m_materials.Count(); i++) {
+    const uint32_t passes = this->GetNumBatches();
+    for (uint32_t i = 0; i < passes; i++) {
         g_theGxDevicePtr->RsPush();
 
         const CRibbonMat& material = this->m_materials.m_data[i];
@@ -522,13 +525,18 @@ int32_t CRibbonEmitter::Render(const C44Matrix* frameOfReference) {
         g_theGxDevicePtr->RsSet(GxRs_DepthWrite, static_cast<int32_t>(material.m_depthWrite));
         g_theGxDevicePtr->RsSet(GxRs_Culling, static_cast<int32_t>(material.m_cull));
         g_theGxDevicePtr->RsSet(GxRs_BlendingMode, static_cast<int32_t>(material.m_blendMode));
-        CShaderEffect::SetAlphaRefDefault();
+        if (material.m_blendMode == GxBlend_BlendAdd) {
+            CShaderEffect::SetAlphaRef(0.0f);
+        } else {
+            CShaderEffect::SetAlphaRefDefault();
+        }
 
         CGxTex* gxTex = TextureGetGxTex(this->m_textures.m_data[i], 0, nullptr);
 
         if (gxTex) {
             g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
-            GxTexSetWrap(gxTex, GxTex_Clamp, GxTex_Clamp);
+            GxTexSetWrap(gxTex, static_cast<EGxTexWrapMode>(material.m_wrapU),
+                         static_cast<EGxTexWrapMode>(material.m_wrapV));
             CShaderEffect::SetDefaultShaders(0);
             CShaderEffect::UpdateWorldViewMatrix();
             g_theGxDevicePtr->Draw(&batch, 1);

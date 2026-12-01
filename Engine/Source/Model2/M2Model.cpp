@@ -7840,13 +7840,25 @@ int32_t CM2Model::InitializeLoaded() {
             s_ribbonMaterials.SetCount(ribbonData->m_textureIndices.m_count);
             s_ribbonTextureTypes.SetCount(ribbonData->m_textureIndices.m_count);
 
+            const uint32_t materialSlots = ribbonData->m_materialIndices.m_count;
+            const bool sharedPrimary =
+                ribbon_material::SharedPrimary(ribbonData->m_textureIndices.m_count, materialSlots);
+            emitter->m_sharedPrimary = sharedPrimary;
+
             for (uint32_t j = 0; j < ribbonData->m_textureIndices.m_count; j++) {
                 uint16_t textureIndex = ribbonData->m_textureIndices[j];
                 s_ribbonTextures.m_data[j] = this->m_shared->m_textures[textureIndex];
                 s_ribbonTextureTypes.m_data[j] = this->m_shared->m_data->m_textures[textureIndex].m_type;
 
-                M2Material* material = &this->m_shared->m_data->m_materials[ribbonData->m_materialIndices[j]];
+                uint32_t materialIndex = materialSlots
+                    ? ribbonData->m_materialIndices[ribbon_material::Slot(j, materialSlots)] : 0;
+                if (materialIndex >= this->m_shared->m_data->m_materials.m_count) materialIndex = 0;
+                M2Material* material = &this->m_shared->m_data->m_materials[materialIndex];
                 CRibbonMat* ribbonMaterial = &s_ribbonMaterials.m_data[j];
+                // The combined layout keeps the clamped sampler; other ribbons follow their texture.
+                const uint32_t wrap = sharedPrimary ? 0 : this->m_shared->m_data->m_textures[textureIndex].m_flags;
+                ribbonMaterial->m_wrapU = wrap & 1;
+                ribbonMaterial->m_wrapV = (wrap >> 1) & 1;
                 ribbonMaterial->m_lit = !(material->m_flags & 1);
                 ribbonMaterial->m_fogged = !(material->m_flags & 2);
                 ribbonMaterial->m_depthTest = !(material->m_flags & 8);
