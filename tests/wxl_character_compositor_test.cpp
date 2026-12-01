@@ -2,9 +2,50 @@
 
 #include <cassert>
 
+// Header values read from shipped armor textures: the entry after the last real level points at the end of
+// the file with a nonsense size.
+static BLPHeader Chain(unsigned width, unsigned height, unsigned good, uint32_t& fileSize)
+{
+    BLPHeader blp{};
+    blp.m_width = width;
+    blp.m_height = height;
+    blp.m_alphaSize = 8;
+    uint32_t offset = sizeof(BLPHeader);
+    for (unsigned mip = 0; mip < good; ++mip) {
+        const uint32_t pixels = std::max(1u, width >> mip) * std::max(1u, height >> mip);
+        blp.m_mipOffsets[mip] = offset;
+        blp.m_mipSizes[mip] = pixels * 2;
+        offset += pixels * 2;
+    }
+    fileSize = offset;
+    return blp;
+}
+
+static void BrokenTailTest()
+{
+    using wxl::compositor::AuthoredMipCount;
+    const struct { unsigned width, height, good, count; } shipped[] = {
+        {512, 256, 9, 10}, {128, 64, 7, 8}, {128, 32, 6, 7}};
+    for (const auto& c : shipped) {
+        uint32_t size = 0;
+        BLPHeader blp = Chain(c.width, c.height, c.good, size);
+        const char* error = nullptr;
+        blp.m_mipOffsets[c.good] = size;
+        blp.m_mipSizes[c.good] = 0xFFFA0000u;
+        assert(AuthoredMipCount(blp, size, c.count, error) == c.good);
+
+        // A bad level before the short edge reaches one texel is still refused, as is a bad first level.
+        blp.m_mipSizes[c.good - 2] = 0xFFFA0000u;
+        assert(AuthoredMipCount(blp, size, c.count, error) == 0 && error);
+        blp.m_mipSizes[0] = 0xFFFA0000u;
+        assert(AuthoredMipCount(blp, size, c.count, error) == 0);
+    }
+}
+
 int main()
 {
     using namespace wxl::compositor;
+    BrokenTailTest();
     static_assert(ScaleCoordinate(256, 10) == 512);
     static_assert(ScaleCoordinate(128, 10) == 256);
     static_assert(ScaleCoordinate(64, 9) == 64);

@@ -4463,24 +4463,10 @@ static bool ReadCompositorMipCount(HTEXTURECACHE texture, TCTEXTUREINFO& info) {
         (info.m_alphaSize && info.m_alphaSize != bits) || (bits != 0 && bits != 1 && bits != 4 && bits != 8))
         return RejectCompositorSource(texture, "unsupported palette format or dimensions");
 
-    unsigned authored = 0;
-    for (unsigned mip = 0; mip < info.m_mipCount; ++mip) {
-        const uint32_t offset = blp.m_mipOffsets[mip], length = blp.m_mipSizes[mip];
-        if (!offset && !length) continue;
-        if (authored != mip)
-            return RejectCompositorSource(texture, "gap in mip chain");
-
-        const uint64_t pixels = uint64_t(std::max(1u, blp.m_width >> mip)) * std::max(1u, blp.m_height >> mip);
-        if (offset < sizeof(BLPHeader) || offset > texture->m_size || length > texture->m_size - offset ||
-            length < pixels + (pixels * bits + 7) / 8)
-            return RejectCompositorSource(texture, "mip payload outside cache span");
-        ++authored;
-    }
-    // Authored rectangular face layers stop when their short edge reaches
-    // one texel. This is a valid mip prefix; the unwritten tail is never read.
-    if (!authored || (authored < info.m_mipCount &&
-                      std::min(blp.m_width, blp.m_height) >> (authored - 1) > 1))
-        return RejectCompositorSource(texture, "missing mip before short edge reached one texel");
+    const char* error = nullptr;
+    const unsigned authored = wxl::compositor::AuthoredMipCount(blp, texture->m_size, info.m_mipCount, error);
+    if (!authored)
+        return RejectCompositorSource(texture, error);
 
     info.m_mipCount = authored;
     return true;
