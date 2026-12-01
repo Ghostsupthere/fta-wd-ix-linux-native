@@ -8,6 +8,9 @@
 namespace BlpSourceBounds {
 
 inline constexpr uint8_t PIXEL_DXT1_VALUE = 0; // PIXEL_FORMAT::PIXEL_DXT1 as stored in the header
+inline constexpr uint8_t PIXEL_DXT3_VALUE = 1;
+inline constexpr uint8_t PIXEL_ARGB8888_VALUE = 2;
+inline constexpr uint8_t PIXEL_DXT5_VALUE = 7;
 
 inline constexpr size_t FixedHeaderBytes = offsetof(BLPHeader, m_extended);
 
@@ -63,6 +66,13 @@ inline bool ReadHeader(const void* data, size_t size, BLPHeader& header, bool* t
             parsed.m_mipSizes[i] = 0;
             parsed.m_mipOffsets[i] = 0;
         }
+    }
+    // Some backported paletted textures name a compressed format as their preferred one. The palette decoder
+    // cannot produce compressed output, so the load would fail and the model would draw solid green.
+    if (parsed.m_colorEncoding == COLOR_PAL &&
+        (parsed.m_preferredFormat == PIXEL_DXT1_VALUE || parsed.m_preferredFormat == PIXEL_DXT3_VALUE ||
+         parsed.m_preferredFormat == PIXEL_DXT5_VALUE)) {
+        parsed.m_preferredFormat = PIXEL_ARGB8888_VALUE;
     }
     if (truncated) *truncated = cut;
     header = parsed;
