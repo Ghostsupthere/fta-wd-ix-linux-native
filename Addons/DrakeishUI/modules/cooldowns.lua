@@ -45,6 +45,7 @@ function cooldownMixin:create_string()
 end
 
 function cooldownMixin:set_cooldown(start, duration)
+	if addon.OwnsConfigurableCooldown and addon.OwnsConfigurableCooldown(self) then return end
 	if start > 0 and duration > config.buttons.cooldown.min_duration then
 		self.remain = start + duration
 		

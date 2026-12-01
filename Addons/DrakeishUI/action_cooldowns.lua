@@ -36,6 +36,12 @@ local function findBar(name)
     end
 end
 
+-- The old cooldown text in cooldowns.lua skips buttons these settings style.
+function addon.OwnsConfigurableCooldown(cooldown)
+    local button = cooldown:GetParent()
+    return button and findBar(button:GetName()) ~= nil
+end
+
 local styles = {
     { id = "font", name = "Font", type = "font", default = "expressway", choices = addon.FontChoices and addon.FontChoices() or {
         { value = "expressway", name = "Expressway", path = addon._dir .. "expressway.ttf" },

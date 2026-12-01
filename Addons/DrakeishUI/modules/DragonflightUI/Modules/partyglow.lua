@@ -87,7 +87,11 @@ end
 
 -- Update party frame combat status
 local function UpdatePartyCombatStatus(frame, unit)
-    if not ENABLE_PARTY_GLOWS or not UnitExists(unit) then return end
+    local sizes = addon and addon.UnitBarSizes
+    if not ENABLE_PARTY_GLOWS or not UnitExists(unit) then
+        if sizes then sizes:PartyFlash(frame, false) end
+        return
+    end
     
     local attackGlow = ConfigurePartyAttackMode(frame, unit)
     local threatGlow = ConfigurePartyThreatGlow(frame, unit)
@@ -100,15 +104,15 @@ local function UpdatePartyCombatStatus(frame, unit)
     end
     
     -- Check if party member is being attacked (has threat)
-    if UnitThreatSituation(unit) and UnitThreatSituation(unit) > 0 then
+    local threat = UnitThreatSituation(unit)
+    if threat and threat > 0 then
         threatGlow:Show()
     else
         threatGlow:Hide()
     end
 
     -- A resized party frame needs the glow cut to its new shape.
-    local sizes = addon and addon.UnitBarSizes
-    if sizes and sizes:PartyFlash(frame, threatGlow:IsShown() and true or false) then
+    if sizes and sizes:PartyFlash(frame, attackGlow:IsShown() or threatGlow:IsShown()) then
         attackGlow:Hide()
         threatGlow:Hide()
     end
@@ -119,6 +123,13 @@ local function HideAllPartyGlows()
     for glowName, glow in pairs(partyGlows) do
         if glow then
             glow:Hide()
+        end
+    end
+    local sizes = addon and addon.UnitBarSizes
+    if sizes then
+        for i = 1, 4 do
+            local frame = _G["CustomPartyFrame" .. i]
+            if frame then sizes:PartyFlash(frame, false) end
         end
     end
 end

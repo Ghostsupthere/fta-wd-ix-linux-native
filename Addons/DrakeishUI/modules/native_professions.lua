@@ -7,6 +7,57 @@ local panel, scroll, child, empty, openButton
 local rows, dirty, deferred = {}, true, false
 local bookType = BOOKTYPE_SPELL or "spell"
 
+-- The profession list is an independent window, so the stock panel manager
+-- cannot include it when placing CharacterFrame beside the spellbook.
+local layoutDriver = CreateFrame("Frame")
+local savedCharacterOffset, offsetApplied
+local function updateCharacterPlacement()
+    layoutDriver:SetScript("OnUpdate", nil)
+    if InCombatLockdown() then return end
+    local character = _G.CharacterFrame
+    if not character or not UpdateUIPanelPositions then return end
+    local current = character:GetAttribute("UIPanelLayout-xoffset") or 0
+    local base = offsetApplied and (savedCharacterOffset or 0) or current
+    local profession = (_G.ProfessionLibraryFrame and _G.ProfessionLibraryFrame:IsShown() and _G.ProfessionLibraryFrame)
+        or (panel and panel:IsShown() and panel)
+    local managed = GetUIPanel and (GetUIPanel("left") == character or GetUIPanel("center") == character or GetUIPanel("right") == character)
+    local desired = base
+    if profession and managed and character:IsShown() and not (character.settings and character.settings.save and character.settings.point) then
+        local uiScale = UIParent:GetEffectiveScale()
+        local cs, ps = character:GetEffectiveScale(), profession:GetEffectiveScale()
+        local cl, cr, ct, cb = character:GetLeft(), character:GetRight(), character:GetTop(), character:GetBottom()
+        local pl, pr, pt, pb = profession:GetLeft(), profession:GetRight(), profession:GetTop(), profession:GetBottom()
+        local screenRight = UIParent:GetRight()
+        if uiScale and uiScale > 0 and cs and ps and cl and cr and ct and cb and pl and pr and pt and pb and screenRight then
+            local baseLeft = cl * cs - (current - base) * uiScale
+            local baseRight = cr * cs - (current - base) * uiScale
+            if baseLeft < pr * ps and baseRight > pl * ps and cb * cs < pt * ps and ct * cs > pb * ps then
+                local shift = pr * ps - baseLeft + 8 * uiScale
+                if baseRight + shift <= screenRight * uiScale then desired = base + shift / uiScale end
+            end
+        end
+    end
+    if desired ~= current then
+        if desired ~= base and not offsetApplied then savedCharacterOffset = character:GetAttribute("UIPanelLayout-xoffset") end
+        offsetApplied = desired ~= base
+        character:SetAttribute("UIPanelLayout-xoffset", offsetApplied and desired or savedCharacterOffset)
+        if not offsetApplied then savedCharacterOffset = nil end
+        UpdateUIPanelPositions()
+    end
+end
+
+local function scheduleCharacterPlacement()
+    layoutDriver:SetScript("OnUpdate", updateCharacterPlacement)
+end
+
+local function watchWindow(window)
+    if not window or window._duiProfessionPlacementHooked then return end
+    window._duiProfessionPlacementHooked = true
+    for _, script in ipairs({ "OnShow", "OnHide", "OnSizeChanged", "OnDragStop" }) do
+        window:HookScript(script, scheduleCharacterPlacement)
+    end
+end
+
 -- Compare screen coordinates in physical pixels: the book and its list may use
 -- different effective scales. On narrow displays, overlap the book's right
 -- edge in front of it instead of placing the list off screen or behind it.
@@ -109,6 +160,7 @@ local function build()
     empty:SetText("No learned professions found.")
     panel:Hide()
     UISpecialFrames[#UISpecialFrames + 1] = "DrakeishUIAllProfessions"
+    watchWindow(panel)
 end
 
 local function refresh()
@@ -188,11 +240,17 @@ local function attach()
 end
 
 local events = CreateFrame("Frame")
-for _, event in ipairs({ "PLAYER_LOGIN", "SPELLS_CHANGED", "SKILL_LINES_CHANGED", "LEARNED_SPELL_IN_TAB", "PLAYER_REGEN_ENABLED" }) do
+for _, event in ipairs({ "PLAYER_LOGIN", "ADDON_LOADED", "SPELLS_CHANGED", "SKILL_LINES_CHANGED", "LEARNED_SPELL_IN_TAB", "PLAYER_REGEN_ENABLED" }) do
     events:RegisterEvent(event)
 end
 events:SetScript("OnEvent", function(_, event)
-    if event == "PLAYER_LOGIN" then attach(); return end
+    if event == "PLAYER_LOGIN" or event == "ADDON_LOADED" then
+        watchWindow(_G.CharacterFrame)
+        watchWindow(_G.ProfessionLibraryFrame)
+        if event == "PLAYER_LOGIN" then attach() end
+        return
+    end
+    if event == "PLAYER_REGEN_ENABLED" then scheduleCharacterPlacement() end
     if event ~= "PLAYER_REGEN_ENABLED" then dirty = true end
     if panel and panel:IsShown() and (dirty or deferred) then refresh() end
 end)

@@ -59,6 +59,9 @@ local function read(frame, u)
         model.lines[index] = line
         if index == 1 then
             model.title = line
+        elseif index > 1 and (line.text == "SpellID:" or line.text:match("^Spell ID:%s*")) then
+            -- Another addon's ID row: hidden here, the ID has its own row while Alt is held.
+            model.hidden[#model.hidden + 1] = line
         elseif line.text == "" and not line.hasRight then
             model.hidden[#model.hidden + 1] = line
             if #model.body > 0 then model.body[#model.body + 1] = { gap = true } end

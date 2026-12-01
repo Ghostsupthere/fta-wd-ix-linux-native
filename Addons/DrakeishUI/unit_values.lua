@@ -593,6 +593,11 @@ events:SetScript("OnEvent",function(_,event,unit)
     end
 end)
 addon.RefreshUnitValues = function() if S:IsReady() then discover(); refresh() end end
+addon.RefreshUnitNameStyles = function()
+    for _, entry in ipairs(entries) do
+        if entry.nameOrig then paintName(entry, styleFor(entry)) end
+    end
+end
 if DrakeishUI_UpdateRaidFrames then
     hooksecurefunc("DrakeishUI_UpdateRaidFrames", function()
         if not S:IsReady() then return end

@@ -15,8 +15,8 @@
     },
     {
       "path": "action_cooldowns.lua",
-      "size": 14462,
-      "sha256": "77d43de497741873a3de1aef24946b1f4cf4b2f4e241b0671974c2a408758c04",
+      "size": 14690,
+      "sha256": "302ce4b439bcd4dd5ed1526cd0880fb383e4e1146d1e7d8b2b56b9f12e6edd15",
       "source": "fta-tweaks"
     },
     {
@@ -27,8 +27,8 @@
     },
     {
       "path": "appearance.lua",
-      "size": 13772,
-      "sha256": "3cb3424e5cd1bb90a59c2735eed0c7899dd8ae404feeb7840ec70e79c744a73a",
+      "size": 13865,
+      "sha256": "203a681a76b8667296a1845d01d93e0e5e95bebe06088e72f3b74160fd802b7b",
       "source": "fta-tweaks"
     },
     {
@@ -7437,14 +7437,14 @@
     },
     {
       "path": "modules/DragonflightUI/Modules/partyframes.lua",
-      "size": 30581,
-      "sha256": "c10b0c393015f40bb986f58605e8c5d42ff5a08231b5e5520d48cfc36c766e7d",
+      "size": 32001,
+      "sha256": "5700e0a422cb8426bf4ce7995c9b6d684825d227c3bf4d7201ab3e3292fe5270",
       "source": "windows"
     },
     {
       "path": "modules/DragonflightUI/Modules/partyglow.lua",
-      "size": 8499,
-      "sha256": "269234f93c50fc9b61f5e366f801e2c657b7a33bf0089019e2e5649b425dfaad",
+      "size": 8816,
+      "sha256": "c453d7c34c58d67656be2ebcfa6184fffc74a41a7c16250a5c0f7e0218e79178",
       "source": "windows"
     },
     {
@@ -8985,8 +8985,8 @@
     },
     {
       "path": "modules/cooldowns.lua",
-      "size": 1906,
-      "sha256": "9c33939628dabae9b936569ee440671ec6974ad0494e189ccf5c11e5ccd3d508",
+      "size": 2001,
+      "sha256": "7183ad4897bb43ec257440a3b3d7196ed42c9b07056d9d76ebb46d1368bf5956",
       "source": "windows"
     },
     {
@@ -9303,8 +9303,8 @@
     },
     {
       "path": "modules/native_professions.lua",
-      "size": 9683,
-      "sha256": "cba54f3991b313eaf26008487fcb8496cad5a80470f49e93b02970661b894571",
+      "size": 12903,
+      "sha256": "d02b70ab495aca37dcae815a9168bf767080dd8a52dc93c330d3795656d2289e",
       "source": "windows"
     },
     {
@@ -9771,8 +9771,8 @@
     },
     {
       "path": "pretty_spell_tooltip.lua",
-      "size": 8100,
-      "sha256": "30fe1316ead80be2f457790d5059136969192a953ac01c52364301c626624709",
+      "size": 8341,
+      "sha256": "7420f77e482c5c4b59f3d7b5b0739d98d55ba6abef10a244ec0726bfa0484261",
       "source": "fta-tweaks"
     },
     {
@@ -9861,8 +9861,8 @@
     },
     {
       "path": "unit_values.lua",
-      "size": 29284,
-      "sha256": "a6a0081ba6b0aaa33c2c33e697191c5b19f8b9738ce3ecfbe64f18bfa4c4ee8f",
+      "size": 29445,
+      "sha256": "99cfab2fae4a3436e37b8c1aefde13bb6c041e16ce48ae486a04b814f94c3a2f",
       "source": "fta-tweaks"
     },
     {

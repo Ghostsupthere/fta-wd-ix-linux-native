@@ -311,4 +311,8 @@ for _, event in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_TARGET_CHANGED","PLAYER_
     "UNIT_SPELLCAST_START","UNIT_SPELLCAST_CHANNEL_START","UNIT_SPELLCAST_INTERRUPTED","UNIT_SPELLCAST_STOP"}) do
     pcall(events.RegisterEvent,events,event)
 end
-events:SetScript("OnEvent",function() if S:IsReady() then owners() end end)
+events:SetScript("OnEvent",function()
+    if not S:IsReady() then return end
+    owners()
+    if addon.RefreshUnitNameStyles then addon.RefreshUnitNameStyles() end
+end)

@@ -230,6 +230,27 @@ local function SetPartyNameTruncated(frame, name)
     end
 end
 
+-- A power change only needs the power bar and its text, not a full rebuild of the frame.
+local function UpdatePartyPower(frame, unit)
+    local power, maximum = UnitPower(unit), UnitPowerMax(unit)
+    frame.powerBar:SetMinMaxValues(0, maximum)
+    frame.powerBar:SetValue(power)
+    local fmt = DrakeishUI_FormatStatusText
+    if fmt then
+        local usePercent = DrakeishUI_StatusTextUsePercent and DrakeishUI_StatusTextUsePercent()
+        frame.powerText:SetText(fmt(power, maximum, usePercent))
+    else
+        frame.powerText:SetText((maximum > 0 and math.floor(power * 100 / maximum) or 0) .. "%")
+    end
+    local powerType = UnitPowerType(unit)
+    local color = PowerBarColor[powerType] or PowerBarColor["MANA"]
+    if powerType == 0 then
+        frame.powerBar:SetStatusBarColor(0.1, 0.5, 1.0)
+    else
+        frame.powerBar:SetStatusBarColor(color.r, color.g, color.b)
+    end
+end
+
 local function UpdatePartyFrame(frame, unit)
     -- First check if competing addon is loaded - if so, hide frame
     if IsCompetingAddonLoaded() then
@@ -559,6 +580,9 @@ f:RegisterEvent("PARTY_LOOT_METHOD_CHANGED")
 f:RegisterEvent("UNIT_HEALTH")
 f:RegisterEvent("UNIT_POWER_UPDATE")
 local partyUnitEvents = { UNIT_HEALTH = true, UNIT_POWER_UPDATE = true, UNIT_PORTRAIT_UPDATE = true, UNIT_NAME_UPDATE = true }
+local partyPowerOnlyEvents = { UNIT_POWER_UPDATE = true, UNIT_MANA = true, UNIT_RAGE = true, UNIT_ENERGY = true,
+    UNIT_FOCUS = true, UNIT_RUNIC_POWER = true, UNIT_MAXMANA = true, UNIT_MAXRAGE = true, UNIT_MAXENERGY = true,
+    UNIT_MAXFOCUS = true, UNIT_MAXRUNIC_POWER = true, UNIT_DISPLAYPOWER = true }
 for _, powerEvent in ipairs({ "UNIT_MANA", "UNIT_RAGE", "UNIT_ENERGY", "UNIT_FOCUS", "UNIT_RUNIC_POWER", "UNIT_MAXMANA",
         "UNIT_MAXRAGE", "UNIT_MAXENERGY", "UNIT_MAXFOCUS", "UNIT_MAXRUNIC_POWER", "UNIT_MAXHEALTH", "UNIT_DISPLAYPOWER" }) do
     f:RegisterEvent(powerEvent)
@@ -620,7 +644,10 @@ f:SetScript("OnEvent", function(self, event, arg1)
     elseif partyUnitEvents[event] then
         if arg1 and string.find(arg1, "party") then
             local index = tonumber(string.match(arg1, "%d"))
-            if index and customPartyFrames[index] then
+            local target = index and customPartyFrames[index]
+            if target and partyPowerOnlyEvents[event] and target:IsShown() and UnitExists(arg1) then
+                UpdatePartyPower(target, arg1)
+            elseif index and customPartyFrames[index] then
                 UpdatePartyFrame(customPartyFrames[index], arg1)
             end
         end
