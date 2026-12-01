@@ -8751,8 +8751,8 @@
     },
     {
       "path": "modules/chat.lua",
-      "size": 19920,
-      "sha256": "156f0392062a136bd9bc4f8dd815ae48b597b5a35204bde8b96a2ed3a014ce94",
+      "size": 20244,
+      "sha256": "cb8708343c020fc422ec6f3777666e9c69ec0b68851622351cc54105d5062b6b",
       "source": "windows"
     },
     {

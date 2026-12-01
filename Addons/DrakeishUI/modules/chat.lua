@@ -197,6 +197,13 @@ end
 -- paints with UI-ChatInputBorder. Put every box on the same spot and strip it.
 local EDITBOX_BORDERS = { "Left", "Right", "Mid", "FocusLeft", "FocusRight", "FocusMid" }
 
+-- GetRegions also returns the box's own cursor and selection textures, so only
+-- the border art may be cleared there.
+local function IsEditBoxBorder(region)
+    local path = region.GetTexture and region:GetTexture()
+    return type(path) == "string" and path:lower():find("chatinputborder", 1, true) ~= nil
+end
+
 local function StripEditBoxTextures(editBox)
     if not editBox then return end
     local name = editBox.GetName and editBox:GetName()
@@ -212,7 +219,7 @@ local function StripEditBoxTextures(editBox)
     end
     for i = 1, select("#", editBox:GetRegions()) do
         local region = select(i, editBox:GetRegions())
-        if region and region.GetObjectType and region:GetObjectType() == "Texture" then
+        if region and region.GetObjectType and region:GetObjectType() == "Texture" and IsEditBoxBorder(region) then
             region:SetTexture(nil)
             region:Hide()
         end
@@ -299,7 +306,7 @@ local function StyleChatChromeOnce()
     if editBox then
         for i = 1, select("#", editBox:GetRegions()) do
             local region = select(i, editBox:GetRegions())
-            if region.GetTexture and region:GetTexture() then
+            if IsEditBoxBorder(region) then
                 region:SetTexture(nil)
             end
         end
