@@ -164,22 +164,9 @@ static int32_t Script_ClickSocketButton(lua_State* L) {
         return 0;
     }
 
-    WOWGUID cursorItem;
-    WOWGUID cursorContainer;
-    uint32_t cursorSlot;
-    CGGameUI::GetCursorItem(cursorItem, cursorContainer, cursorSlot);
-    double number = lua_tonumber(L, 1);
-    WOWGUID gem;
-    WOWGUID container;
-    uint8_t containerSlot;
-    CGItemSocketInfo::GetGemItemForSlot(static_cast<int32_t>(number - 1), gem, container, containerSlot);
-
-    if (CGItemSocketInfo::SetGem(static_cast<int32_t>(number - 1), cursorItem, cursorContainer, static_cast<uint8_t>(cursorSlot))) {
-        CGGameUI::ClearCursor(0, 1);
-
-        if (gem) {
-            CGGameUI::SetCursorItem(gem, container, containerSlot, 1, 0, 1);
-        }
+    double index = lua_tonumber(L, 1);
+    if (index >= 1 && index <= 3 && index == static_cast<int32_t>(index)) {
+        CGItemSocketInfo::ClickSocket(static_cast<uint32_t>(index) - 1);
     }
 
     return 0;

@@ -1487,6 +1487,7 @@ void CGItem_C::Lock() {
 void CGItem_C::Unlock() {
     if (this->m_itemFlags & 1) {
         this->m_itemFlags &= ~1u;
+        CGItemSocketInfo::OnItemUnlocked(this->m_obj->m_guid);
         CGItem_C::SignalEvent(this, SCRIPT_EVENT_ITEM_LOCK_CHANGED);
         CGItem_C::SignalEvent(this, SCRIPT_EVENT_ITEM_UNLOCKED);
     }

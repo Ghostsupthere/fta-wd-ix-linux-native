@@ -272,7 +272,7 @@ static void UpdateAreaChunks(CMapArea& area, bool addToScene, CiRect* chunkRect)
                     chunk = *slot;
                 }
 
-                if (addToScene && (TestFrustumOnce || CWorldScene::InsideFrustumRect(chunkRect))) {
+                if (chunk && addToScene && (TestFrustumOnce || CWorldScene::InsideFrustumRect(chunkRect))) {
                     CWorldScene::AddMapChunk(chunk);
                     chunk->CullAndBucketChunk();
                 }
