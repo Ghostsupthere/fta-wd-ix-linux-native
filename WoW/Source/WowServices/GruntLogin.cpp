@@ -116,6 +116,12 @@ void GruntLogin::Logon(const char* loginServer, const char* portal) {
 // VERIFY: 1563533a manual
 // OFFSET: [0x008CAB80, 0x008CAC20]
 GruntLogin::~GruntLogin() {
+    // Stop the link's timer and connection before freeing anything their callbacks can reach.
+    if (this->m_clientLink) {
+        delete this->m_clientLink;
+        this->m_clientLink = nullptr;
+    }
+
     if (this->m_matrixCoordinates) {
         delete[] this->m_matrixCoordinates;
     }
@@ -126,10 +132,6 @@ GruntLogin::~GruntLogin() {
 
     if (this->m_matrixCommitted) {
         delete this->m_matrixCommitted;
-    }
-
-    if (this->m_clientLink) {
-        delete this->m_clientLink;
     }
 }
 

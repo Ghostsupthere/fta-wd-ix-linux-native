@@ -122,6 +122,38 @@ static int32_t Script_InitializeTabardColors(lua_State* L) {
     return 0;
 }
 
+// Copies an emblem's alpha as a white mask. An image of any other size, or one that cannot be
+// read, gives an empty mask.
+static void LoadEmblemMask(const char* fileName, uint32_t height, TSGrowableArray<CImVector>& texels) {
+    constexpr uint32_t width = 128;
+    texels.SetCount(width * height);
+    CBLPFile blp;
+    if (blp.Open(fileName, 0) && blp.Width(0) == width && blp.Height(0) == height) {
+        uint8_t* data = nullptr;
+        uint32_t stride = 0;
+        if (blp.Lock(PIXEL_ARGB8888, 0, data, stride)) {
+            const bool valid = data && stride >= width * 4;
+            if (valid) {
+                for (uint32_t y = 0; y < height; ++y) {
+                    const uint8_t* row = data + static_cast<size_t>(y) * stride;
+                    for (uint32_t x = 0; x < width; ++x) {
+                        CImVector& texel = texels.m_data[y * width + x];
+                        texel.r = 0xFF;
+                        texel.g = 0xFF;
+                        texel.b = 0xFF;
+                        texel.a = row[x * 4 + 3];
+                    }
+                }
+            }
+            blp.Unlock(0);
+            if (valid) {
+                return;
+            }
+        }
+    }
+    memset(texels.m_data, 0, texels.m_count * sizeof(CImVector));
+}
+
 // VERIFY: 834caa4a manual
 // OFFSET: 0x00599890
 static int32_t Script_GetUpperEmblemTexture(lua_State* L) {
@@ -149,37 +181,14 @@ static int32_t Script_GetUpperEmblemTexture(lua_State* L) {
     // STATIC: 0x00C0E538
     static TSGrowableArray<CImVector> s_texels;
 
-    if (!s_texels.m_count) {
-        s_texels.SetCount(0x2000);
-    }
-
     char fileName[260];
     CCharacterComponent::GetTabardEmblemFileName(SECTION_TORSO_UPPER, frame->m_variations[0], frame->m_variations[1], fileName, sizeof(fileName));
     SStrPack(fileName, ".BLP", sizeof(fileName));
-    CBLPFile blp;
-
-    if (blp.Open(fileName, 0)) {
-        uint8_t* data;
-        uint32_t stride;
-
-        if (blp.Lock(PIXEL_ARGB8888, 0, data, stride)) {
-            for (uint32_t i = 0; i < s_texels.m_count; i++) {
-                CImVector& texel = s_texels.m_data[i];
-                texel.a = data[4 * i + 3];
-                texel.r = 0xFF;
-                texel.g = 0xFF;
-                texel.b = 0xFF;
-            }
-        }
-
-        blp.Unlock(0);
-        blp.Close();
-    }
+    LoadEmblemMask(fileName, 64, s_texels);
 
     CTexture* emblem = TextureCreate(0x80, 0x40, GxTex_Argb8888, GxTex_Argb8888, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &s_texels, EmblemTextureUpdate, "TabardModelFrameUpper", 0);
     texture->SetTexture(emblem);
     HandleClose(reinterpret_cast<HOBJECT>(emblem));
-    blp.Close();
     return 0;
 }
 
@@ -210,37 +219,14 @@ static int32_t Script_GetLowerEmblemTexture(lua_State* L) {
     // STATIC: 0x00C0E548
     static TSGrowableArray<CImVector> s_texels;
 
-    if (!s_texels.m_count) {
-        s_texels.SetCount(0x1000);
-    }
-
     char fileName[260];
     CCharacterComponent::GetTabardEmblemFileName(SECTION_TORSO_LOWER, frame->m_variations[0], frame->m_variations[1], fileName, sizeof(fileName));
     SStrPack(fileName, ".BLP", sizeof(fileName));
-    CBLPFile blp;
-
-    if (blp.Open(fileName, 0)) {
-        uint8_t* data;
-        uint32_t stride;
-
-        if (blp.Lock(PIXEL_ARGB8888, 0, data, stride)) {
-            for (uint32_t i = 0; i < s_texels.m_count; i++) {
-                CImVector& texel = s_texels.m_data[i];
-                texel.a = data[4 * i + 3];
-                texel.r = 0xFF;
-                texel.g = 0xFF;
-                texel.b = 0xFF;
-            }
-        }
-
-        blp.Unlock(0);
-        blp.Close();
-    }
+    LoadEmblemMask(fileName, 32, s_texels);
 
     CTexture* emblem = TextureCreate(0x80, 0x20, GxTex_Argb8888, GxTex_Argb8888, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &s_texels, EmblemTextureUpdate, "TabardModelFrameLower", 0);
     texture->SetTexture(emblem);
     HandleClose(reinterpret_cast<HOBJECT>(emblem));
-    blp.Close();
     return 0;
 }
 

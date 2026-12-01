@@ -80,8 +80,11 @@ struct CCharacterComponent {
 struct CGCharacterModelBase {
     CM2Model* duplicate = nullptr;
     CM2Model* displayed = nullptr;
+    CM2Model* m_model = nullptr;
+    // Stands for a script that picks another model while this one is being set.
+    CM2Model* replacement = nullptr;
     CM2Model* GetDuplicateUnitCharacterModel(CGUnit_C*) const { return duplicate; }
-    void SetModel(CM2Model* model) { displayed = model; }
+    void SetModel(CM2Model* model) { displayed = model; m_model = replacement ? replacement : model; }
     void SetFrameAlpha(uint8_t) {}
     void SetUpModel(CGUnit_C*);
 };
@@ -115,6 +118,16 @@ int main() {
     portrait.duplicate = &ready;
     portrait.SetUpModel(&unit);
     assert(portrait.displayed == &ready && ready.waits == 0 && ready.releases == 1);
+
+    // The model was replaced while being set: our reference is still dropped, and nothing else
+    // is done to the model.
+    int const removals = CCharacterComponent::visualRemovals;
+    int const sequences = ready.sequences;
+    portrait.replacement = &previous;
+    portrait.SetUpModel(&unit);
+    assert(ready.releases == 2 && ready.sequences == sequences);
+    assert(CCharacterComponent::visualRemovals == removals + 1 && portrait.m_model == &previous);
+    portrait.replacement = nullptr;
 
     assert(GetTrajectoryCenter(&unit).z == 1.0f);
     CM2Model rootModel;

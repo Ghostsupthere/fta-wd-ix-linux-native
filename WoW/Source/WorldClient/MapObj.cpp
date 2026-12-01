@@ -2452,7 +2452,7 @@ void CMapObj::QueryLiquidSounds(uint32_t groupIndex, uint32_t fromGroup, uint32_
 SMOMaterial* CMapObj::GetLiquidMaterial(int32_t groupIndex) {
     CMapObjGroup* group = this->GetGroup(groupIndex, 0);
 
-    if (!group) {
+    if (!group || static_cast<uint16_t>(group->m_liquidMaterialId) >= static_cast<uint32_t>(this->m_materialsCount)) {
         return nullptr;
     }
 

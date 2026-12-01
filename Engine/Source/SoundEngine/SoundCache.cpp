@@ -1,7 +1,9 @@
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
-#include <malloc.h>
+#include <limits>
 #include <typeinfo>
+#include <vector>
 #include "Engine/Source/SoundEngine/SoundCache.h"
 #include "Engine/Source/BlizzardCore/SFile2-Core.h"
 #include "Engine/Source/BlizzardCore/Source/System/Using/Using.h"
@@ -21,12 +23,12 @@ SoundCache g_soundCache;
 
 // VERIFY: e6046ba0 manual
 // OFFSET: 0x00877480
-static void SortChunkRefs(CacheChunkRef* refs, uint32_t count) {
+static void SortChunkRefs(CacheChunkRef* refs, size_t count) {
     if (count < 2) {
         return;
     }
 
-    uint32_t l = (count >> 1) + 1;
+    size_t l = (count >> 1) + 1;
 
     while (true) {
         if (l > 1) {
@@ -43,10 +45,10 @@ static void SortChunkRefs(CacheChunkRef* refs, uint32_t count) {
             }
         }
 
-        uint32_t i = l;
+        size_t i = l;
 
-        while (2 * i <= count) {
-            uint32_t j = 2 * i;
+        while (i <= count / 2) {
+            size_t j = 2 * i;
 
             if (j < count && refs[j - 1].m_cacheData->m_chunks[refs[j - 1].m_index].m_time - refs[j].m_cacheData->m_chunks[refs[j].m_index].m_time < 0) {
                 j++;
@@ -127,15 +129,24 @@ void SoundCache::Initialize() {
     CVar* cvar = CVar::Register("SoundMemoryCache", "sound cache memory size (MB)", 2, "4", nullptr, 7, false, nullptr, false);
 
     if (cvar) {
-        this->m_maxBytes = cvar->m_intValue << 20;
+        constexpr uint32_t megabyte = 1024 * 1024;
+        constexpr int32_t maxMegabytes = std::numeric_limits<uint32_t>::max() / megabyte;
+        this->m_maxBytes = static_cast<uint32_t>(std::clamp(cvar->m_intValue, 0, maxMegabytes)) * megabyte;
     }
 }
 
 // VERIFY: 66b8671f manual
 // OFFSET: 0x008775C0
 void SoundCache::Purge(uint32_t bytes) {
-    CacheChunkRef* refs = static_cast<CacheChunkRef*>(alloca(sizeof(CacheChunkRef) * (this->m_maxBytes >> 10)));
-    uint32_t count = 0;
+    // The number of chunks is not bounded by the cache size setting, and a large setting would
+    // overflow a stack array sized from it.
+    std::vector<CacheChunkRef> refs;
+    const auto recycleChunk = [this](CacheChunk& chunk) {
+        this->m_bytes -= chunk.m_size;
+        s_chunkRecycler.PutData(chunk.m_data, sizeof(Chunk::Data), RAW_TYPE_NAME(Chunk::Data), SLOG_OBJECT);
+        chunk.m_data = nullptr;
+        chunk.m_size = 0;
+    };
 
     struct CacheData* data = this->m_table.m_fulllist.Head();
 
@@ -151,9 +162,11 @@ void SoundCache::Purge(uint32_t bytes) {
                     hasData = true;
 
                     if (!chunk->m_refCount) {
-                        refs[count].m_cacheData = data;
-                        refs[count].m_index = i;
-                        count++;
+                        if (bytes == 0) {
+                            recycleChunk(*chunk);
+                        } else {
+                            refs.push_back({ data, i });
+                        }
                     }
                 }
             }
@@ -166,14 +179,10 @@ void SoundCache::Purge(uint32_t bytes) {
         data = next;
     }
 
-    SortChunkRefs(refs, count);
+    SortChunkRefs(refs.data(), refs.size());
 
-    for (uint32_t i = 0; i < count; i++) {
-        CacheChunk* chunk = &refs[i].m_cacheData->m_chunks[refs[i].m_index];
-        this->m_bytes -= chunk->m_size;
-        s_chunkRecycler.PutData(chunk->m_data, sizeof(Chunk::Data), RAW_TYPE_NAME(Chunk::Data), SLOG_OBJECT);
-        chunk->m_data = nullptr;
-        chunk->m_size = 0;
+    for (const CacheChunkRef& ref : refs) {
+        recycleChunk(ref.m_cacheData->m_chunks[ref.m_index]);
 
         if (this->m_bytes <= bytes) {
             break;

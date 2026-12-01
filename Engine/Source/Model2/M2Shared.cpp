@@ -1085,7 +1085,7 @@ int32_t CM2Shared::InitializeSkinProfile() {
         for (uint32_t i = 0; i < this->m_skinData->m_batches.m_count; i++) {
             M2Batch* batches = this->m_skinData->m_batches.Data();
 
-            if (batches[i].m_textureCount > 1) {
+            if (batches[i].m_textureCount > 1 && batches[i].m_materialLayer <= i) {
                 batches[i - batches[i].m_materialLayer].m_flags |= 0x40;
             }
         }
@@ -1094,7 +1094,7 @@ int32_t CM2Shared::InitializeSkinProfile() {
             M2Batch* batches = this->m_skinData->m_batches.Data();
             uint16_t layer = batches[i].m_materialLayer;
 
-            if (layer && (batches[i - layer].m_flags & 0x40)) {
+            if (layer && layer <= i && (batches[i - layer].m_flags & 0x40)) {
                 batches[i].m_flags |= 0x40;
             }
         }

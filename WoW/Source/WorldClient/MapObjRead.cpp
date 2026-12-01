@@ -6,6 +6,7 @@
 #include "Engine/Source/ShaderEffect/ShaderEffect.h"
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include "WoW/Source/WorldClient/Types.h"
 #include "WoW/Source/WorldClient/DayNight.h"
 #include "Engine/Source/Services/AsyncFile.h"
@@ -190,6 +191,17 @@ void CMapObj::Load() {
     }
 }
 
+// A material's texture name offset comes from the file; it must point at a terminated string
+// inside the name block.
+static const char* MaterialTextureName(const char* names, int32_t size, uint32_t offset) {
+    if (size <= 0 || offset >= static_cast<uint32_t>(size)) {
+        return "";
+    }
+
+    const char* name = names + offset;
+    return memchr(name, '\0', static_cast<uint32_t>(size) - offset) ? name : "";
+}
+
 // VERIFY: 4e3ee2fd auto
 // OFFSET: 0x007D7710
 void CMapObj::CreateMaterial(uint8_t texture) {
@@ -199,8 +211,8 @@ void CMapObj::CreateMaterial(uint8_t texture) {
         return;
     }
 
-    const char* texture1 = &this->m_textureNameList[material.m_texture1];
-    const char* texture2 = &this->m_textureNameList[material.m_texture2];
+    const char* texture1 = MaterialTextureName(this->m_textureNameList, this->m_texturesSize, material.m_texture1);
+    const char* texture2 = MaterialTextureName(this->m_textureNameList, this->m_texturesSize, material.m_texture2);
 
     if (!*texture1) {
         texture1 = "createcrappygreentexture.blp";

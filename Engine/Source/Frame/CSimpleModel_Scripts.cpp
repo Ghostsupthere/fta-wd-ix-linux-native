@@ -100,6 +100,8 @@ static int32_t Script_GetModel(lua_State* L) {
 
     if (model->m_model) {
         lua_pushstring(L, model->m_model->m_shared->m_fileName);
+    } else {
+        lua_pushnil(L);
     }
 
     return 1;

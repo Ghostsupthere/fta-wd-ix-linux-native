@@ -91,6 +91,7 @@ class CSimpleModel : public CSimpleFrame {
     virtual void SetGlow(float glow);
     virtual void UpdateModel();
     virtual void OnModelLoaded(CM2Model* model);
+    void ReleaseFrameModel();
     virtual void LoadXML(XMLNode* node, CStatus* status);
     virtual float GetWidth();
     virtual float GetHeight();

@@ -82,7 +82,7 @@ void LFGHandler::ReadPlayerInfo(CDataStore* msg, LFGLIST* list, LFGListPlayer* p
         uint64_t guid = 0;
         msg->Get(guid);
 
-        if (current != guid) {
+        if (list && current != guid) {
             list->RemovePlayer(player);
             LFGListParty* party = guid ? list->m_parties.Ptr(static_cast<uint32_t>(guid), CHashKeyGUID(guid)) : nullptr;
             player->m_party = party;

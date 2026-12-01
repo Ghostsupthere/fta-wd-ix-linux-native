@@ -1087,6 +1087,7 @@ CreatureModelDataRec* GetModelDataRec(uint32_t race, uint32_t gender) {
 
     if (!displayRec) {
         DebugLog("Error, unknown displayInfo %d specified for player race %d sex %d!", displayID, race, gender);
+        return nullptr;
     }
 
     CreatureModelDataRec* modelRec = g_creatureModelDataDB.GetRecord(displayRec->m_modelID);
@@ -7994,7 +7995,7 @@ void CGPlayer_C::DelKnownSpell(int32_t spellId, int32_t silent) {
                         uint32_t last = line->m_spells.m_count - 1;
 
                         if (i < last) {
-                            memcpy(&line->m_spells.m_data[i], &line->m_spells.m_data[i + 1], sizeof(int32_t) * (last - i));
+                            memmove(&line->m_spells.m_data[i], &line->m_spells.m_data[i + 1], sizeof(int32_t) * (last - i));
                         }
 
                         line->m_spells.SetCount(last);

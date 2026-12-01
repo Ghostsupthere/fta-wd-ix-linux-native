@@ -789,18 +789,26 @@ void CM2Model::LinkToAsyncHead(int32_t textures) {
 void CM2Model::UpdateLoaded() {
     CM2Model* model = this;
 
-    do {
-        if (!model->IsLoaded(0, !(model->m_flags & 0x20))) {
-            break;
+    // A callback may drop the last outside reference to the model it was called for, so hold one
+    // across the call. The callback is cleared first, so one it installs for itself is kept.
+    ++model->m_refCount;
+    while (model) {
+        CM2Model* parent = nullptr;
+        if (model->IsLoaded(0, !(model->m_flags & 0x20))) {
+            if (auto callback = model->m_loadedCallback) {
+                void* arg = model->m_loadedArg;
+                model->m_loadedCallback = nullptr;
+                model->m_loadedArg = nullptr;
+                callback(model, arg);
+            }
+            parent = model->m_attachParent;
+            if (parent) {
+                ++parent->m_refCount;
+            }
         }
-
-        if (model->m_loadedCallback) {
-            model->m_loadedCallback(model, model->m_loadedArg);
-            model->m_loadedCallback = nullptr;
-        }
-
-        model = model->m_attachParent;
-    } while (model);
+        model->Release();
+        model = parent;
+    }
 }
 
 // VERIFY: 1dcb21eb auto
@@ -4333,9 +4341,21 @@ CM2Model::CM2Model() {
 // VERIFY: 6ff1ddfd manual
 // OFFSET: 0x0082C1C0
 void CM2Model::FreeInternalResources() {
-    M2ModelBone* bones = this->m_bones;
-
-    if (!bones) {
+    // The instance arrays share one allocation, which starts at the first array the model has.
+    // A model without bones still owns it.
+    void* storage = this->m_bones;
+    if (!storage) {
+        void* arrays[] = { this->m_loops, this->m_skinSections, this->m_colors, this->m_textures,
+            this->m_textureWeights, this->m_textureTransforms, this->m_attachments, this->m_lights,
+            this->m_cameras, this->m_ribbons, this->m_particles };
+        for (void* array : arrays) {
+            if (array) {
+                storage = array;
+                break;
+            }
+        }
+    }
+    if (!storage) {
         return;
     }
 
@@ -4386,7 +4406,10 @@ void CM2Model::FreeInternalResources() {
         this->m_particles = nullptr;
     }
 
-    SMemFree(bones, __FILE__, __LINE__, 0);
+    this->m_textures = nullptr;
+    this->m_ribbonEmitters = nullptr;
+    this->m_particleEmitters = nullptr;
+    SMemFree(storage, __FILE__, __LINE__, 0);
 }
 
 // VERIFY: 1f601c7d manual
@@ -7767,18 +7790,21 @@ int32_t CM2Model::InitializeLoaded() {
 
         for (uint32_t i = 0; i < data->m_cameras.m_count; i++) {
             M2Camera* cameraData = &data->m_cameras[i];
-            CCamera* camera = CameraCreate();
 
             if (!(cameraData->m_fieldOfView > 0.0f) || cameraData->m_fieldOfView >= 3.1415927f) {
                 DebugLog("\"%s\", %s = %g", "shared->fieldOfView > 0.0f && shared->fieldOfView < PI", "shared->fieldOfView", static_cast<double>(cameraData->m_fieldOfView));
-                break;
+                continue;
             }
 
             if (cameraData->m_farClip <= cameraData->m_nearClip) {
                 DebugLog("\"%s\", %s = %g, %s = %g", "shared->nearClip < shared->farClip", "shared->nearClip", static_cast<double>(cameraData->m_nearClip), "shared->farClip", static_cast<double>(cameraData->m_farClip));
-                break;
+                continue;
             }
 
+            CCamera* camera = CameraCreate();
+            if (!camera) {
+                continue;
+            }
             CameraSetFloat(camera, 4, cameraData->m_fieldOfView);
             CameraSetFloat(camera, 3, cameraData->m_nearClip);
             CameraSetFloat(camera, 2, cameraData->m_farClip);

@@ -450,7 +450,7 @@ void SpellVisualsComputeMountTransitionJumpVec(const MountTransitionObject* tran
 // VERIFY: 32467c5c manual
 // OFFSET: 0x007FA9F0
 uint32_t SpellVisualsGetModelAttachRecCount(uint32_t kitId) {
-    if (kitId < s_modelAttachLookup->m_count && s_modelAttachLookup->m_data[kitId]) {
+    if (s_modelAttachLookup && kitId < s_modelAttachLookup->m_count && s_modelAttachLookup->m_data[kitId]) {
         return s_modelAttachLookup->m_data[kitId]->m_count;
     }
 

@@ -106,7 +106,13 @@ Profiler::Id CGCharacterModelBase::RenderCallbackProfile() const {
 // VERIFY: 8f4f2545 auto
 // OFFSET: 0x005971B0
 void CGCharacterModelBase::UpdateModel() {
+    CM2Model* model = this->m_model;
     CSimpleModel::UpdateModel();
+
+    // OnUpdateModel may have cleared or replaced the model.
+    if (!model || model != this->m_model) {
+        return;
+    }
 
     if (!this->m_sequenceSet && OsGetAsyncTimeMs() > this->m_sequenceResetTime && this->m_model->GetBoneSequenceId(-1)) {
         this->m_model->SetBoneSequence(-1, 0, -1, 0, 1.0f, 1, 1);
@@ -171,6 +177,10 @@ void CGCharacterModelBase::OnModelLoaded(CM2Model* model) {
     this->m_wxlScriptCameraPending = false;
 #endif
     CSimpleModel::OnModelLoaded(model);
+
+    if (this->m_model != model) {
+        return;
+    }
 
     static const bool tracePortrait = [] {
         const char* env = std::getenv("FTA_TRACE_PORTRAIT");
@@ -293,6 +303,11 @@ void CGCharacterModelBase::SetUpModel(CGUnit_C* unit) {
 
     CCharacterComponent::RemoveVisuals(model);
     this->SetModel(model);
+    // Setting an already loaded model can run the frame's scripts, which may change it again.
+    if (this->m_model != model) {
+        model->Release();
+        return;
+    }
     this->SetFrameAlpha(static_cast<uint8_t>(unit->GetBaseAlpha() * 255.0f));
     model->SetBoneSequence(0xFFFFFFFF, 0, 0xFFFFFFFF, 0, 1.0f, 1, 1);
 
@@ -376,9 +391,14 @@ void CGCharacterModelBase::ConfigureCamera() {
 
     if (this->m_camera) {
         float facing = this->m_facing;
+        CM2Model* model = this->m_model;
         this->m_facing = 0.0f;
         this->UpdateModel();
-        this->m_model->SetAnimating(1);
+        if (this->m_model != model || !this->m_camera) {
+            this->m_facing = facing;
+            return;
+        }
+        model->SetAnimating(1);
         this->GetScene()->Animate(C3Vector(0.0f, 0.0f, 0.0f));
         this->m_facing = facing;
         camera = CameraDuplicate(this->m_camera);

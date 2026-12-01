@@ -92,19 +92,28 @@ void Grunt::ClientLink::Send(CDataStore& msg) {
     this->m_lock.Leave();
 }
 
+// Lets go of a connection the link no longer uses. The caller has taken it off the link and must
+// not hold the link's lock: SetResponse waits for a callback running on the network thread, and
+// that callback takes the lock.
+static void DrainLoginConnection(WowConnection* connection) {
+    if (!connection) {
+        return;
+    }
+
+    connection->SetResponse(nullptr, false);
+    connection->Disconnect();
+    connection->Release();
+}
+
 // VERIFY: c3ecd7d1 auto
 // OFFSET: 0x008CBA90
 void Grunt::ClientLink::Shutdown() {
     this->m_lock.Enter();
-
-    if (this->m_connection) {
-        this->m_connection->Disconnect();
-        this->m_connection->SetResponse(nullptr, false);
-        this->m_connection->Release();
-        this->m_connection = nullptr;
-    }
-
+    WowConnection* connection = this->m_connection;
+    this->m_connection = nullptr;
     this->m_lock.Leave();
+
+    DrainLoginConnection(connection);
 }
 
 // VERIFY: 08907387 auto
@@ -130,11 +139,21 @@ void Grunt::ClientLink::SetState(int32_t state) {
 // VERIFY: 32e7119e manual
 // OFFSET: 0x008CBB40
 void Grunt::ClientLink::Connect(const char* address) {
+    this->m_lock.Enter();
+
     if (this->m_state) {
+        this->m_lock.Leave();
         return;
     }
 
-    this->SetState(1);
+    this->m_state = 1;
+    WowConnection* previous = this->m_connection;
+    this->m_connection = nullptr;
+    this->m_lock.Leave();
+
+    DrainLoginConnection(previous);
+
+    this->m_lock.Enter();
 
     this->m_connection = new (__FILE__, __LINE__) WowConnection(this, nullptr);
     this->m_connection->SetType(WOWC_TYPE_STREAM);
@@ -144,12 +163,20 @@ void Grunt::ClientLink::Connect(const char* address) {
     } else {
         this->m_connection->Connect(address, 3724, 5000);
     }
+
+    this->m_lock.Leave();
 }
 
 // VERIFY: 8c632a8e auto
 // OFFSET: 0x008CCCB0
 void Grunt::ClientLink::WCConnected(WowConnection* connection, WowConnection* inbound, uint32_t timeStamp, const NETCONNADDR* addr) {
     this->m_lock.Enter();
+
+    if (connection != this->m_connection) {
+        this->m_lock.Leave();
+        return;
+    }
+
     this->SetState(2);
     bool failed = !this->m_clientResponse->Connected(addr->peerAddr);
     this->m_localAddress = OsNetAddrGetAddress(&addr->selfAddr, nullptr);
@@ -163,12 +190,18 @@ void Grunt::ClientLink::WCConnected(WowConnection* connection, WowConnection* in
 // VERIFY: 1c69ff99 manual
 // OFFSET: 0x008CCD40
 void Grunt::ClientLink::WCDisconnected(WowConnection* connection, uint32_t timeStamp, const NETCONNADDR* addr) {
+    // A late callback from an earlier attempt must not reset the current one. The connection
+    // itself is let go by the next Connect or by Shutdown, outside the link's lock.
     this->m_lock.Enter();
-    this->Shutdown();
-    this->SetState(0);
+    bool current = connection == this->m_connection;
+
+    if (current) {
+        this->m_state = 0;
+    }
+
     this->m_lock.Leave();
 
-    if (this->m_clientResponse->Disconnected()) {
+    if (current && this->m_clientResponse->Disconnected()) {
         delete this;
     }
 }
@@ -176,12 +209,18 @@ void Grunt::ClientLink::WCDisconnected(WowConnection* connection, uint32_t timeS
 // VERIFY: bc4a5436 manual
 // OFFSET: 0x008CCDA0
 void Grunt::ClientLink::WCCantConnect(WowConnection* connection, uint32_t timeStamp, const NETCONNADDR* addr) {
+    // A late callback from an earlier attempt must not reset the current one. The connection
+    // itself is let go by the next Connect or by Shutdown, outside the link's lock.
     this->m_lock.Enter();
-    this->Shutdown();
-    this->SetState(0);
+    bool current = connection == this->m_connection;
+
+    if (current) {
+        this->m_state = 0;
+    }
+
     this->m_lock.Leave();
 
-    if (this->m_clientResponse->CantConnect()) {
+    if (current && this->m_clientResponse->CantConnect()) {
         delete this;
     }
 }

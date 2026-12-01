@@ -655,13 +655,15 @@ void NetClient::HandleAuthChallenge(WowConnection* connection, CDataStore* msg) 
         reply.PutData(digest, sizeof(digest));
         reply.Finalize();
 
-        this->m_redirectConnection->SendPacket(&reply, 0);
-
+        // Nothing else may be sent between this packet and turning encryption on.
         WowConnection* redirect = this->m_redirectConnection;
+        redirect->m_lock.Enter();
+        redirect->SendPacket(&reply, 0);
         redirect->SetEncryptionKey(this->m_loginData.m_sessionKey, sizeof(this->m_loginData.m_sessionKey), 1, reinterpret_cast<const uint8_t*>(seeds), sizeof(seeds));
         redirect->m_uint375 = 4;
         redirect->m_uint376 = 2;
         redirect->SetEncryption(true);
+        redirect->m_lock.Leave();
     } else {
         connection->Disconnect();
     }
@@ -748,8 +750,10 @@ void NetClient::Send(CDataStore* msg) {
         return;
     }
 
-    this->m_serverConnection->SendPacket(msg, 0);
+    // Another thread must not send between the first, unencrypted packet and turning encryption on.
     WowConnection* connection = this->m_serverConnection;
+    connection->m_lock.Enter();
+    connection->SendPacket(msg, 0);
     s_stats[0] += size;
     s_stats[1]++;
     this->m_bytesSent += size;
@@ -757,6 +761,8 @@ void NetClient::Send(CDataStore* msg) {
     if (!connection->m_encrypt) {
         this->EnableEncryption(connection, nullptr, 0);
     }
+
+    connection->m_lock.Leave();
 }
 
 // VERIFY: 30fc936b manual

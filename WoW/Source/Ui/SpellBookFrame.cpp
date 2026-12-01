@@ -2158,7 +2158,7 @@ void CGSpellBook::DelKnownSpell(int32_t spellId, int32_t notify) {
 
     int32_t removed = 0;
 
-    for (uint32_t i = 0; i < 1024; i++) {
+    for (uint32_t i = 0; i < s_numSpells; i++) {
         if (s_spellList[i] != spellId) {
             continue;
         }
@@ -2166,7 +2166,7 @@ void CGSpellBook::DelKnownSpell(int32_t spellId, int32_t notify) {
         uint32_t last = s_numSpells - 1;
 
         if (i < last) {
-            memcpy(&s_spellList[i], &s_spellList[i + 1], sizeof(s_spellList[0]) * (s_numSpells - i) - sizeof(s_spellList[0]));
+            memmove(&s_spellList[i], &s_spellList[i + 1], sizeof(s_spellList[0]) * (s_numSpells - i - 1));
         }
 
         s_numSpells = last;
@@ -2190,7 +2190,7 @@ void CGSpellBook::DelKnownSpell(int32_t spellId, int32_t notify) {
             uint32_t last = s_trackingSpells.m_count - 1;
 
             if (i < last) {
-                memcpy(&s_trackingSpells.m_data[i], &s_trackingSpells.m_data[i + 1], sizeof(int32_t) * (last - i));
+                memmove(&s_trackingSpells.m_data[i], &s_trackingSpells.m_data[i + 1], sizeof(int32_t) * (last - i));
             }
 
             s_trackingSpells.SetCount(last);
@@ -2205,7 +2205,7 @@ void CGSpellBook::DelKnownSpell(int32_t spellId, int32_t notify) {
             uint32_t last = s_openLockSpells.m_count - 1;
 
             if (i < last) {
-                memcpy(&s_openLockSpells.m_data[i], &s_openLockSpells.m_data[i + 1], sizeof(int32_t) * (last - i));
+                memmove(&s_openLockSpells.m_data[i], &s_openLockSpells.m_data[i + 1], sizeof(int32_t) * (last - i));
             }
 
             s_openLockSpells.SetCount(last);
@@ -2221,7 +2221,7 @@ void CGSpellBook::DelKnownSpell(int32_t spellId, int32_t notify) {
                 uint32_t last = s_shapeshiftSpells.m_count - 1;
 
                 if (i < last) {
-                    memcpy(&s_shapeshiftSpells.m_data[i], &s_shapeshiftSpells.m_data[i + 1], sizeof(SpellUsableInfo) * (last - i));
+                    memmove(&s_shapeshiftSpells.m_data[i], &s_shapeshiftSpells.m_data[i + 1], sizeof(SpellUsableInfo) * (last - i));
                 }
 
                 s_shapeshiftSpells.SetCount(last);
@@ -2243,7 +2243,7 @@ void CGSpellBook::DelKnownSpell(int32_t spellId, int32_t notify) {
                 uint32_t last = totems.m_count - 1;
 
                 if (i < last) {
-                    memcpy(&totems.m_data[i], &totems.m_data[i + 1], sizeof(int32_t) * (last - i));
+                    memmove(&totems.m_data[i], &totems.m_data[i + 1], sizeof(int32_t) * (last - i));
                 }
 
                 totems.SetCount(last);

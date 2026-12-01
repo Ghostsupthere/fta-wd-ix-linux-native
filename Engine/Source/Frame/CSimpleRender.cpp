@@ -648,7 +648,7 @@ int32_t CSimpleRender::CalcBatchCounts(CRenderBatch* batch, uint32_t* vertCounts
         idxTotal += mesh->m_idxCount;
     }
 
-    if (idxTotal) {
+    if (batchIndex >= 0) {
         vertCounts[batchIndex] = vertTotal;
         idxCounts[batchIndex] = idxTotal;
         batchIndex++;
@@ -697,6 +697,36 @@ void CSimpleRender::DrawBatch(CRenderBatch* batch) {
         int32_t idxTotal = 0;
         int32_t batchIndex = -1;
 
+        // CalcBatchCounts splits on the sizes of all meshes, including any without indices, which are
+        // not written. Split on the same sizes here, and draw only what was written.
+        uint32_t plannedVerts = 0;
+        uint32_t plannedIndices = 0;
+        auto finishGroup = [&]() {
+            if (!vertices) {
+                return;
+            }
+
+            GxBufUnlock(vertexBuf, sizeof(CGxVertexPCT) * vertTotal);
+            GxBufUnlock(indexBuf, sizeof(uint16_t) * idxTotal);
+            vertices = nullptr;
+            indices = nullptr;
+
+            if (!idxTotal) {
+                return;
+            }
+
+            GxPrimVertexPtr(vertexBuf, GxVBF_PCT);
+            g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+
+            CGxBatch gxBatch;
+            gxBatch.m_primType = GxPrim_Triangles;
+            gxBatch.m_start = 0;
+            gxBatch.m_count = idxTotal;
+            gxBatch.m_minIndex = 0;
+            gxBatch.m_maxIndex = vertTotal - 1;
+            GxDraw(&gxBatch, 1);
+        };
+
         for (uint32_t i = 0; i < meshCount; i++) {
             CSimpleBatchedMesh* mesh = &batch->m_texturelist[i];
             int32_t changed = 0;
@@ -718,24 +748,12 @@ void CSimpleRender::DrawBatch(CRenderBatch* batch) {
                 changed = 1;
             }
 
-            bool newBatch = !CSimpleRender::s_mergeEnable || changed || idxTotal + mesh->m_idxCount >= 0x20000 || vertTotal + mesh->m_posCount >= 0x10000;
+            bool newBatch = !CSimpleRender::s_mergeEnable || changed || plannedIndices + mesh->m_idxCount >= 0x20000 || plannedVerts + mesh->m_posCount >= 0x10000;
 
             if (newBatch) {
-                if (idxTotal > 0) {
-                    GxBufUnlock(vertexBuf, 0);
-                    GxBufUnlock(indexBuf, 0);
-                    GxPrimVertexPtr(vertexBuf, GxVBF_PCT);
-                    g_theGxDevicePtr->PrimIndexPtr(indexBuf);
-
-                    CGxBatch gxBatch;
-                    gxBatch.m_primType = GxPrim_Triangles;
-                    gxBatch.m_start = 0;
-                    gxBatch.m_count = idxCounts[batchIndex];
-                    gxBatch.m_minIndex = 0;
-                    gxBatch.m_maxIndex = vertCounts[batchIndex] - 1;
-                    GxDraw(&gxBatch, 1);
-                }
-
+                finishGroup();
+                plannedIndices = 0;
+                plannedVerts = 0;
                 batchIndex++;
                 idxTotal = 0;
                 vertTotal = 0;
@@ -744,16 +762,27 @@ void CSimpleRender::DrawBatch(CRenderBatch* batch) {
                 GxRsSet(GxRs_BlendingMode, alphaMode);
                 GxUpdateAlphaRef(GxRs_AlphaRef);
                 GxRsSet(GxRs_PixelShader, shader);
+
+                if (vertCounts[batchIndex] && idxCounts[batchIndex]) {
+                    vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT), vertCounts[batchIndex]);
+                    indexBuf = GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), idxCounts[batchIndex]);
+                    vertices = reinterpret_cast<CGxVertexPCT*>(GxBufLock(vertexBuf));
+
+                    if (vertices) {
+                        indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
+
+                        if (!indices) {
+                            GxBufUnlock(vertexBuf, 0);
+                            vertices = nullptr;
+                        }
+                    }
+                }
             }
 
-            if (newBatch || !vertices) {
-                vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT), vertCounts[batchIndex]);
-                indexBuf = GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), idxCounts[batchIndex]);
-                vertices = reinterpret_cast<CGxVertexPCT*>(GxBufLock(vertexBuf));
-                indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
-            }
+            plannedVerts += mesh->m_posCount;
+            plannedIndices += mesh->m_idxCount;
 
-            if (!mesh->m_indices) {
+            if (!vertices || !mesh->m_indices) {
                 continue;
             }
 
@@ -792,20 +821,7 @@ void CSimpleRender::DrawBatch(CRenderBatch* batch) {
             idxTotal += mesh->m_idxCount;
         }
 
-        if (idxTotal > 0) {
-            GxBufUnlock(vertexBuf, sizeof(CGxVertexPCT) * vertTotal);
-            GxBufUnlock(indexBuf, sizeof(uint16_t) * idxTotal);
-            GxPrimVertexPtr(vertexBuf, GxVBF_PCT);
-            g_theGxDevicePtr->PrimIndexPtr(indexBuf);
-
-            CGxBatch gxBatch;
-            gxBatch.m_primType = GxPrim_Triangles;
-            gxBatch.m_start = 0;
-            gxBatch.m_count = idxCounts[batchIndex];
-            gxBatch.m_minIndex = 0;
-            gxBatch.m_maxIndex = vertCounts[batchIndex] - 1;
-            GxDraw(&gxBatch, 1);
-        }
+        finishGroup();
 
         g_theGxDevicePtr->RsPop();
     }

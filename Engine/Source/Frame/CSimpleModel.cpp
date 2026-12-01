@@ -59,6 +59,29 @@ static void AnimFinishedCallback(CM2Model* model, uint32_t boneId, uint32_t sequ
     }
 }
 
+// A component or another scene owner can keep a model alive after its frame has dropped it, so
+// take the frame's callbacks off the model before letting go of it.
+void CSimpleModel::ReleaseFrameModel() {
+    CM2Model* model = this->m_model;
+    if (!model) {
+        return;
+    }
+    this->m_model = nullptr;
+    if (model->m_loadedCallback == &CSimpleModel::ModelLoaded && model->m_loadedArg == this) {
+        model->m_loadedCallback = nullptr;
+        model->m_loadedArg = nullptr;
+    }
+    if (model->m_lightingCallback == &CSimpleModel::LightingCallback && model->m_lightingArg == this) {
+        model->m_lightingCallback = nullptr;
+        model->m_lightingArg = nullptr;
+    }
+    if (model->m_sequenceCallback == reinterpret_cast<void*>(&AnimFinishedCallback)
+        && model->m_sequenceCallbackParam == reinterpret_cast<uintptr_t>(this)) {
+        model->SetSequenceCallback(nullptr, 0);
+    }
+    model->Release();
+}
+
 // INLINED
 int32_t CSimpleModel::GetObjectType() {
     if (!CSimpleModel::s_objectType) {
@@ -120,9 +143,7 @@ CSimpleModel::~CSimpleModel() {
         HandleClose(reinterpret_cast<HOBJECT>(this->m_camera));
     }
 
-    if (this->m_model) {
-        this->m_model->Release();
-    }
+    this->ReleaseFrameModel();
 
     if (this->m_scene) {
         this->m_scene->Release();
@@ -483,6 +504,11 @@ void CSimpleModel::UpdateModel() {
         this->RunScript(this->m_onUpdateModel, 0, nullptr);
     }
 
+    // The script may have cleared the model.
+    if (!this->m_model) {
+        return;
+    }
+
     float height = NDCToDDCHeight(1.0f) * 1.6666666f;
     float layoutScale = this->m_layoutScale;
 
@@ -701,7 +727,7 @@ void CSimpleModel::RenderModel(void* arg) {
     GxXformViewport(minX, maxX, minY, maxY, minZ, maxZ);
 
     CCamera* camera = simpleModel->m_camera;
-    C3Vector cameraPos;
+    C3Vector cameraPos(0.0f, 0.0f, 0.0f);
     C3Vector cameraTarget;
 
     if (camera) {
@@ -789,10 +815,7 @@ void CSimpleModel::SetModel(CM2Model* model) {
         model->m_refCount++;
     }
 
-    if (this->m_model) {
-        this->m_model->Release();
-    }
-
+    this->ReleaseFrameModel();
     this->m_model = model;
 
     if (model) {
