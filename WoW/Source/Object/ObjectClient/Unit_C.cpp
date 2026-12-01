@@ -975,7 +975,11 @@ float CGUnit_C::GetModelScale(const CreatureDisplayInfoRec* displayInfo, const C
 
         float familyScale = fraction * (family->m_maxScale - family->m_minScale) + family->m_minScale;
 
-        if (familyScale > scale || this->m_unit->m_unitFieldPetnumber) {
+        // NPCBot demons, hunter pets and ghouls (entries 70501-70538) are sized like the permanent
+        // pets they copy, although they carry no pet number.
+        const bool npcBotPet = this->m_obj->m_entryID >= 70501 && this->m_obj->m_entryID <= 70538;
+
+        if (familyScale > scale || this->m_unit->m_unitFieldPetnumber || npcBotPet) {
             return familyScale;
         }
     }

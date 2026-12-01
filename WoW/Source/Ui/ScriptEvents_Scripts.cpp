@@ -3161,6 +3161,22 @@ static int32_t Script_SetPortraitTexture(lua_State* L) {
     WOWGUID unitGuid = guid;
     CGObject_C* object = ClntObjMgrObjectPtr(guid, TYPE_OBJECT, __FILE__, __LINE__);
 
+    // A grouped NPCBot has a creature GUID. Out of range there is no object for it, but the server
+    // answers a name query for it with its race and sex, as for a player.
+    const bool rosterCreature = (unitGuid.m_guid >> 48) == 0xF130
+        && (CGPartyInfo::IsMember(unitGuid) || CGRaidInfo::FindMemberByGuid(unitGuid));
+
+    if (rosterCreature) {
+        if (!object || !(object->m_obj->m_type & TYPE_UNIT)
+            || !RenderPortraitTexture(texture, static_cast<CGUnit_C*>(object), true)) {
+            NameCache* name = g_nameDBCache.GetRecord(unitGuid.m_guid, unitGuid, PortraitQueryCallback, nullptr, true);
+            SetPortraitTexture(texture, name ? name->m_race : 0, name ? name->m_sex : 0, unitGuid);
+        }
+
+        lua_pushboolean(L, 1);
+        return 1;
+    }
+
     if (object) {
         if (object->m_obj->m_type & TYPE_UNIT) {
             RenderPortraitTexture(texture, static_cast<CGUnit_C*>(object));

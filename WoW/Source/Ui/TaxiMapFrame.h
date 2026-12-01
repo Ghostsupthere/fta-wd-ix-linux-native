@@ -24,6 +24,7 @@ struct TaxiNodeInfo {
     /* 0024 */ uint32_t* m_path;
     /* 0028 */ uint32_t m_numHops;
     /* 002C */ float m_distance;
+    uint32_t m_baseCost; // price of the route before any discount
 };
 
 struct TAXIPATHNODESCLIENT : public TSHashObject<TAXIPATHNODESCLIENT, HASHKEY_NONE> {

@@ -33,6 +33,19 @@ class CGDressUpModelFrame : public CGCharacterModelBase {
     /* 0394 */ uint8_t m_isNativeDisplay;
     /* 0395 */ uint8_t unused_0395 [3];
 
+    // Held-weapon state, per preview frame so that two previews do not affect each other.
+    int32_t m_mainHandItemId = 0;
+    int32_t m_offHandItemId = 0;
+    int32_t m_nextHand = 15;
+
+    void ResetHandState() {
+        this->m_mainHand = {};
+        this->m_offHand = {};
+        this->m_mainHandItemId = 0;
+        this->m_offHandItemId = 0;
+        this->m_nextHand = 15;
+    }
+
     ~CGDressUpModelFrame() override;
     int32_t GetScriptMetaTable() override;
     bool IsA(int32_t type) override;

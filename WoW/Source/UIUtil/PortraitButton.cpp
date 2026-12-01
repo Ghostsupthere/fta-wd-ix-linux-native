@@ -423,8 +423,16 @@ void SetPortraitTexture(CSimpleTexture* texture, uint32_t race, uint32_t sex, WO
 
     ChrRacesRec* raceRec = g_chrRacesDB.GetRecord(race);
     char fileName[64];
-    SStrPrintf(fileName, sizeof(fileName), "Interface\\CharacterFrame\\TemporaryPortrait-%s-%s", s_sexNames[sex], raceRec->m_clientFileString);
-    texture->SetTexture(fileName, 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
+
+    if (raceRec && raceRec->m_clientFileString && sex < 2) {
+        SStrPrintf(fileName, sizeof(fileName), "Interface\\CharacterFrame\\TemporaryPortrait-%s-%s", s_sexNames[sex], raceRec->m_clientFileString);
+
+        if (texture->SetTexture(fileName, 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal)) {
+            return;
+        }
+    }
+
+    SetPortraitTexture(texture, "Interface\\Icons\\INV_Misc_QuestionMark");
 }
 
 // VERIFY: 84c2bbbc auto
@@ -511,26 +519,28 @@ void SetPortraitTexture(CSimpleTexture* texture, const char* fileName) {
 
 // VERIFY: f3347f07 manual
 // OFFSET: 0x00619580
-void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
+bool RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit, bool rosterCreature) {
     if (!texture || !unit || AddPendingPortraitFlags(unit, 2)) {
-        return;
+        return false;
     }
 
     if (unit->GetPortraitTextureName() && *unit->GetPortraitTextureName()) {
         char fileName[260];
         SStrPrintf(fileName, sizeof(fileName), "interface\\icons\\%s", unit->GetPortraitTextureName());
         SetPortraitTexture(texture, fileName);
-        return;
+        return true;
     }
 
-    if (unit->m_obj->m_type & TYPE_PLAYER) {
+    const bool individual = rosterCreature || (unit->m_obj->m_type & TYPE_PLAYER);
+
+    if (individual) {
         WOWGUID guid = unit->m_obj->m_guid;
         PLAYERPORTRAIT* portrait = s_playerPortraits.Ptr(static_cast<uint32_t>(guid.m_guid), CHashKeyGUID(guid.m_guid));
 
         if (portrait && !portrait->m_cache.m_dirty) {
             texture->SetTexture(portrait->m_cache.m_texture);
             PortraitCacheTouch(&s_playerPortraitCache, &portrait->m_cache);
-            return;
+            return true;
         }
     } else {
         uint32_t displayId = unit->GetPortraitDisplayId();
@@ -539,25 +549,25 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
         if (portrait && !portrait->m_cache.m_dirty) {
             texture->SetTexture(portrait->m_cache.m_texture);
             PortraitCacheTouch(&s_unitPortraitCache, &portrait->m_cache);
-            return;
+            return true;
         }
     }
 
     if (QueuePortraitUpdate(unit, 2)) {
-        return;
+        return false;
     }
 
     CM2Scene* scene = M2CreateScene();
 
     if (!scene) {
-        return;
+        return false;
     }
 
     CM2Model* model = scene->DuplicateModel(unit->m_worldModel, 0);
 
     if (!model) {
         scene->Release();
-        return;
+        return false;
     }
 
     CCamera* createdCamera = nullptr;
@@ -572,7 +582,7 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
         if (!camera) {
             model->Release();
             scene->Release();
-            return;
+            return false;
         }
 
         C3Vector target(0.0f, 0.0f, 0.0f);
@@ -648,7 +658,7 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
 
     PORTRAITCACHE* cache;
 
-    if (unit->m_obj->m_type & TYPE_PLAYER) {
+    if (individual) {
         WOWGUID guid = unit->m_obj->m_guid;
         PLAYERPORTRAIT* portrait = s_playerPortraits.Ptr(static_cast<uint32_t>(guid.m_guid), CHashKeyGUID(guid.m_guid));
 
@@ -700,10 +710,10 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
 
         if (s_rtAlphaSupported) {
             s_rtAlphaSupported = 0;
-            RenderPortraitTexture(texture, unit);
+            return RenderPortraitTexture(texture, unit, rosterCreature);
         }
 
-        return;
+        return false;
     }
 
     uint32_t renderTarget = gxTex->m_flags.m_renderTarget;
@@ -813,7 +823,7 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
     model->Release();
     scene->Release();
 
-    if (unit->m_obj->m_type & TYPE_PLAYER) {
+    if (individual) {
         PortraitCachePurge(&s_playerPortraitCache, 40, 0);
     } else {
         PortraitCachePurge(&s_unitPortraitCache, 8, 0);
@@ -822,6 +832,8 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
     if (cache) {
         cache->m_dirty = 0;
     }
+
+    return true;
 }
 
 // VERIFY: 5cc131b0 manual

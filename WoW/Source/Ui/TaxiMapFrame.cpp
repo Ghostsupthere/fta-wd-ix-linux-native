@@ -105,6 +105,10 @@ static float GetNodeY(const TaxiNodesRec* node) {
 // VERIFY: d44e9914 manual
 // OFFSET: 0x00590B20
 static TaxiNodesRec* GetNodeMaskBit(int32_t nodeID, uint32_t* word, uint32_t* bit) {
+    if (nodeID <= 0 || static_cast<uint32_t>(nodeID) > CGTaxiMap::m_maxNodeID) {
+        return nullptr;
+    }
+
     TaxiNodesRec* node = g_taxiNodesDB.GetRecord(nodeID);
 
     if (!node) {
@@ -185,6 +189,11 @@ const char* CGTaxiMap::TaxiNodeType(uint32_t index) {
     return "DISTANT";
 }
 
+// Rounds like the server (Player::ActivateTaxiPathTo): single precision, always up.
+static int32_t TaxiCharge(uint32_t price, float multiplier) {
+    return static_cast<int32_t>(std::ceil(static_cast<float>(price) * multiplier));
+}
+
 // VERIFY: dec4ac64 manual
 // OFFSET: 0x00591350
 int32_t TaxiNodeCost(uint32_t index) {
@@ -204,7 +213,7 @@ int32_t TaxiNodeCost(uint32_t index) {
     uint32_t nodeID = node.m_rec->m_id;
 
     if (nodeID && nodeID <= CGTaxiMap::m_maxNodeID && s_paths.m_data[s_currentNode->m_id - 1].m_data[nodeID - 1]) {
-        return static_cast<int32_t>((1.0f - taxiUnit->GetPlayerDiscount(player)) * s_paths.m_data[s_currentNode->m_id - 1].m_data[nodeID - 1]->m_cost);
+        return TaxiCharge(s_paths.m_data[s_currentNode->m_id - 1].m_data[nodeID - 1]->m_cost, 1.0f - taxiUnit->GetPlayerDiscount(player));
     }
 
     if (!node.m_noDirectPath) {
@@ -427,11 +436,11 @@ void CGTaxiMap::RecursePath(uint32_t index, uint32_t parent, int32_t cost) {
 
     info.m_path[i] = info.m_rec->m_id;
     info.m_numHops = hops;
-    float scale = 1.0f;
+    // The server adds the legs' prices and applies the discount once, to the total.
+    info.m_baseCost = parentNode.m_baseCost + cost;
 
     for (uint32_t j = 0; j < 5; j++) {
-        info.m_costs[j] = static_cast<int32_t>(scale * cost + parentNode.m_costs[j]);
-        scale = scale - 0.050000001f;
+        info.m_costs[j] = TaxiCharge(info.m_baseCost, 1.0f - 0.05f * j);
     }
 
     info.m_distance = distance;
@@ -464,6 +473,7 @@ void CGTaxiMap::GeneratePaths() {
     node.m_costs[2] = 0;
     node.m_costs[3] = 0;
     node.m_costs[4] = 0;
+    node.m_baseCost = 0;
     node.m_numHops = 1;
     node.m_path = new (__FILE__, __LINE__) uint32_t[1];
     node.m_path[0] = s_currentNode->m_id;
@@ -498,6 +508,11 @@ void CGTaxiMap::SetupMap(const WOWGUID& unit, int32_t currentNode, const uint64_
     }
 
     TaxiNodesRec* current = g_taxiNodesDB.GetRecord(currentNode);
+
+    if (!current || currentNode <= 0 || static_cast<uint32_t>(currentNode) > CGTaxiMap::m_maxNodeID) {
+        return;
+    }
+
     s_currentNode = current;
     int32_t dungeonMapID;
     float x;
@@ -533,6 +548,7 @@ void CGTaxiMap::SetupMap(const WOWGUID& unit, int32_t currentNode, const uint64_
     }
 
     int32_t nodeID = 1;
+    bool hasCurrentNode = false;
 
     for (uint32_t word = 0; word < s_nodeMask.Count(); word++) {
         for (uint32_t bit = 0; bit < 64; bit++) {
@@ -558,6 +574,7 @@ void CGTaxiMap::SetupMap(const WOWGUID& unit, int32_t currentNode, const uint64_
             }
 
             TaxiNodeInfo& info = CGTaxiMap::m_nodes.m_data[CGTaxiMap::m_numNodes];
+            hasCurrentNode |= node == current;
             info.m_rec = node;
             WorldMapTransformPosition(node->m_continentID, node->m_pos[0], node->m_pos[1], &mapID, &x, &y, &dungeonMapID);
             info.m_x = (s_taxiMaxY - y) / (s_taxiMaxX - s_taxiMinX);
@@ -581,7 +598,8 @@ void CGTaxiMap::SetupMap(const WOWGUID& unit, int32_t currentNode, const uint64_
         nodeID += 64;
     }
 
-    if (!CGTaxiMap::m_numNodes || !LoadMapTexture()) {
+    // Route building starts at the current node, so the list must contain it.
+    if (!hasCurrentNode || !LoadMapTexture()) {
         CGTaxiMap::m_numNodes = 0;
         return;
     }
@@ -651,7 +669,8 @@ void CGTaxiMap::InitializeGame() {
         TaxiNodesRec* from = g_taxiNodesDB.GetRecord(path->m_fromTaxiNode);
         TaxiNodesRec* to = g_taxiNodesDB.GetRecord(path->m_toTaxiNode);
 
-        if (from && to) {
+        if (from && to && from->m_id > 0 && static_cast<uint32_t>(from->m_id) <= CGTaxiMap::m_maxNodeID
+            && to->m_id > 0 && static_cast<uint32_t>(to->m_id) <= CGTaxiMap::m_maxNodeID) {
             s_paths.m_data[from->m_id - 1].m_data[to->m_id - 1] = path;
         }
     }

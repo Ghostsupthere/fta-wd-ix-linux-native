@@ -50,7 +50,9 @@ void UpdatePendingPortraits();
 void SetPortraitTexture(CSimpleTexture* texture, const char* fileName);
 void SetPortraitTexture(CSimpleTexture* texture, uint32_t race, uint32_t sex, WOWGUID guid);
 void SetPortraitTexture(CSimpleTexture* texture, uint32_t displayId, CGPartyPetState* petState);
-void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit);
+// Returns false when no portrait could be set. A roster creature (a grouped NPCBot) is cached by its
+// own GUID, like a player, so its last portrait stays available when it is out of range.
+bool RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit, bool rosterCreature = false);
 
 int32_t ReadyModelForUI(CGUnit_C* unit, uint32_t flags);
 

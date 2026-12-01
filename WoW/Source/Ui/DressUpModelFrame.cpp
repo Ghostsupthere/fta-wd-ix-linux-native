@@ -70,6 +70,8 @@ CSimpleFrame* CGDressUpModelFrame::Create(CSimpleFrame* parent) {
 // OFFSET: 0x00597B50
 CGDressUpModelFrame::CGDressUpModelFrame(CSimpleFrame* parent) : CGCharacterModelBase(parent) {
     this->m_component = nullptr;
+    this->ResetHandState();
+    this->m_isNativeDisplay = 0;
 }
 
 // VERIFY: cc335fc2 auto
@@ -124,15 +126,6 @@ void CGDressUpModelFrame::UpdateModel() {
     }
 }
 
-// STATIC: 0x00C0E4F8
-static int32_t s_mainHandItemId;
-
-// STATIC: 0x00C0E4FC
-static int32_t s_offHandItemId;
-
-// STATIC: 0x00ACF548
-static int32_t s_nextHand = 15;
-
 // VERIFY: 67467efb auto
 // OFFSET: 0x00597BA0
 void CGDressUpModelFrame::Undress() {
@@ -148,22 +141,20 @@ void CGDressUpModelFrame::Undress() {
 
     if (this->m_mainHand.m_classID) {
         CCharacterComponent::RemoveHandItem(this->m_model, static_cast<INVENTORY_SLOTS>(15), static_cast<SHEATHE_TYPE>(this->m_mainHand.m_sheatheType), this->m_mainHand.m_inventoryType == 14);
-        this->m_mainHand.m_classID = 0;
-        this->m_mainHand.m_inventoryType = 0;
     }
 
     if (this->m_offHand.m_classID) {
         CCharacterComponent::RemoveHandItem(this->m_model, static_cast<INVENTORY_SLOTS>(16), static_cast<SHEATHE_TYPE>(this->m_offHand.m_sheatheType), this->m_offHand.m_inventoryType == 14);
-        this->m_offHand.m_classID = 0;
-        this->m_offHand.m_inventoryType = 0;
     }
+
+    this->ResetHandState();
 }
 
 // VERIFY: d67e4d73 auto
 // OFFSET: 0x00597C50
-static bool HandItemsCompatible(uint32_t mainHandType, uint32_t offHandType, bool dualWield) {
+static bool HandItemsCompatible(const CGDressUpModelFrame& frame, uint32_t mainHandType, uint32_t offHandType, bool dualWield) {
     if (mainHandType != 13 && mainHandType != 21) {
-        return mainHandType == 17 && offHandType != 15 && CGItem_C::CanGoInSlot(s_mainHandItemId, 16, 0);
+        return mainHandType == 17 && offHandType != 15 && CGItem_C::CanGoInSlot(frame.m_mainHandItemId, 16, 0);
     }
 
     if (offHandType == 14 || offHandType == 23) {
@@ -171,7 +162,7 @@ static bool HandItemsCompatible(uint32_t mainHandType, uint32_t offHandType, boo
     }
 
     if (offHandType != 13 && offHandType != 22) {
-        return (offHandType == 21 || offHandType == 17) && CGItem_C::CanGoInSlot(s_offHandItemId, 16, 0);
+        return (offHandType == 21 || offHandType == 17) && CGItem_C::CanGoInSlot(frame.m_offHandItemId, 16, 0);
     }
 
     return dualWield;
@@ -399,8 +390,8 @@ void CGDressUpModelFrame::TryOnWithVisual(int32_t itemId, int32_t visual, int32_
                             goto mainHand;
                         }
 
-                        hand = s_nextHand;
-                        s_nextHand = (s_nextHand == 15) + 15;
+                        hand = this->m_nextHand;
+                        this->m_nextHand = (this->m_nextHand == 15) + 15;
                         break;
                     }
 
@@ -408,19 +399,19 @@ void CGDressUpModelFrame::TryOnWithVisual(int32_t itemId, int32_t visual, int32_
                     case 21: {
                         if (!CGItem_C::CanGoInSlot(itemId, 16, 0)) {
                             hand = 15;
-                            s_nextHand = 15;
+                            this->m_nextHand = 15;
                             goto mainHand;
                         }
 
-                        hand = s_nextHand;
-                        s_nextHand = (s_nextHand == 15) + 15;
+                        hand = this->m_nextHand;
+                        this->m_nextHand = (this->m_nextHand == 15) + 15;
                         break;
                     }
 
                     case 25:
                     case 26: {
                         hand = 15;
-                        s_nextHand = 15;
+                        this->m_nextHand = 15;
                         goto mainHand;
                     }
 
@@ -429,7 +420,7 @@ void CGDressUpModelFrame::TryOnWithVisual(int32_t itemId, int32_t visual, int32_
                     case 22:
                     case 23: {
                         hand = 16;
-                        s_nextHand = 15;
+                        this->m_nextHand = 15;
                         goto offHand;
                     }
 
@@ -440,21 +431,23 @@ void CGDressUpModelFrame::TryOnWithVisual(int32_t itemId, int32_t visual, int32_
 
             if (hand == 15) {
 mainHand:
-                s_mainHandItemId = itemId;
+                this->m_mainHandItemId = itemId;
 
-                if (this->m_offHand.m_classID && !HandItemsCompatible(stats->m_inventoryType, this->m_offHand.m_inventoryType, player && CGPlayer_C::CanDualWield())) {
+                if (this->m_offHand.m_classID && !HandItemsCompatible(*this, stats->m_inventoryType, this->m_offHand.m_inventoryType, player && CGPlayer_C::CanDualWield())) {
                     CCharacterComponent::RemoveHandItem(this->m_model, static_cast<INVENTORY_SLOTS>(16), static_cast<SHEATHE_TYPE>(this->m_offHand.m_sheatheType), this->m_offHand.m_inventoryType == 14);
-                    s_offHandItemId = 0;
+                    this->m_offHandItemId = 0;
+                    this->m_offHand = {};
                 }
 
                 handItem = &this->m_mainHand;
             } else {
 offHand:
-                s_offHandItemId = itemId;
+                this->m_offHandItemId = itemId;
 
-                if (this->m_mainHand.m_classID && !HandItemsCompatible(this->m_mainHand.m_inventoryType, stats->m_inventoryType, player && CGPlayer_C::CanDualWield())) {
+                if (this->m_mainHand.m_classID && !HandItemsCompatible(*this, this->m_mainHand.m_inventoryType, stats->m_inventoryType, player && CGPlayer_C::CanDualWield())) {
                     CCharacterComponent::RemoveHandItem(this->m_model, static_cast<INVENTORY_SLOTS>(15), static_cast<SHEATHE_TYPE>(this->m_mainHand.m_sheatheType), this->m_mainHand.m_inventoryType == 14);
-                    s_mainHandItemId = 0;
+                    this->m_mainHandItemId = 0;
+                    this->m_mainHand = {};
                 }
 
                 handItem = &this->m_offHand;
@@ -500,14 +493,18 @@ void CGDressUpModelFrame::TryOnItem(CGItem_C* item, int32_t hand) {
 // VERIFY: 8eaa7ea4 auto
 // OFFSET: 0x005989E0
 void CGDressUpModelFrame::SetModel(CM2Model* model) {
-    CSimpleModel::SetModel(model);
-
     if (this->m_component) {
         CCharacterComponent::FreeComponent(this->m_component);
         this->m_component = nullptr;
     }
 
-    if (!model) {
+    this->ResetHandState();
+    this->m_isNativeDisplay = 0;
+
+    // Setting a model that is already loaded can run the frame's script before this returns.
+    CSimpleModel::SetModel(model);
+
+    if (!model || this->m_model != model) {
         return;
     }
 
@@ -529,9 +526,6 @@ void CGDressUpModelFrame::SetModel(CM2Model* model) {
         data.m_flags ^= (data.m_flags ^ (static_cast<uint32_t>(player->m_obj->m_guid == ClntObjMgrGetActivePlayer()) << 1)) & 0x2;
         CCharacterComponent::ValidateComponentData(&data, COMPONENT_CONTEXT_2);
         this->m_component->Init(&data, nullptr);
-        s_mainHandItemId = 0;
-        s_offHandItemId = 0;
-        s_nextHand = 15;
 
         if (player->GetBag()) {
             for (uint32_t slot = 0; slot <= 18; slot++) {
