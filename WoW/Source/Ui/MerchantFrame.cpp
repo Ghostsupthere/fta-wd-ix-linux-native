@@ -60,7 +60,11 @@ int32_t CGMerchantInfo::GetRepairCost(CGItem_C* item) {
         multiplier = 1.0f - merchant->GetPlayerDiscount(player);
     }
 
-    return CMath::fint_(static_cast<float>(static_cast<uint32_t>(item->GetRepairCost())) * multiplier);
+    // The server truncates after the discount, and an item that needs repair never costs less than a copper.
+    const uint32_t base = static_cast<uint32_t>(item->GetRepairCost());
+    if (!base) return 0;
+    const uint32_t price = static_cast<uint32_t>(static_cast<float>(base) * multiplier);
+    return static_cast<int32_t>(price ? price : 1);
 }
 
 // VERIFY: 476fd930 auto

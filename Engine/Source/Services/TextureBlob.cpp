@@ -1,5 +1,6 @@
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include "Engine/Source/Services/TextureBlob.h"
 #include "Engine/Source/BlizzardCore/SFile2-Core.h"
 #include "Engine/Source/Gx/Gx.h"
@@ -48,25 +49,16 @@ CTextureBlob::CTextureBlob() {
 // OFFSET: 0x004BFE70
 const uint8_t* CTextureBlobTexture::GetLevel(uint32_t level) {
     SBlobTexture* texture = this->m_texture;
-    int32_t shift = texture->m_format & 0xF ? 0 : 1;
+    if (level >= static_cast<uint32_t>(texture->m_levels)) return nullptr;
+    const uint32_t blockBytes = (texture->m_format & 0xf) ? 16u : 8u;
     uint32_t width = texture->m_width;
     uint32_t height = texture->m_height;
     const uint8_t* data = this->m_blob->m_levelData + texture->m_dataOffset + 8;
 
     for (; level; level--) {
-        uint32_t size = height * width;
-
-        if (shift) {
-            size >>= shift;
-        }
-
-        if (size < 8) {
-            size = 8;
-        }
-
-        data += size;
-        height >>= 1;
-        width >>= 1;
+        data += ((width + 3) / 4) * ((height + 3) / 4) * blockBytes;
+        width = width > 1 ? width / 2 : 1;
+        height = height > 1 ? height / 2 : 1;
     }
 
     return data;
@@ -142,8 +134,12 @@ void UpdateBlobTexture(EGxTexCommand command, uint32_t width, uint32_t height, u
     }
 
     texelStrideInBytes = GxCalcTexelStrideInBytes(texture->m_dataFormat, width);
-    const uint8_t* bits = blobTexture->GetLevel(level);
+    const uint8_t* bits = blobTexture ? blobTexture->GetLevel(level) : nullptr;
     texels = bits;
+    if (!bits) {
+        texelStrideInBytes = 0;
+        return;
+    }
 
     if (texture->m_gxTexTarget == GxTex_CubeMap) {
         uint32_t order = face;
@@ -282,21 +278,62 @@ int32_t CTextureBlob::Load(const char* fileName) {
         return 0;
     }
 
+    uint32_t high = 0;
+    const uint32_t size = SFileGetFileSize(file, &high);
+    if (high || size < 24 || size == 0xffffffffu) {
+        SFileCloseFile(file);
+        return 0;
+    }
+    auto* bytes = static_cast<uint8_t*>(SMemAlloc(size, __FILE__, __LINE__, 0));
+    uint32_t count = 0;
+    const bool loaded = bytes && SFileReadFile(file, bytes, size, &count, nullptr, 0) && count == size;
+    SFileCloseFile(file);
+    auto reject = [&]() {
+        if (bytes) SMemFree(bytes, __FILE__, __LINE__, 0);
+        return 0;
+    };
+    if (!loaded) return reject();
+    auto chunk = [&](size_t offset, const char* tag, uint32_t& length) {
+        if (offset > size || size - offset < 8 || std::memcmp(bytes + offset, tag, 4) != 0) return false;
+        std::memcpy(&length, bytes + offset + 4, sizeof(length));
+        return length <= size - offset - 8;
+    };
+    uint32_t length = 0;
+    if (!chunk(0, "RVXT", length)) return reject();
+    size_t offset = 8ull + length;
+    if (!chunk(offset, "TBXT", length) || length % sizeof(SBlobTexture)) return reject();
+    auto* textures = reinterpret_cast<SBlobTexture*>(bytes + offset + 8);
+    const uint32_t textureCount = length / sizeof(SBlobTexture);
+    offset += 8ull + length;
+    // FileDataID-based caches have TXMD here. The normal texture loader resolves the
+    // original BLPs through the map's file registry when a named cache is unavailable.
+    if (!chunk(offset, "NFXT", length)) return reject();
+    const char* names = reinterpret_cast<const char*>(bytes + offset + 8);
+    const uint32_t namesSize = length;
+    offset += 8ull + length;
+    for (uint32_t i = 0; i < textureCount; ++i) {
+        const auto& texture = textures[i];
+        if (texture.m_nameOffset >= namesSize ||
+            !std::memchr(names + texture.m_nameOffset, 0, namesSize - texture.m_nameOffset) ||
+            !texture.m_width || !texture.m_height || texture.m_levels <= 0 || texture.m_levels > 9 ||
+            texture.m_dataOffset > size - offset ||
+            !chunk(offset + texture.m_dataOffset, "DMXT", length)) return reject();
+        uint32_t width = texture.m_width, height = texture.m_height, required = 0;
+        for (int level = 0; level < texture.m_levels; ++level) {
+            const uint32_t blocks = ((width + 3) / 4) * ((height + 3) / 4);
+            required += blocks * ((texture.m_format & 0xf) ? 16u : 8u);
+            width = width > 1 ? width / 2 : 1;
+            height = height > 1 ? height / 2 : 1;
+        }
+        if (length < required) return reject();
+    }
     CTextureBlob* blob = s_textureBlobList.NewNode(2, 0, 0);
     SStrCopy(blob->m_filename, fileName, STORM_MAX_STR);
-
-    uint32_t size = SFileGetFileSize(file, nullptr);
-    blob->m_data = static_cast<uint8_t*>(SMemAlloc(size, __FILE__, __LINE__, 0));
-    SFileReadFile(file, blob->m_data, size, nullptr, nullptr, 0);
-    SFileCloseFile(file);
-
-    uint8_t* textures = blob->m_data + *reinterpret_cast<uint32_t*>(blob->m_data + 4) + 8;
-    blob->m_textures = reinterpret_cast<SBlobTexture*>(textures + 8);
-    blob->m_textureCount = *reinterpret_cast<uint32_t*>(textures + 4) / sizeof(SBlobTexture);
-
-    uint8_t* names = textures + 8 + *reinterpret_cast<uint32_t*>(textures + 4);
-    blob->m_names = reinterpret_cast<const char*>(names + 8);
-    blob->m_levelData = names + 8 + *reinterpret_cast<uint32_t*>(names + 4);
+    blob->m_data = bytes;
+    blob->m_textures = textures;
+    blob->m_textureCount = textureCount;
+    blob->m_names = names;
+    blob->m_levelData = bytes + offset;
     blob->HashTextures();
 
     return 1;

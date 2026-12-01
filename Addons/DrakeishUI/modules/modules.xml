@@ -61,6 +61,24 @@
 	<Script file="DragonflightUI\Modules\partyglow.lua"/>
 	<Include file="Bindings.xml"/>
 	<Script file="durability.lua"/>
+	<!-- Optional modules from the Windows copy (all off until ticked). Options: dragon_options.lua. -->
+	<Script file="dragon\equipmentcompare.lua"/>
+	<Script file="dragon\itemownership.lua"/>
+	<Script file="dragon\altmoney.lua"/>
+	<Script file="dragon\hp_low_alert.lua"/>
+	<Script file="dragon\minimap_ping.lua"/>
+	<Script file="dragon\autoaccept.lua"/>
+	<Script file="dragon\camera.lua"/>
+	<Script file="dragon\bags_newitems.lua"/>
+	<Script file="dragon\taxiframe.lua"/>
+	<Script file="dragon\mail.lua"/>
+	<Script file="dragon\questdialog.lua"/>
+	<Script file="dragon\keypress.lua"/>
+	<Script file="dragon\hud.lua"/>
+	<Script file="dragon\LibSwingTimer-1.0\LibSwingTimer-1.0.lua"/>
+	<Script file="dragon\personalresource.lua"/>
+	<Script file="dragon\swingtimer.lua"/>
+	<Script file="dragon\gcd.lua"/>
 	<!-- Kui Nameplates. Options live in nameplate_options.lua. -->
 	<Include file="Kui_Nameplates\embeds.xml"/>
 	<Include file="Kui_Nameplates\Locales.xml"/>

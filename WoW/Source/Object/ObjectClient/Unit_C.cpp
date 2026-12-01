@@ -1317,6 +1317,14 @@ void CGUnit_C::ShouldRender(uint32_t flags, int32_t& culled, int32_t& hidden) {
     if (this->m_mountModel) {
         uint32_t visible = (!culled && !hidden) & 0x1;
         CM2Model* model = this->m_worldModel;
+        const CreatureDisplayInfoRec* mountDisplay = g_creatureDisplayInfoDB.GetRecord(this->m_mountDisplayId);
+        const CreatureModelDataRec* mountData = mountDisplay ? g_creatureModelDataDB.GetRecord(mountDisplay->m_modelID) : nullptr;
+
+        if (mountData && (static_cast<uint32_t>(mountData->m_flags) & CreatureModelDataRec::RiderlessMountFlag)) {
+            // Only the owning rider is this child. The vehicle's passengers are attached to the mount
+            // root and keep their normal visibility.
+            visible = 0;
+        }
 
         if (model->m_attachParent) {
             model->m_fFlags = (model->m_fFlags & ~0x80) | (visible << 7);

@@ -3,8 +3,8 @@
   "files": [
     {
       "path": "DrakeishUI.toc",
-      "size": 2184,
-      "sha256": "37b32c908a32846b11da30dd1b35bfda5d208dfba97fa4332d2ccf07467a330b",
+      "size": 2203,
+      "sha256": "9b3f3a5935bcaf5abaec317d98832b877fd4936e3ace1433df36bdeeea3cc281",
       "source": "windows"
     },
     {
@@ -4802,6 +4802,24 @@
       "source": "upstream-media"
     },
     {
+      "path": "assets/Mail/mail-icon.blp",
+      "size": 88552,
+      "sha256": "cef4c3d39ea631a3d5fdeb6339a949f5f304dc43309125c30fe4ceeb452be1ed",
+      "source": "fta"
+    },
+    {
+      "path": "assets/Mail/ui-mailframebg.blp",
+      "size": 175948,
+      "sha256": "6dcc30002bac27cfcaf9c6f805be3727aa7f27954998ed99535bc38e626f4df5",
+      "source": "fta"
+    },
+    {
+      "path": "assets/Mail/whiteiconframe.blp",
+      "size": 6632,
+      "sha256": "e99a2ea3ee959b2568057aa161a7af68414bfcbd9c3bd27d0b3b7cc9d4a6aa74",
+      "source": "fta"
+    },
+    {
       "path": "assets/MiniMap-TrackingBorder.blp",
       "size": 5268,
       "sha256": "bf38f8865854cccd8771e2c380b4c8a8b5ecb1646e53724cb170167e570eb688",
@@ -4832,6 +4850,36 @@
       "source": "upstream-media"
     },
     {
+      "path": "assets/PartyFrameLineGlow.tga",
+      "size": 262188,
+      "sha256": "4591ecbf73f106e51417f2b9cf825083f1a8f3121ec700442fcc752d14f926b0",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/PartyFrameLines.tga",
+      "size": 262188,
+      "sha256": "3efa41e77cfebbfc2d38dbf156a47e77d008a08d57e7e4f98fdf3b1d9b523dc7",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/PartyFrameRing.tga",
+      "size": 65580,
+      "sha256": "752626e21f057d704f677c6cbe3cc1fcccabb3acec7b08a65a77ee877c589e09",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/PartyFrameRingGlow.tga",
+      "size": 65580,
+      "sha256": "f79797aa62d9a8ac8a0436dd1963e6988b9c4753d09bceff646867f58bc38256",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/PartyFrameShadow.tga",
+      "size": 262188,
+      "sha256": "80dab773626a1d8a10ba860ae2e9ad7bb0226105825a90332017b2948957912a",
+      "source": "fta-tweaks"
+    },
+    {
       "path": "assets/PartyFrames.blp",
       "size": 12132,
       "sha256": "d64301b9020b3f396e49b78765653bc9f15dab531886b53fad9175ec8248c1a1",
@@ -4844,10 +4892,88 @@
       "source": "upstream-media"
     },
     {
+      "path": "assets/PersonalResource/bar_bottom.blp",
+      "size": 23184,
+      "sha256": "d30d7424ef3b6c309a1b9c076d542503e29ce14d0f0386921b54c5da94b68db0",
+      "source": "fta"
+    },
+    {
+      "path": "assets/PersonalResource/bar_middle.blp",
+      "size": 23184,
+      "sha256": "17cf6f95da854e866ecc507bc77d64cd0cea60627e8237d8be3046a961588b8e",
+      "source": "fta"
+    },
+    {
+      "path": "assets/PersonalResource/bar_top.blp",
+      "size": 44944,
+      "sha256": "0c7b9dbbf4c9d031058d3682de7c77066e7f10b334ef70a5ea3eb72d72bdf99b",
+      "source": "fta"
+    },
+    {
+      "path": "assets/PersonalResource/bg.blp",
+      "size": 175952,
+      "sha256": "ef6e9b2429512a466e490887c2bda66fb468e8c21cdde61461c41ef11e2c2fe2",
+      "source": "fta"
+    },
+    {
+      "path": "assets/PersonalResource/fullalert.blp",
+      "size": 9364,
+      "sha256": "eb1165201463dfc6264f6dc3fbbf7379c5557be13add523640f183cf44f6a8ca",
+      "source": "fta"
+    },
+    {
+      "path": "assets/PersonalResource/glow.blp",
+      "size": 1564,
+      "sha256": "bcd7ad18e5baf27877a1072ddc2f3f5c39fb258d8a8597e3a859ac284318793d",
+      "source": "fta"
+    },
+    {
+      "path": "assets/PersonalResource/healfill.blp",
+      "size": 23036,
+      "sha256": "40f81dffbab51d2b0ba3854c6d6bfcf158b82008216e87fea91bf4d0ba4c13d6",
+      "source": "fta"
+    },
+    {
+      "path": "assets/PersonalResource/rim.blp",
+      "size": 175952,
+      "sha256": "b543785b10b32b5d91289630eb422269902584c0ef93eec592ef381335f6c3e4",
+      "source": "fta"
+    },
+    {
+      "path": "assets/PersonalResource/statusbar.blp",
+      "size": 1532,
+      "sha256": "233168bdc2faf17ba297c7a0a310560c55f1ce7fca5b91aac558e56217db945d",
+      "source": "fta"
+    },
+    {
       "path": "assets/PortraitGlow.tga",
       "size": 65554,
       "sha256": "dbf755821798613cfd31b332630c16bf3d66b505c682854dcbd213cc49123527",
       "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/Quest/activequesticon.blp",
+      "size": 1540,
+      "sha256": "b51963df507e7fb942bb6e0b3b8c4b05c29267db4dafe2e8915a837a4bcf96b2",
+      "source": "fta"
+    },
+    {
+      "path": "assets/Quest/availablequesticon.blp",
+      "size": 1540,
+      "sha256": "b92c25b386a2213ab816022054b31bd291e61c44953f7167320010946af41280",
+      "source": "fta"
+    },
+    {
+      "path": "assets/Quest/inprogressquesticons.blp",
+      "size": 17556,
+      "sha256": "2d13056596a0e044b28ca8e3dfe74aaa41eee61254d39ecc02794b5b0ea63607",
+      "source": "fta"
+    },
+    {
+      "path": "assets/Quest/repeatablequesticon.blp",
+      "size": 1540,
+      "sha256": "749c9e540f71169e6d7baa79c685515352af8f31b20b65277eef618653b09f80",
+      "source": "fta"
     },
     {
       "path": "assets/RaidFrame/Raid-Bar-Hp-Bg.blp",
@@ -4908,6 +5034,36 @@
       "size": 6660,
       "sha256": "f7de63388b4d76504f6c70e4290a73214d8817ef309b4148675a38c8e49d93d5",
       "source": "upstream-media"
+    },
+    {
+      "path": "assets/SmallFrameLineGlow.tga",
+      "size": 131116,
+      "sha256": "f4acf701bee4c698cb60de540686468cbe2a99cef8cadb37645a71e4446f5632",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/SmallFrameLines.tga",
+      "size": 131116,
+      "sha256": "c9c37eba74806b6ecca0fbcb214bec5aa6055aa262b91345858108757f6ee99c",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/SmallFrameRing.tga",
+      "size": 65580,
+      "sha256": "5764b626b3640f7ac89c536353700fb398e7896d1a6719a06b7923b91ae6a9ca",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/SmallFrameRingGlow.tga",
+      "size": 65580,
+      "sha256": "330a7b5196b7bc0d27519a739e64f99a868097922e695f6e8c555f8db5c6d2dd",
+      "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/SmallFrameShadow.tga",
+      "size": 131116,
+      "sha256": "0c223512a138e7ac5bd340a0ce561b234bf2812bb4ebe71d241c0e6bc1e57a2b",
+      "source": "fta-tweaks"
     },
     {
       "path": "assets/Smoothv2.tga",
@@ -5154,6 +5310,24 @@
       "size": 5268,
       "sha256": "e0720b719e5e5db4b663d8246900be80d631c2a6e01d8d8573923c87adf1f3c8",
       "source": "upstream-media"
+    },
+    {
+      "path": "assets/SwingTimer/bg.blp",
+      "size": 88592,
+      "sha256": "1946bd1e567c377e578f3c1046468cbf9bddf8a02777428d32c0ccbec794ab79",
+      "source": "fta"
+    },
+    {
+      "path": "assets/SwingTimer/frame.blp",
+      "size": 88592,
+      "sha256": "fe78a064e99d0ffa3bb0cd62f325cab7134349ae49d8090b95807b4e66feb22e",
+      "source": "fta"
+    },
+    {
+      "path": "assets/SwingTimer/sheet.tga",
+      "size": 135794,
+      "sha256": "4942f17259cb9727306e4065307cee020476c9da734e8ac74d72fdca9ffb48fc",
+      "source": "fta"
     },
     {
       "path": "assets/Talents/4631290-talents-bg.blp",
@@ -5438,64 +5612,40 @@
       "source": "fta-tweaks"
     },
     {
-      "path": "assets/PartyFrameRing.tga",
-      "size": 65580,
-      "sha256": "752626e21f057d704f677c6cbe3cc1fcccabb3acec7b08a65a77ee877c589e09",
-      "source": "fta-tweaks"
+      "path": "assets/Taxi/Maps/taximap0.blp",
+      "size": 175948,
+      "sha256": "8b6bbb8a83d8bcf1df7ce7620a75fe43dabecccca9c978e4c7fcbdbadf8fb6d4",
+      "source": "fta"
     },
     {
-      "path": "assets/PartyFrameRingGlow.tga",
-      "size": 65580,
-      "sha256": "f79797aa62d9a8ac8a0436dd1963e6988b9c4753d09bceff646867f58bc38256",
-      "source": "fta-tweaks"
+      "path": "assets/Taxi/Maps/taximap1.blp",
+      "size": 175948,
+      "sha256": "bfd3757b069b4a2158c388390e34ab9464612e3bef1f744fe1a56066aee0cbea",
+      "source": "fta"
     },
     {
-      "path": "assets/PartyFrameShadow.tga",
-      "size": 262188,
-      "sha256": "80dab773626a1d8a10ba860ae2e9ad7bb0226105825a90332017b2948957912a",
-      "source": "fta-tweaks"
+      "path": "assets/Taxi/Maps/taximap530.blp",
+      "size": 175948,
+      "sha256": "8c34d9bf4c3dda3e7b9e7a912ea1ef19b7e32d836555e8d1c9297bc6a28d3435",
+      "source": "fta"
     },
     {
-      "path": "assets/PartyFrameLines.tga",
-      "size": 262188,
-      "sha256": "3efa41e77cfebbfc2d38dbf156a47e77d008a08d57e7e4f98fdf3b1d9b523dc7",
-      "source": "fta-tweaks"
+      "path": "assets/Taxi/Maps/taximap571.blp",
+      "size": 175948,
+      "sha256": "07807b3becd09318232f237c2f5771d84a6a40f9293d6ac7fcbf26ef7f136066",
+      "source": "fta"
     },
     {
-      "path": "assets/PartyFrameLineGlow.tga",
-      "size": 262188,
-      "sha256": "4591ecbf73f106e51417f2b9cf825083f1a8f3121ec700442fcc752d14f926b0",
-      "source": "fta-tweaks"
+      "path": "assets/Taxi/icon_petfamily_flying.blp",
+      "size": 23016,
+      "sha256": "89cdc9a0106ce6e3b5429b12045284617434893ac29c6f826d6972e6eda8c23b",
+      "source": "fta"
     },
     {
-      "path": "assets/SmallFrameLineGlow.tga",
-      "size": 131116,
-      "sha256": "f4acf701bee4c698cb60de540686468cbe2a99cef8cadb37645a71e4446f5632",
-      "source": "fta-tweaks"
-    },
-    {
-      "path": "assets/SmallFrameLines.tga",
-      "size": 131116,
-      "sha256": "c9c37eba74806b6ecca0fbcb214bec5aa6055aa262b91345858108757f6ee99c",
-      "source": "fta-tweaks"
-    },
-    {
-      "path": "assets/SmallFrameRing.tga",
-      "size": 65580,
-      "sha256": "5764b626b3640f7ac89c536353700fb398e7896d1a6719a06b7923b91ae6a9ca",
-      "source": "fta-tweaks"
-    },
-    {
-      "path": "assets/SmallFrameRingGlow.tga",
-      "size": 65580,
-      "sha256": "330a7b5196b7bc0d27519a739e64f99a868097922e695f6e8c555f8db5c6d2dd",
-      "source": "fta-tweaks"
-    },
-    {
-      "path": "assets/SmallFrameShadow.tga",
-      "size": 131116,
-      "sha256": "0c223512a138e7ac5bd340a0ce561b234bf2812bb4ebe71d241c0e6bc1e57a2b",
-      "source": "fta-tweaks"
+      "path": "assets/Taxi/taxiassets.tga",
+      "size": 12285,
+      "sha256": "7aa7907db5e0a1e04dd1fd1f4b27e63243f9b339c17015152963a064ce8e80f6",
+      "source": "fta"
     },
     {
       "path": "assets/Tooltip/frame.tga",
@@ -5574,6 +5724,18 @@
       "size": 700260,
       "sha256": "2dea1c5581b20ea4541dc5fb9d3c90ad121f69ff2acbea98f6c82c0ede8d80a2",
       "source": "upstream-media"
+    },
+    {
+      "path": "assets/UI/bagster-newitem-flash.tga",
+      "size": 20766,
+      "sha256": "9ed7de203b81df2514f8c3ad7371b09bb5c3988cf61c17cf997c800fb5ecf158",
+      "source": "fta"
+    },
+    {
+      "path": "assets/UI/bagster-newitem-glow.tga",
+      "size": 36574,
+      "sha256": "cffac0605dab40cc56762c3984abaf5d5aebfaf421a4a2e232156230b42173d2",
+      "source": "fta"
     },
     {
       "path": "assets/UI/buttonhilight-square.blp",
@@ -5730,6 +5892,24 @@
       "size": 524332,
       "sha256": "0005995614b384a3aeb3d67ff2e5a915d4d6c1cb74e8b7fbcefa42997230a1bd",
       "source": "fta-tweaks"
+    },
+    {
+      "path": "assets/UnitFrames/Layers/Shield-Fill.blp",
+      "size": 2580,
+      "sha256": "8ade0b8ead4d335dfa1a7c6ab5ddd3fb1819aa6a23aa00d4fa38277bd93937ed",
+      "source": "fta"
+    },
+    {
+      "path": "assets/UnitFrames/Layers/Shield-Overlay.blp",
+      "size": 2580,
+      "sha256": "f3daff34878cf22cfec949908400972a6d4e0da2ea8889e685091faf7f38665d",
+      "source": "fta"
+    },
+    {
+      "path": "assets/UnitFrames/Layers/Shield-Overshield.blp",
+      "size": 1892,
+      "sha256": "9fea3797c4e4a6b11d4f7ca8006ea0a1451fe7b7e9daa5809f4b0093215068a9",
+      "source": "fta"
     },
     {
       "path": "assets/WorldMap/mapfilter.blp",
@@ -6120,6 +6300,12 @@
       "size": 4102,
       "sha256": "27a5d5960b83c28ce5aad2fce00e4ad1217bf569570367adc0d44a4004c5457c",
       "source": "windows"
+    },
+    {
+      "path": "dragon_options.lua",
+      "size": 5523,
+      "sha256": "1ec27491969cb441897de2b5cdaeadaa19d68ecac633bdd8c223802733f5f223",
+      "source": "fta"
     },
     {
       "path": "fta_ui_tweaks.lua",
@@ -8804,6 +8990,126 @@
       "source": "windows"
     },
     {
+      "path": "modules/dragon/LICENSE.txt",
+      "size": 2143,
+      "sha256": "ae5a691daa0798df0eb461b9e4975680b871f91287b606622535e42207b48af4",
+      "source": "fta"
+    },
+    {
+      "path": "modules/dragon/LibSwingTimer-1.0/LICENSE.txt",
+      "size": 1066,
+      "sha256": "896cdea05344e5980eac8a564456e33f4f1c11e1093750de198361855eede788",
+      "source": "fta"
+    },
+    {
+      "path": "modules/dragon/LibSwingTimer-1.0/LibSwingTimer-1.0.lua",
+      "size": 19406,
+      "sha256": "e5fafd1cd9e9ccd5f235b523d8a3e191b5fbc67758b243ba6bcf7526b824bddf",
+      "source": "fta"
+    },
+    {
+      "path": "modules/dragon/THIRD_PARTY_NOTICES.md",
+      "size": 17988,
+      "sha256": "eaf8c4bf319ac2a0ded6a20a9c882497cda5061348cae4789f4aaa59f59d968d",
+      "source": "fta"
+    },
+    {
+      "path": "modules/dragon/altmoney.lua",
+      "size": 11289,
+      "sha256": "876321b7209952f51659c3bb8c0e499f1f4608a61df017239715d3e27e45c471",
+      "source": "fta"
+    },
+    {
+      "path": "modules/dragon/autoaccept.lua",
+      "size": 2354,
+      "sha256": "91056441282079be6852bf0e132b4185fcc349f7a9fa83892c78cd84c369d79d",
+      "source": "fta"
+    },
+    {
+      "path": "modules/dragon/bags_newitems.lua",
+      "size": 17756,
+      "sha256": "c9e7990e090c6674c8f3427f6caabb7ce1331efd16a7b93f0487b78a93afbfaf",
+      "source": "fta"
+    },
+    {
+      "path": "modules/dragon/camera.lua",
+      "size": 1105,
+      "sha256": "c71584afa8b6979e600068f54ae63a4f8257bcc9edec442250c009c889c682e8",
+      "source": "fta"
+    },
+    {
+      "path": "modules/dragon/equipmentcompare.lua",
+      "size": 6412,
+      "sha256": "321af8bb3768186cdae16999a9940f27bf00b3924e33f94da292dc6e3b1a4945",
+      "source": "fta"
+    },
+    {
+      "path": "modules/dragon/gcd.lua",
+      "size": 1526,
+      "sha256": "d11482775f50fef2ae2280a845c342f78862e244a3c05598ed3fa4f34e66ad9e",
+      "source": "fta"
+    },
+    {
+      "path": "modules/dragon/hp_low_alert.lua",
+      "size": 6524,
+      "sha256": "0d16b6daf020a144dd347171966a044a6c4f0d10848e7121ef7f130b29bfaecd",
+      "source": "fta"
+    },
+    {
+      "path": "modules/dragon/hud.lua",
+      "size": 2140,
+      "sha256": "643396db6d0425769794017bdbe867d9c4fe65aa4a09aabf2722376ea6fbac22",
+      "source": "fta"
+    },
+    {
+      "path": "modules/dragon/itemownership.lua",
+      "size": 11712,
+      "sha256": "5e0cc61379c792303b53a1ba04fbb412d14f1660ebf0ac73796d1bf890dedecc",
+      "source": "fta"
+    },
+    {
+      "path": "modules/dragon/keypress.lua",
+      "size": 13349,
+      "sha256": "4b88af25c5e1d8eb9a7ca60c0ac1a89201dc739ddb6a5b3db5e23f68d61616a6",
+      "source": "fta"
+    },
+    {
+      "path": "modules/dragon/mail.lua",
+      "size": 45846,
+      "sha256": "46d39a1c48966a31200fce75179806ec3bb09f06a2ad4da972b3036043a786ef",
+      "source": "fta"
+    },
+    {
+      "path": "modules/dragon/minimap_ping.lua",
+      "size": 1025,
+      "sha256": "0c51a0978c7f3af7727a6b16ee04d1d6551fdb1d1d53261f11942fa50b96f31f",
+      "source": "fta"
+    },
+    {
+      "path": "modules/dragon/personalresource.lua",
+      "size": 38983,
+      "sha256": "3c18f80d6a26e0416e9f74f4f4e340782b0b1f2e90793a26774dc37b6acacfe2",
+      "source": "fta"
+    },
+    {
+      "path": "modules/dragon/questdialog.lua",
+      "size": 14595,
+      "sha256": "eeac6bab01391ed0b4f4107cf10c8fcfa0673ddd234258a78b7099c152524bd0",
+      "source": "fta"
+    },
+    {
+      "path": "modules/dragon/swingtimer.lua",
+      "size": 18529,
+      "sha256": "50d175ce01ffa85c34dcc47119968b192cd0c102b36d8e9c699c37e2cace425c",
+      "source": "fta"
+    },
+    {
+      "path": "modules/dragon/taxiframe.lua",
+      "size": 13184,
+      "sha256": "c3e8f3f0b715c9b80be524664848cea81e8f55c8f620bf464bf3d50c87814b10",
+      "source": "fta"
+    },
+    {
       "path": "modules/durability.lua",
       "size": 1340,
       "sha256": "65ec12c32d06bd395f59bc192719c44a89aca5a5b25b57b5a214f703b495568a",
@@ -8949,8 +9255,8 @@
     },
     {
       "path": "modules/modules.xml",
-      "size": 3212,
-      "sha256": "36971d3b9d75f0b1e92bd05a9d77d0d5d00595a2b9b406e8b71f2d4953568d06",
+      "size": 4013,
+      "sha256": "c10dfdbe6fecc5984fc0ffc801a54accffa5c27c054beff7366bf08a77f9e318",
       "source": "windows"
     },
     {
@@ -8967,8 +9273,8 @@
     },
     {
       "path": "modules/native_bridge.lua",
-      "size": 4150,
-      "sha256": "3a287642850e9ec9ee449cf31c4ac1ad14408f8aeb0ba0d0b9281022b11bc0b4",
+      "size": 6042,
+      "sha256": "cb6dfb1bcd902017124224f36898bcf9caf941dc1b80a3aa2d280e14109c1141",
       "source": "windows"
     },
     {
@@ -9573,8 +9879,8 @@
     },
     {
       "path": "utils/atlas_worldmap.lua",
-      "size": 14875,
-      "sha256": "aedab31d0a8421692d15283e8ce82b21491bb14165836305452915e9af4df0dc",
+      "size": 15299,
+      "sha256": "09545f726ba52b98e087526e39df4ecca50f737eca650d21205e3a51aba3e969",
       "source": "windows"
     },
     {

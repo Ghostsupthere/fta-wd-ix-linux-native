@@ -114,7 +114,7 @@ function methods:SetUnit(unit)
 end
 
 for _, key in ipairs({
-    "ClearAllPoints", "EnableKeyboard", "EnableMouse", "EnableMouseWheel",
+    "ClearAllPoints", "UnregisterAllEvents", "EnableKeyboard", "EnableMouse", "EnableMouseWheel",
     "LockHighlight", "RegisterForDrag", "SetBackdrop", "SetBackdropBorderColor", "SetBackdropColor",
     "SetAutoFocus", "SetClampedToScreen", "SetDrawLayer", "SetFontObject", "SetFrameStrata", "SetJustifyH", "SetMaxLetters",
     "SetMovable", "SetNormalTexture", "SetShadowOffset", "SetShadowColor", "SetOrientation", "SetScrollChild", "SetTextInsets", "SetThumbTexture",

@@ -1291,9 +1291,12 @@ int32_t CGItem_C::GetRepairCost() {
         return 0;
     }
 
-    int32_t lost = this->GetMaxDurability() - this->GetDurability();
-    int32_t result = CMath::fint_n(lost * quality->m_data * cost);
-    return result ? result : 1;
+    // Same steps as Player::DurabilityRepair on the server, which truncates. Zero means "nothing to
+    // repair" to the callers, so a damaged item costs at least a copper.
+    const uint32_t lost = this->GetMaxDurability() - this->GetDurability();
+    const uint32_t result = static_cast<uint32_t>(
+        static_cast<double>(lost * static_cast<uint32_t>(cost)) * static_cast<double>(quality->m_data));
+    return static_cast<int32_t>(result ? result : 1);
 }
 
 // VERIFY: 84e69779 manual

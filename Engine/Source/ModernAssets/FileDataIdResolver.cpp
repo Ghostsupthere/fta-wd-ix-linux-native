@@ -19,7 +19,7 @@ struct Resolver {
     std::once_flag init;
     std::string source;
     std::vector<Entry> index;
-    // Optional small second list, Utils/WarcraftXL/FileDataID.extra.csv ("id;path" lines in any order): names for files newer
+    // Optional small second list, FileDataID.extra.csv ("id;path" lines in any order): names for files newer
     // than the main sidecar, such as housing decor textures. The main list wins when both name an ID.
     std::unordered_map<uint32_t, std::string> extra;
     std::unordered_map<uint32_t, std::string> cache;
@@ -67,16 +67,25 @@ struct Resolver {
         }
     }
 
+    // The Windows client keeps these lists in Data/ClientResources, older installs in Utils/WarcraftXL.
+    // Look in both, the newer place first.
+    static constexpr const char* kFolders[] = {"Data/ClientResources", "Utils/WarcraftXL"};
+
     void Initialize() {
-        LoadExtra("Utils/WarcraftXL/FileDataID.extra.csv");
+        for (const char* folder : kFolders) {
+            LoadExtra(std::filesystem::path(folder) / "FileDataID.extra.csv");
+        }
         {
             std::error_code ec;
             const std::filesystem::path d = std::filesystem::canonical("Data", ec);
             if (!ec && d.has_parent_path() && extra.empty()) {
-                LoadExtra(d.parent_path() / "Utils/WarcraftXL/FileDataID.extra.csv");
+                for (const char* folder : kFolders) {
+                    LoadExtra(d.parent_path() / folder / "FileDataID.extra.csv");
+                }
             }
         }
         std::vector<std::filesystem::path> candidates = {
+            "Data/ClientResources/FileDataID.csv",
             "Utils/WarcraftXL/FileDataID.csv",
             "Utils/WarcraftXL/listfile.txt",
         };
@@ -84,6 +93,7 @@ struct Resolver {
         std::error_code error;
         const std::filesystem::path data = std::filesystem::canonical("Data", error);
         if (!error && data.has_parent_path()) {
+            candidates.emplace_back(data.parent_path() / "Data/ClientResources/FileDataID.csv");
             candidates.emplace_back(data.parent_path() / "Utils/WarcraftXL/FileDataID.csv");
             candidates.emplace_back(data.parent_path() / "Utils/WarcraftXL/listfile.txt");
         }

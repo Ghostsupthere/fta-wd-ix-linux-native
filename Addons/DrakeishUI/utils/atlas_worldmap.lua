@@ -173,3 +173,10 @@ A['questcollapse-hide-up'] = { rui_MapCollapse, 32, 32, 0, 32/256, 32/128, 64/12
 A['questcollapse-hide-down'] = { rui_MapCollapse, 32, 32, 32/256, 64/256, 32/128, 64/128 }
 A['mapcornershadow-right'] = { rui_MapCollapse, 46, 53, 64/256, 110/256, 0, 53/128 }
 A['mapcornershadow-left'] = { rui_MapCollapse, 182, 30, 0, 182/256, 64/128, 94/128 }
+
+-- Flight map window (modules/dragon/taxiframe.lua)
+local rui_TaxiAssets = assets.."Taxi\\taxiassets"
+A['Taxi_Frame_Green'] = { rui_TaxiAssets, 40, 40, 0/128, 40/128, 0/64, 40/64 }
+A['Taxi_Frame_Gray'] = { rui_TaxiAssets, 32, 32, 50/128, 82/128, 0/64, 32/64 }
+A['Taxi_Frame_Yellow'] = { rui_TaxiAssets, 32, 32, 84/128, 116/128, 0/64, 32/64 }
+A['UI-Taxi-Icon-Nub'] = { rui_TaxiAssets, 16, 16, 50/128, 66/128, 34/64, 50/64 }

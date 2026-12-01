@@ -1,3 +1,4 @@
+#include <vector>
 #include "Player_C.h"
 #include <malloc.h>
 #include "Engine/Source/Base/CDataStore.h"
@@ -199,10 +200,10 @@ static const UIErrors s_taxiReplyErrors[13] = {
 uint32_t CGPlayer_C::s_displayId;
 
 // STATIC: 0x00C9D328
-static int32_t s_areaTriggerEnd;
+// The current map's triggers, in table order.
+static std::vector<AreaTriggerRec*> s_mapAreaTriggers;
 
 // STATIC: 0x00C9D32C
-static int32_t s_areaTriggerStart;
 
 // STATIC: 0x00C9D330
 static AreaTriggerRec* s_currentAreaTrigger;
@@ -10920,31 +10921,19 @@ static bool AreaTriggerContains(const AreaTriggerRec* rec, const C3Vector& posit
 // VERIFY: c8df8e18 manual
 // OFFSET: 0x006D2F70
 void AreaTriggersInitialize(uint32_t mapId) {
-    int32_t start = -1;
-    int32_t i = 0;
     s_currentAreaTrigger = nullptr;
     s_areaTriggerMapID = mapId;
-    s_areaTriggerStart = -1;
+    s_mapAreaTriggers.clear();
 
-    for (; i < g_areaTriggerDB.m_numRecords; i++) {
+    // Rows for one map need not sit together, so look at all of them.
+    for (int32_t i = 0; i < g_areaTriggerDB.m_numRecords; ++i) {
         AreaTriggerRec* rec = g_areaTriggerDB.GetRecordByIndex(i);
 
-        if (!rec) {
-            s_areaTriggerStart = start;
-            SErrDisplayAppFatalMessage("", "", 0);
-        }
-
-        if (rec->m_continentID == static_cast<int32_t>(mapId)) {
-            if (start == -1) {
-                start = i;
-            }
-        } else if (rec->m_continentID > static_cast<int32_t>(mapId)) {
-            break;
+        if (rec && rec->m_continentID == static_cast<int32_t>(mapId)) {
+            s_mapAreaTriggers.push_back(rec);
         }
     }
 
-    s_areaTriggerStart = start;
-    s_areaTriggerEnd = i;
     s_areaTriggerTimer = ClientSetTimer(100, AreaTriggerCheck, nullptr);
 }
 
@@ -10967,7 +10956,7 @@ int32_t AreaTriggerCheck(const void* data, void* param) {
         AreaTriggersInitialize(ClntObjMgrGetMapID());
     }
 
-    if (s_areaTriggerStart == -1) {
+    if (s_mapAreaTriggers.empty()) {
         return 1;
     }
 
@@ -10987,13 +10976,7 @@ int32_t AreaTriggerCheck(const void* data, void* param) {
         return 1;
     }
 
-    for (int32_t i = s_areaTriggerStart; i < s_areaTriggerEnd; i++) {
-        AreaTriggerRec* rec = g_areaTriggerDB.GetRecordByIndex(i);
-
-        if (!rec) {
-            SErrDisplayAppFatalMessage("", "", 0);
-        }
-
+    for (AreaTriggerRec* rec : s_mapAreaTriggers) {
         if (AreaTriggerContains(rec, position)) {
             mover->SendMovementUpdate(MSG_MOVE_HEARTBEAT);
 

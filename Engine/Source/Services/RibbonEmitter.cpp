@@ -209,7 +209,7 @@ void CRibbonEmitter::ChangeFrameOfReference(const C44Matrix* matrix) {
 // VERIFY: b79ec970 auto
 // OFFSET: 0x0097FE40
 uint32_t CRibbonEmitter::GetNumBatches() {
-    return ribbon_material::Passes(this->m_sharedPrimary, this->m_materials.Count(), CShaderEffect::s_enableShaders);
+    return ribbon_material::Passes(this->m_materialMode, this->m_materials.Count(), CShaderEffect::s_enableShaders);
 }
 
 // VERIFY: a63fdf92 manual

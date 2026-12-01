@@ -72,7 +72,7 @@ class CRibbonEmitter {
     /* 0178 */ float m_below;
     /* 017C */ float m_gravity;
 
-    bool m_sharedPrimary = false;
+    ribbon_material::Mode m_materialMode = ribbon_material::Mode::Authored;
 
     CRibbonEmitter();
     ~CRibbonEmitter();

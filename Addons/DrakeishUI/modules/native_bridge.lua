@@ -9,6 +9,20 @@ local defaults = {
         landmarks = true, fog = true, entrances = true, graveyards = true,
         flightPoints = true, inns = true, coordinates = true, zoneLevels = true,
         fadeWhenMoving = false, moveAlpha = 0.4 },
+    -- Added from the Windows copy. Every one starts off so an update changes nothing until it is ticked.
+    gcd = { enabled = false }, farm = { enabled = false, scale = 1.5 },
+    equipmentcompare = { enabled = false },
+    itemownership = { enabled = false }, altmoney = { enabled = false, show_all_realms = false },
+    personalresource = { enabled = false, size = 100, bar_width = 100, health_height = 15, power_height = 15,
+        padding = 0, opacity = 100, visibility = "always", hide_health = false, hide_power = false,
+        hide_alt_power = false, class_color = false, bar_text = false },
+    swingtimer = { enabled = false }, minimapping = { enabled = false }, autoaccept = { friends = false, guild = false },
+    hp_low_alert = { enabled = false, threshold = 30, flashEnabled = true, soundEnabled = false,
+        flashColor = { r = 1, g = .08, b = .08 }, useClassColor = false, flashOpacity = .35, flashExtent = 40 },
+    newitems = { new_items = false, new_glow_style = "border", new_clear_on_close = false,
+        new_ignore_junk = true, new_glow_color_mode = "quality", new_glow_color = {1,1,1,1} },
+    camera = { max_distance = false, factor = 3.4 }, keypress = { enabled = false },
+    mail = { enabled = false }, questdialog = { enabled = false }, taxiframe = { enabled = false },
     collections = { enabled = true },
     characterpanel = { enabled = true, class_portrait = true, class_level_text = true,
         dark_background = false, grey_model_backdrop = true, hide_model_controls = false,
@@ -21,6 +35,10 @@ local defaults = {
         character = true, inspect = true, merchant = true, trade = true,
         loot = true, lootroll = true, mail = true, auction = true },
 }
+
+for _,hand in ipairs({"mainhand","offhand","ranged"}) do
+    defaults.swingtimer[hand]={scale=100,opacity=100,width=307,height=22,show_title=true,show_time=true,visibility="combat"}
+end
 
 local function fill(target, source)
     for key, value in pairs(source) do
@@ -64,12 +82,22 @@ function addon:ExternalCharacterPanel()
     return false
 end
 
+function addon:GetModuleDefault(name,key)
+    return defaults[name] and defaults[name][key]
+end
 function addon:GetModuleConfig(name)
     return ensureDB().profile.modules[name]
 end
 function addon:IsModuleEnabled(name)
     local config = self:GetModuleConfig(name)
     return type(config) == "table" and config.enabled ~= false
+end
+function addon.ApplyPanelAtlas(texture,name)
+    local entry=addon.atlasinfo and addon.atlasinfo[name]
+    if not entry then return DrakeishUI_SocialNE.tex.SetAtlas(texture,name,false) end
+    texture:SetTexture(entry[1])
+    texture:SetTexCoord(entry[4],entry[5],entry[6],entry[7])
+    return true
 end
 function addon:RegisterModule(name, module)
     self._modules = self._modules or {}

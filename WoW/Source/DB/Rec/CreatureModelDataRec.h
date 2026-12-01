@@ -12,6 +12,10 @@ class CreatureModelDataRec {
     static const int32_t s_rowSize = 112;
     static const bool s_generatedID = false;
 
+    // Set by new assets: the mount is the player's transformed body. Keep the mount or vehicle root and
+    // its other passengers visible, but hide its owner. No row of today's table has it.
+    static constexpr uint32_t RiderlessMountFlag = 0x40000000;
+
     /* 0000 */ int32_t m_id;
     /* 0004 */ int32_t m_flags;
     /* 0008 */ const char* m_modelName;
