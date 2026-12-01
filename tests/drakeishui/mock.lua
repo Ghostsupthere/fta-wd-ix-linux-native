@@ -40,6 +40,7 @@ function methods:SetText(text) self.text = text; run(self, "OnTextChanged") end
 function methods:GetText() return self.text or "" end
 function methods:SetFormattedText(fmt, ...) self.text = tostring(fmt):format(...) end
 function methods:SetTextColor(...) self.color = { ... } end
+function methods:GetTextColor() return unpack(self.color or { 1, 1, 1, 1 }) end
 function methods:SetFont(_, size, _) self.fontSize = size; return true end
 function methods:GetFont() return "test.ttf", self.fontSize or 12, "" end
 function methods:GetStringWidth() return #self:GetText() * 6 end

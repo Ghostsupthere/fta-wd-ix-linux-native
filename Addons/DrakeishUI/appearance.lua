@@ -174,7 +174,7 @@ end
 
 function A:ApplyColor(fs,group,unit)
     local old=state(fs)
-    if not old or not old.r then return end
+    if not old or not old.r or old.held then return end
     if keptGroups[group] then old.keep,old.keepUnit=group,unit end
     local r,g,b=overrideColor(group,unit)
     if r then
@@ -191,6 +191,14 @@ end
 function A:ReleaseColor(fs)
     local old=originals[fs]
     if old then old.keep,old.painted=nil,nil end
+end
+
+-- While held, a more specific option colours this text and the presets leave it alone.
+function A:HoldColor(fs, held)
+    local old=state(fs)
+    if not old then return end
+    if held then self:ReleaseColor(fs) end
+    old.held=held or nil
 end
 
 function A:GetAccent()

@@ -9,8 +9,8 @@ local groups = {
     { "boss", "Boss", "Unit Frames" }, { "arena", "Arena", "Unit Frames" },
 }
 local entries, byFrame = {}, {}
-local keys = {"health","power","format","short","separator","font","size","outline",
-              "align","valAnchor","valX","valY","healthColor","powerColor","hideFull","hideZero","hideDead","hideOffline",
+local keys = {"health","power","format","short","separator","powerFormat","powerShort","powerSeparator","nameClassColor","font","size","powerSize","outline",
+              "align","valAnchor","valX","valY","powerAnchor","powerX","powerY","healthColor","powerColor","hideFull","hideZero","hideDead","hideOffline",
               "nameMode","nameFont","nameSize","nameOutline","nameAnchor","nameX","nameY"}
 local get, render
 local enabled
@@ -56,20 +56,38 @@ for _, group in ipairs(groups) do
     local function option(key, name, kind, default, extra)
         register(prefix..key, name, category, title, kind, default, extra)
     end
-    local modes = choices("always","Always", "hover","Mouse-over", "never","Never", "legacy","Existing behavior")
-    option("health", "Health text", "dropdown", legacy and "legacy" or "always", {choices=modes})
-    option("power", "Power text", "dropdown", legacy and "legacy" or "always", {choices=modes})
-    option("format", "Value format", "dropdown", "current", {choices=choices("current","Current","max","Current / max",
-        "percent","Percent","both","Current + percent","deficit","Deficit")})
-    option("short", "Compact numbers", "toggle", true)
-    option("separator", "Value separator", "text", " / ", {maxLength=8})
+    -- "legacy" leaves the game's own text alone; none of this add-on's value settings apply to it.
+    local valueModes = choices("legacy","Off (game default)", "always","Always show",
+        "hover","Show on mouse-over", "never","Hide text")
+    local modes = choices("always","Always", "hover","Mouse-over", "never","Never", "legacy","Game default")
+    local offHelp = "Off keeps the game's own text. Pick another choice to use the format, size and position settings."
+    option("health", "Custom health text", "dropdown", legacy and "legacy" or "always",
+        {choices=valueModes, desc=offHelp})
+    option("power", "Custom power text", "dropdown", legacy and "legacy" or "always",
+        {choices=valueModes, desc=offHelp})
+    -- format, short and separator are the health text's; power has its own, starting as a copy.
+    local formats = choices("current","Current","max","Current / max",
+        "percent","Percent","both","Current + percent","deficit","Deficit")
+    option("format", "Health value format", "dropdown", "current", {choices=formats})
+    option("short", "Health compact numbers", "toggle", true)
+    option("separator", "Health value separator", "text", " / ", {maxLength=8})
+    option("powerFormat", "Power value format", "dropdown", "current", {choices=formats, copyFrom=prefix.."format"})
+    option("powerShort", "Power compact numbers", "toggle", true, {copyFrom=prefix.."short"})
+    option("powerSeparator", "Power value separator", "text", " / ", {maxLength=8, copyFrom=prefix.."separator"})
     option("font", "Value font", "font", "inherit", {choices=fontList})
-    option("size", "Value font size", "slider", legacy and 9 or 11, {min=8,max=24,step=1})
+    option("size", "Health value font size", "slider", legacy and 9 or 11, {min=8,max=24,step=1})
+    option("powerSize", "Power value font size", "slider", legacy and 9 or 11,
+        {min=8,max=24,step=1, copyFrom=prefix.."size"})
     option("outline", "Value outline", "dropdown", "OUTLINE", {choices=choices("","None","OUTLINE","Outline","THICKOUTLINE","Thick outline")})
     option("align", "Value alignment", "dropdown", "CENTER", {choices=choices("LEFT","Left","CENTER","Center","RIGHT","Right")})
-    option("valAnchor", "Value anchor point", "dropdown", "CENTER", {choices=anchorList})
-    option("valX", "Value horizontal offset", "slider", 0, {min=-80,max=80,step=1})
-    option("valY", "Value vertical offset", "slider", 0, {min=-40,max=40,step=1})
+    -- The val* ids are the health text's. They once moved both texts, so power starts as a copy.
+    option("valAnchor", "Health text anchor point", "dropdown", "CENTER", {choices=anchorList})
+    option("valX", "Health text horizontal offset", "slider", 0, {min=-80,max=80,step=1})
+    option("valY", "Health text vertical offset", "slider", 0, {min=-40,max=40,step=1})
+    option("powerAnchor", "Power text anchor point", "dropdown", "CENTER",
+        {choices=anchorList, copyFrom=prefix.."valAnchor"})
+    option("powerX", "Power text horizontal offset", "slider", 0, {min=-80,max=80,step=1, copyFrom=prefix.."valX"})
+    option("powerY", "Power text vertical offset", "slider", 0, {min=-40,max=40,step=1, copyFrom=prefix.."valY"})
     option("healthColor", "Health class color", "toggle", false)
     option("powerColor", "Color power by resource", "toggle", false)
     option("hideFull", "Hide at full", "toggle", false)
@@ -77,6 +95,8 @@ for _, group in ipairs(groups) do
     option("hideDead", "Hide when dead", "toggle", false)
     option("hideOffline", "Hide when offline", "toggle", false)
     option("nameMode", "Name visibility", "dropdown", "legacy", {choices=modes})
+    option("nameClassColor", "Color name by class", "toggle", false,
+        {desc="Colors the name of a player, or of anyone in your party or raid (bots too), by class."})
     option("nameFont", "Name font", "font", "inherit", {choices=fontList})
     option("nameSize", "Name font size (0 keeps current)", "slider", 0, {min=0,max=24,step=1,validate=function(n)
         if type(n)~="number" or n~=n or math.abs(n)==math.huge then return end
@@ -96,13 +116,14 @@ local function short(value)
     return tostring(value)
 end
 
-local function valueText(current, maximum, style)
-    local format = style.format
-    local number = style.short and short or tostring
+local function valueText(key, current, maximum, style)
+    local format, compact, separator = style.format, style.short, style.separator
+    if key == "power" then format, compact, separator = style.powerFormat, style.powerShort, style.powerSeparator end
+    local number = compact and short or tostring
     local percent = math.floor(current/maximum*100+.5)
-    if format == "max" then return number(current)..style.separator..number(maximum) end
+    if format == "max" then return number(current)..separator..number(maximum) end
     if format == "percent" then return percent.."%" end
-    if format == "both" then return number(current)..style.separator..percent.."%" end
+    if format == "both" then return number(current)..separator..percent.."%" end
     if format == "deficit" then return number(current-maximum) end
     return number(current)
 end
@@ -172,6 +193,7 @@ local function paint(entry, key, style, unit, blocked)
     if not bar then return end
     local mode = enabled and style[key] or "legacy"
     stock(entry, key, mode ~= "legacy")
+    if entry.raid and key == "health" and addon.LayoutRaidName then addon.LayoutRaidName(entry.frame) end
     local fs = entry[key.."Text"]
     if blocked or mode == "never" or mode == "legacy" or (mode == "hover" and not entry.hover) or not bar:IsVisible() then
         if fs then fs:Hide() end
@@ -194,15 +216,27 @@ local function paint(entry, key, style, unit, blocked)
         color = PowerBarColor[token] or PowerBarColor[index]
     end
     local height, width = bar:GetHeight(), bar:GetWidth()
-    local anchor, x, y = style.valAnchor or "CENTER", style.valX or 0, style.valY or 0
+    local anchor, x, y
+    if key == "health" then anchor, x, y = style.valAnchor, style.valX, style.valY
+    else anchor, x, y = style.powerAnchor, style.powerX, style.powerY end
+    anchor, x, y = anchor or "CENTER", x or 0, y or 0
     if entry.raid and bar ~= separatePower then
-        width = width*.46
+        -- A full cell has a free row between the name and the bottom line, as wide as the cell. A thin
+        -- cell has only the name's row, so there the value keeps to the right of it.
+        local full = height >= 28
+        if not full then width = width*.46 end
         height = height/2
-        if style.valAnchor == "CENTER" and (style.valX or 0) == 0 and (style.valY or 0) == 0 then
-            anchor, x, y = "RIGHT", -2, key == "health" and height/2 or -height/2
+        -- With the anchor left at Center, the offsets nudge each text from its own row.
+        if anchor == "CENTER" then
+            if full then
+                if key ~= "health" then y = y - height/2 end
+            else
+                anchor, x, y = "RIGHT", x - 2, y + (key == "health" and height/2 or -height/2)
+            end
         end
     end
-    local size = math.max(5, math.min(style.size, math.floor(height+1)))
+    local sizeKey = key == "power" and "powerSize" or "size"
+    local size = math.max(5, math.min(style[sizeKey], math.floor(height+1)))
     width = math.max(1, width-4)
     local look = entry[key.."Look"]
     local appearance = addon.Appearance
@@ -219,10 +253,10 @@ local function paint(entry, key, style, unit, blocked)
     end
     local valueChanged=look.current~=current or look.maximum~=maximum
     if valueChanged then
-        local value=valueText(current,maximum,style)
+        local value=valueText(key,current,maximum,style)
         fs:SetWidth(0)
         if appearance and style.font == "inherit" then
-            appearance:SetOwn(fs, { size = chosen(style, "size") and size, flags = chosen(style, "outline") })
+            appearance:SetOwn(fs, { size = chosen(style, sizeKey) and size, flags = chosen(style, "outline") })
             size = appearance:ApplyFont(fs,"units",font,size,style.outline,math.floor(height+1))
         else fs:SetFont(font,size,style.outline) end
         fs:SetText(value)
@@ -231,6 +265,11 @@ local function paint(entry, key, style, unit, blocked)
             local fit = math.max(4,math.floor(size*width/measured))
             local actualFont, _, flags = fs:GetFont()
             fs:SetFont(actualFont or font,fit,flags or style.outline)
+            -- Small fonts do not narrow in exact proportion: keep going until the text is not cut off.
+            while fit > 4 and fs:GetStringWidth() > width do
+                fit = fit - 1
+                fs:SetFont(actualFont or font,fit,flags or style.outline)
+            end
         end
         fs:SetWidth(width)
         look.current,look.maximum=current,maximum
@@ -333,7 +372,59 @@ local function placeNameBy(entry, fs, style)
     end
 end
 
-local function paintName(entry, style)
+local function nameClassColor(entry, unit)
+    if not unit or not UnitExists(unit) then return end
+    local grouped = entry.group == "party" or (entry.raid and entry.group ~= "pet")
+    if not (grouped or UnitIsPlayer(unit) or (UnitInParty and UnitInParty(unit)) or
+            (UnitInRaid and UnitInRaid(unit))) then return end
+    local _, class = UnitClass(unit)
+    local color = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+    if color then return color.r, color.g, color.b end
+end
+
+-- The game and the party frames colour names again on their own updates. While a class colour is on we keep
+-- what they asked for, to put back later, and paint ours over it.
+local function colorName(entry, fs, style, unit)
+    local r, g, b
+    if enabled and style.nameClassColor then r, g, b = nameClassColor(entry, unit) end
+    local hold = entry.nameHold
+    if not hold then
+        if not r or not fs.GetTextColor then return end
+        hold = { was = { fs:GetTextColor() } }
+        entry.nameHold = hold
+        local function after(self, nr, ng, nb, alpha)
+            if hold.painting or not nr then return end
+            hold.was = { nr, ng, nb, alpha }
+            if hold.color then
+                hold.painting = true
+                self:SetTextColor(unpack(hold.color))
+                hold.painting = nil
+            end
+        end
+        hooksecurefunc(fs, "SetTextColor", after)
+        hooksecurefunc(fs, "SetVertexColor", after)
+    end
+    local appearance = addon.Appearance
+    if r then
+        if appearance then appearance:HoldColor(fs, true) end
+        hold.color = { r, g, b }
+        hold.painting = true
+        fs:SetTextColor(r, g, b)
+        hold.painting = nil
+    elseif hold.color then
+        hold.color = nil
+        local was = hold.was
+        hold.painting = true
+        fs:SetTextColor(was[1] or 1, was[2] or 1, was[3] or 1, was[4] or 1)
+        hold.painting = nil
+        if appearance then
+            appearance:HoldColor(fs, false)
+            appearance:ApplyColor(fs, "units", unit)
+        end
+    end
+end
+
+local function paintName(entry, style, unit)
     local fs = nameRegionFor(entry)
     if not fs then return end
     local own
@@ -371,6 +462,7 @@ local function paintName(entry, style)
         end
     end
 
+    colorName(entry, fs, style, unit)
     placeNameBy(entry, fs, style)
 end
 
@@ -387,14 +479,21 @@ render = function(entry)
         (style.hideDead and UnitIsDeadOrGhost(unit)) or (style.hideOffline and not UnitIsConnected(unit))
     paint(entry,"health",style,unit,blocked)
     paint(entry,"power",style,unit,blocked)
-    paintName(entry,style)
+    paintName(entry,style,unit)
     local name=entry.raid and entry.frame.nameText
     if name then
         local custom=enabled and ((style.health~="legacy" and style.health~="never") or
                                   (style.power~="legacy" and style.power~="never"))
-        local layout=custom and "custom" or "existing"
+        -- A full cell centres its values below the name, so raidframes.lua places the name. Thin and
+        -- short cells have the values beside it, and the name has to stop at the middle.
+        local thin=DrakeishUI_GetRaidFrameStyle and DrakeishUI_GetRaidFrameStyle()==2
+        local stacked=addon.LayoutRaidName and not thin and entry.health:GetHeight()>=28
+        local layout=stacked and "stacked" or custom and "custom" or "existing"
         if entry.nameLayout~=layout or entry.nameGroup~=style.group then
-            if custom or entry.nameLayout=="custom" or entry.redoName then
+            if stacked then
+                entry.frame.nameWide=nil
+                addon.LayoutRaidName(entry.frame)
+            elseif custom or entry.nameLayout=="custom" or entry.redoName then
                 name:ClearAllPoints()
                 if custom then
                     name:SetPoint("TOPLEFT",entry.health,"TOPLEFT",3,-2)

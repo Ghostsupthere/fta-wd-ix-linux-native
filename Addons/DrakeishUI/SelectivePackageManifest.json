@@ -27,8 +27,8 @@
     },
     {
       "path": "appearance.lua",
-      "size": 13513,
-      "sha256": "2d82211e13af0e18b993cfce06af40b5fe983d33c8a6ee800e80e68b88ef99d1",
+      "size": 13772,
+      "sha256": "3cb3424e5cd1bb90a59c2735eed0c7899dd8ae404feeb7840ec70e79c744a73a",
       "source": "fta-tweaks"
     },
     {
@@ -7251,8 +7251,8 @@
     },
     {
       "path": "modules/DragonflightUI/Modules/partyframes.lua",
-      "size": 30865,
-      "sha256": "220b483517095ef8e745ea1a30dee130e386d8f29788608f8f211573bc8792c5",
+      "size": 30581,
+      "sha256": "c10b0c393015f40bb986f58605e8c5d42ff5a08231b5e5520d48cfc36c766e7d",
       "source": "windows"
     },
     {
@@ -9015,8 +9015,8 @@
     },
     {
       "path": "modules/raidframes.lua",
-      "size": 26934,
-      "sha256": "8ecf460f78944d57995fe73dc372466a180b23a99c621f2cd99a3fdf48e815ef",
+      "size": 27631,
+      "sha256": "6ac1552a3a1ed64cedc43ecaaca249fa620d25faf08549237a5b06154fae8238",
       "source": "windows"
     },
     {
@@ -9507,14 +9507,14 @@
     },
     {
       "path": "settings_profiles.lua",
-      "size": 20596,
-      "sha256": "d4e3769076aeccbd7ec1c863704312229c6f8edf859ba40f3bcd8160c64ea28c",
+      "size": 21003,
+      "sha256": "0cf6ec36737f9b172bb58a3af26ce7cba39b837e50decd21343448d2a9dbc154",
       "source": "fta-tweaks"
     },
     {
       "path": "settings_window.lua",
-      "size": 42436,
-      "sha256": "0d906fd8c61f49e183976da5af8440c5f14d04a02329e8832e5935ca9a915d6a",
+      "size": 43953,
+      "sha256": "3cf4995a4be12cbd1534d5910be1213f0d2201638873822089a20c6940ad2efa",
       "source": "fta-tweaks"
     },
     {
@@ -9555,8 +9555,8 @@
     },
     {
       "path": "unit_values.lua",
-      "size": 23682,
-      "sha256": "fca16911a8bda6a633307600db2e160e7f21dffdb9d334c8f0f6b8d9914a625d",
+      "size": 29284,
+      "sha256": "a6a0081ba6b0aaa33c2c33e697191c5b19f8b9738ce3ecfbe64f18bfa4c4ee8f",
       "source": "fta-tweaks"
     },
     {

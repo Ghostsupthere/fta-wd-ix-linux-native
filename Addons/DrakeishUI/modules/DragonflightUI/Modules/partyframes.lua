@@ -602,11 +602,7 @@ f:SetScript("OnEvent", function(self, event, arg1)
                 elseif partyFramesVisible then
                     -- Only show frame if there's an actual party member
                     local unit = "party"..i
-                    if UnitExists(unit) then
-                        frame:Show()
-                    else
-                        frame:Hide()
-                    end
+                    UpdatePartyFrame(frame, unit)
                 else
                     frame:Hide()
                 end
@@ -724,20 +720,12 @@ do
 			normal:set_atlas('bag-arrow-2x')
 			pushed:set_atlas('bag-arrow-2x')
 			highlight:set_atlas('bag-arrow-2x')
-			-- Show party frames if they have members
-			for i = 1, 4 do
-				local frame = customPartyFrames[i]
-				if frame then
-					local unit = "party"..i
-					if UnitExists(unit) then
-						frame:Show()
-					else
-						frame:Hide()
-					end
-				end
-			end	
 		end
 		party_state = checked and 1 or 0
+		if not checked then
+			-- Shows members' frames, except while the compact raid frames replace them.
+			DrakeishUI_RefreshPartyFrames()
+		end
 		-- print("party_state saved as:", party_state) -- Debug line
 		if _G.DrakeishUI_UpdateRaidFrames then
 			_G.DrakeishUI_UpdateRaidFrames()
@@ -794,11 +782,7 @@ do
 					local frame = customPartyFrames[i]
 					if frame then
 						local unit = "party"..i
-						if UnitExists(unit) then
-							frame:Show()
-						else
-							frame:Hide()
-						end
+						UpdatePartyFrame(frame, unit)
 					end
 				end	
 				normal:set_atlas('bag-arrow-2x')

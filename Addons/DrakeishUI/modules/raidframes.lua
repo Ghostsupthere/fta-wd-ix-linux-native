@@ -71,13 +71,6 @@ local function SafeSetText(fs, text)
     if fs then fs:SetText(text or "") end
 end
 
-local function TruncateName(name, maxLen)
-    if not name then return "" end
-    maxLen = maxLen or 8
-    if string.len(name) <= maxLen then return name end
-    return string.sub(name, 1, maxLen - 1) .. ".."
-end
-
 function DrakeishUI_ShouldShowRaidFrames()
     local enabled = 0
     if _G.DrakeishUI_GetRaidFramesState then
@@ -356,6 +349,28 @@ local function EnsureRaidRoot()
     return raidRoot
 end
 
+-- A full cell's name stops short of the percentage in the top right corner. When that corner is empty
+-- (custom health values hide it) the name gets the whole row. unit_values.lua calls this too.
+local function LayoutRaidName(frame)
+    if RaidFrameStyle() == 2 then return end
+    local corner = frame.healthText
+    local wide = corner:GetAlpha() == 0 or (corner:GetText() or "") == ""
+    if frame.nameWide == wide then return end
+    frame.nameWide = wide
+    local name = frame.nameText
+    name:ClearAllPoints()
+    name:SetPoint("TOPLEFT", frame.health, "TOPLEFT", 3, -2)
+    if wide then
+        name:SetPoint("TOPRIGHT", frame.health, "TOPRIGHT", -3, -2)
+    else
+        name:SetPoint("RIGHT", corner, "LEFT", -2, 0)
+    end
+    -- One line: a name with spaces is cut at the edge instead of wrapping onto the values.
+    local _, size = name:GetFont()
+    name:SetHeight((size or 10) + 2)
+end
+addon.LayoutRaidName = LayoutRaidName
+
 local function UpdateRaidUnit(frame, unit)
     if not frame then return end
 
@@ -386,8 +401,11 @@ local function UpdateRaidUnit(frame, unit)
         frame.bg:SetTexCoord(0, 1, 0, 1)
         frame.health:SetStatusBarTexture(hpTex)
     end
-    SafeSetText(frame.nameText, TruncateName(UnitName(unit), thin and 11 or 7))
+    -- The whole name: the text region shortens it to whatever fits the cell.
+    SafeSetText(frame.nameText, UnitName(unit))
     if thin then
+        frame.nameWide = nil
+        frame.nameText:SetHeight(0)
         frame.healthText:Hide()
         frame.powerText:Hide()
         frame.nameText:ClearAllPoints()
@@ -398,10 +416,8 @@ local function UpdateRaidUnit(frame, unit)
     else
         frame.healthText:Show()
         frame.powerText:Show()
-        frame.nameText:ClearAllPoints()
-        frame.nameText:SetPoint("TOPLEFT", frame.health, "TOPLEFT", 3, -2)
-        frame.nameText:SetPoint("RIGHT", frame.healthText, "LEFT", -2, 0)
         frame.nameText:SetJustifyH("LEFT")
+        frame.nameWide = nil
     end
 
     local r, g, b = GetClassColor(unit)
@@ -434,6 +450,7 @@ local function UpdateRaidUnit(frame, unit)
         SafeSetText(frame.healthText, math.floor((curHP / maxHP) * 100 + 0.5) .. "%")
         SafeSetText(frame.powerText, powerPct .. "%")
     end
+    LayoutRaidName(frame)
 
     frame:Show()
 end
@@ -567,7 +584,7 @@ function DrakeishUI_UpdateRaidFrames()
             else frame:SetSize(width, height) end
         end
         for i = 1, 40 do
-            if raidUnits[i] then raidUnits[i]:SetSize(UnitWidth(),h) end
+            if raidUnits[i] then resizeCell(raidUnits[i]) end
         end
         if raidPet then resizeCell(raidPet) end
     end

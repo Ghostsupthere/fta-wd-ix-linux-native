@@ -12,4 +12,11 @@ for _, event in ipairs({ "UNIT_MANA", "UNIT_ENERGY", "UNIT_RAGE", "UNIT_RUNIC_PO
 end
 assert(file:find("partyUnitEvents[event]", 1, true), "party frames do not refresh on power events")
 assert(loadstring(file), "party frame module does not compile")
-print("Party frame power events passed")
+-- Showing a member's frame must go through UpdatePartyFrame, which keeps it hidden in compact raid mode.
+-- A bare Show() at login left blank "Offline" frames beside the raid frames.
+local login = file:match('if event == "PLAYER_LOGIN" then(.-)HookPartyFramePositioning%(%)')
+local delayed = file:match("local initTimer(.-)function DrakeishUI_RefreshPartyFrames") or file:match("local initTimer(.*)")
+local delayedBody = delayed and delayed:match("^(.-)SetPartyFrameScale") or delayed
+assert(login and not login:find("frame:Show()", 1, true), "login shows party frames without the raid check")
+assert(delayedBody and not delayedBody:find("frame:Show()", 1, true), "delayed start-up shows party frames without the raid check")
+print("Party frame power events and raid-mode start-up passed")

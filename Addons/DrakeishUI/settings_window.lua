@@ -514,8 +514,19 @@ local barTitles={main="Main bar",bottomLeft="Bottom left",bottomRight="Bottom ri
     right="Right bar",left="Left bar",pet="Pet",stance="Stance",totem="Totem",vehicle="Vehicle",bags="Bags / Micro"}
 local unitTitles={player="Player",target="Target",targettarget="Target of Target",focus="Focus",focustarget="Focus Target",pet="Pet",party="Party",
     raid="Raid",raidThin="Raid",boss="Boss",arena="Arena"}
-local unitText={font=true,size=true,outline=true,align=true,valAnchor=true,valX=true,valY=true,healthColor=true,powerColor=true}
-local unitNameText={nameMode=true,nameFont=true,nameSize=true,nameOutline=true,nameAnchor=true,nameX=true,nameY=true}
+-- The unit value settings are carded by the text they change: {tab, card}. "shared" changes health and power.
+local unitCards={}
+for _, card in ipairs({
+    {"Text","Shared value text","font outline align"},
+    {"Text","Health text","size valAnchor valX valY healthColor"},
+    {"Text","Power text","powerSize powerAnchor powerX powerY powerColor"},
+    {"Values","Health values","health format short separator"},
+    {"Values","Power values","power powerFormat powerShort powerSeparator"},
+    {"Values","Health and power","hideFull hideZero hideDead hideOffline"},
+}) do
+    for key in card[3]:gmatch("%a+") do unitCards[key]={card[1],card[2]} end
+end
+local unitNameText={nameClassColor=true,nameMode=true,nameFont=true,nameSize=true,nameOutline=true,nameAnchor=true,nameX=true,nameY=true}
 local unitPortraitKeys={portrait=true,portraitScale=true,combatGlow=true,combatGlowStyle=true}
 local function route(option)
     local id, category, group=option.id,option.category,option.group
@@ -541,12 +552,14 @@ local function route(option)
                 return "Unit Frames",unitTitles[unit],"Bar Size",section
             end
             if unitNameText[key] then
-                local section = unit == "raidThin" and "Thin raid name" or unit == "raid" and "Full raid name" or "Name text"
+                local section = unit == "raidThin" and "Thin raid: name text" or unit == "raid" and "Full raid: name text" or "Name text"
                 return "Unit Frames",unitTitles[unit],"Text",section
             end
-            local tab=unitText[key] and "Text" or "Values"
-            local section=unit=="raidThin" and "Thin raid" or unit=="raid" and "Full raid" or nil
-            return "Unit Frames",unitTitles[unit],tab,section or (unitText[key] and "Value text" or "Visibility and format")
+            local card=unitCards[key]
+            local tab,title=card and card[1] or "Values",card and card[2] or "Visibility and format"
+            local prefix=unit=="raidThin" and "Thin raid: " or unit=="raid" and "Full raid: "
+            if prefix then title=prefix..title:lower() end
+            return "Unit Frames",unitTitles[unit],tab,title
         end
         if category=="Party and Raid" then return "Unit Frames","Raid","Layout",group end
         return "Unit Frames","General",nil,group
@@ -764,6 +777,19 @@ draw=function()
         local start=y
         y=y+28
         local width=(CONTENT_WIDTH-2*CARD_GAP)/2
+        -- The text settings do nothing while their custom text is off, and the switch is on the other tab.
+        local first=group.options[1]
+        local unit,key=tostring(first and first.id):match("^unit%.([^.]+)%.(%a+)$")
+        local kind=(key=="size" and "health") or (key=="powerSize" and "power")
+        if kind and (S:Get("unit."..unit.."."..kind)=="legacy" or S:Get("unit.enabled")==false) then
+            addRow({type="button",name="Custom "..kind.." text is off: these settings do nothing yet.",
+                buttonText="Turn on",action=function()
+                    if S:Get("unit."..unit.."."..kind)=="legacy" then S:Set("unit."..unit.."."..kind,"always") end
+                    if S:Get("unit.enabled")==false then S:Set("unit.enabled",true) end
+                    draw()
+                end},CARD_GAP,y,CONTENT_WIDTH-2*CARD_GAP)
+            y=y+34
+        end
         for _, option in ipairs(group.options) do
             if option.type=="description" or option.name=="Profile text" then
                 if column==1 then y=y+34;column=0 end

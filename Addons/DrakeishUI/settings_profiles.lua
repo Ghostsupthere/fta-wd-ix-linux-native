@@ -140,6 +140,13 @@ local function migrate()
                 local old = validate(option, option.legacy())
                 if old ~= nil then private.profile[id] = copy(old) end
             end
+            -- A setting split off an older one starts with that one's saved value, once.
+            if option.copyFrom then
+                local shared = private.shared and db.shared[private.shared]
+                for _, profile in ipairs({ private.profile, shared }) do
+                    if profile[id] == nil then profile[id] = copy(profile[option.copyFrom]) end
+                end
+            end
             private.migrated[id] = true
         end
     end
