@@ -71,9 +71,13 @@ extern "C" void _ZN9CGxDevice9BufStreamE13EGxPoolTargetjj() { Unexpected("_ZN9CG
 #include <cstring>
 #include <new>
 
+// Called through a volatile pointer: the fill covers malloc's whole usable size, which a fortified memset rejects as
+// an overflow of the requested size.
+static void* (*volatile g_fill)(void*, int, size_t) = std::memset;
+
 void* SMemAlloc(unsigned long bytes, const char*, int, unsigned int) {
     void* p = std::malloc(bytes ? bytes : 1);
-    if (p) std::memset(p, 0xA5, malloc_usable_size(p));
+    if (p) g_fill(p, 0xA5, malloc_usable_size(p));
     return p;
 }
 
@@ -88,7 +92,7 @@ void* SMemReAlloc(void* p, unsigned long bytes, const char* file, int line, unsi
     void* q = std::realloc(p, bytes ? bytes : 1);
     if (q) {
         const size_t now = malloc_usable_size(q);
-        if (now > old) std::memset(static_cast<char*>(q) + old, 0xA5, now - old);
+        if (now > old) g_fill(static_cast<char*>(q) + old, 0xA5, now - old);
     }
     return q;
 }
