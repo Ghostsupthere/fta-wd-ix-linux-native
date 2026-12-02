@@ -9,7 +9,8 @@ local defaults = {
         landmarks = true, fog = true, entrances = true, graveyards = true,
         flightPoints = true, inns = true, coordinates = true, zoneLevels = true,
         fadeWhenMoving = false, moveAlpha = 0.4 },
-    -- Added from the Windows copy. Every one starts off so an update changes nothing until it is ticked.
+    -- Added from the Windows copy. They start off so an update changes nothing until it is ticked, except
+    -- activate-on-key-press and the retail flight map, which are on by default.
     gcd = { enabled = false }, farm = { enabled = false, scale = 1.5 },
     equipmentcompare = { enabled = false },
     itemownership = { enabled = false }, altmoney = { enabled = false, show_all_realms = false },
@@ -21,8 +22,8 @@ local defaults = {
         flashColor = { r = 1, g = .08, b = .08 }, useClassColor = false, flashOpacity = .35, flashExtent = 40 },
     newitems = { new_items = false, new_glow_style = "border", new_clear_on_close = false,
         new_ignore_junk = true, new_glow_color_mode = "quality", new_glow_color = {1,1,1,1} },
-    camera = { max_distance = false, factor = 3.4 }, keypress = { enabled = false },
-    mail = { enabled = false }, questdialog = { enabled = false }, taxiframe = { enabled = false },
+    camera = { max_distance = false, factor = 3.4 }, keypress = { enabled = true },
+    mail = { enabled = false }, questdialog = { enabled = false }, taxiframe = { enabled = true },
     collections = { enabled = true },
     characterpanel = { enabled = true, class_portrait = true, class_level_text = true,
         dark_background = false, grey_model_backdrop = true, hide_model_controls = false,

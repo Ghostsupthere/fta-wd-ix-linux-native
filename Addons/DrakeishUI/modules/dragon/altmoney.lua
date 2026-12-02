@@ -301,8 +301,19 @@ end
 -- MODULE LIFECYCLE
 -- ============================================================================
 
+-- Bagster's money displays are built before this file loads on some paths, so pick up any that
+-- already exist instead of relying on their own registration call.
+local function HookExistingBagsterMoneyFrames()
+    for i = 1, 40 do
+        local frame = _G["DrakeishUI_BagsterMoney" .. i]
+        if not frame then break end
+        addon.RegisterAltMoneyFrame(frame)
+    end
+end
+
 local function ApplyAltMoneySystem()
     HookBlizzardMoneyFrames()
+    HookExistingBagsterMoneyFrames()
     SaveCurrentCharacter()
     AltMoneyModule.initialized = true
     AltMoneyModule.applied = true

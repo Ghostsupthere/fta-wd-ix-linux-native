@@ -9015,8 +9015,8 @@
     },
     {
       "path": "modules/dragon/altmoney.lua",
-      "size": 11289,
-      "sha256": "876321b7209952f51659c3bb8c0e499f1f4608a61df017239715d3e27e45c471",
+      "size": 11708,
+      "sha256": "4ebf4b994a95f67b847691b2b1024609f8e141a54139f4cffdf27e0111bd051e",
       "source": "fta"
     },
     {
@@ -9045,8 +9045,8 @@
     },
     {
       "path": "modules/dragon/gcd.lua",
-      "size": 1526,
-      "sha256": "d11482775f50fef2ae2280a845c342f78862e244a3c05598ed3fa4f34e66ad9e",
+      "size": 1649,
+      "sha256": "2817d3b0e83835d4d10fe1bac956a79a73ea13c013729a2e4891ab583b01b7e2",
       "source": "fta"
     },
     {
@@ -9057,8 +9057,8 @@
     },
     {
       "path": "modules/dragon/hud.lua",
-      "size": 2140,
-      "sha256": "643396db6d0425769794017bdbe867d9c4fe65aa4a09aabf2722376ea6fbac22",
+      "size": 2302,
+      "sha256": "9a723033e915b821531fe9d60f31c9eaac2ee4c788ed5bda416e842d97b378ad",
       "source": "fta"
     },
     {
@@ -9273,8 +9273,8 @@
     },
     {
       "path": "modules/native_bridge.lua",
-      "size": 6042,
-      "sha256": "cb6dfb1bcd902017124224f36898bcf9caf941dc1b80a3aa2d280e14109c1141",
+      "size": 6122,
+      "sha256": "3cdddcf6ce353d729d007c1da1a14b9f3eee0a5b1ec415dfe3d203fb3903be36",
       "source": "windows"
     },
     {
@@ -9285,8 +9285,8 @@
     },
     {
       "path": "modules/native_layout.lua",
-      "size": 17031,
-      "sha256": "b95981980ed537ad873f099834d260df635bca6b9856f2b492c02fbe077583d6",
+      "size": 17424,
+      "sha256": "588313c063fb7d5da5162b2400c234419ef553ca0455519869b1370c2af99b0e",
       "source": "windows"
     },
     {

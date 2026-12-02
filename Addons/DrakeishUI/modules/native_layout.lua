@@ -26,6 +26,12 @@ local specs={{"pUiMainBar","Main action bar"},{"MultiBarBottomLeft","Bottom left
     {"Minimap","Minimap"},{"BuffFrame","Buffs",220,70},{"CastingBarFrame","Cast bar"},
     {"MinimalChatAnchor","Chat"}, {"ImprovedUICastBar","Player cast bar"}, {"WatchFrame","Objective tracker"},
     {"DrakeishUI_RaidFrames","Raid frames"},
+    -- Bars from the optional modules; each exists only while its module is on.
+    {"DrakeishUISwingTimerMainHandAnchor","Swing timer: main hand"},
+    {"DrakeishUISwingTimerOffHandAnchor","Swing timer: off hand"},
+    {"DrakeishUISwingTimerRangedAnchor","Swing timer: ranged"},
+    {"DrakeishUIGCDAnchor","Global cooldown bar"},
+    {"DrakeishUIPersonalResourceAnchor","Personal resource"},
     {"pUiMicroMenu","Micro menu",96,24}}
 -- Frames that can be scaled but have no Move UI handle.
 local scaleOnly={"TargetFrameToT","FocusFrameToT","Boss1TargetFrame","Boss2TargetFrame","Boss3TargetFrame",

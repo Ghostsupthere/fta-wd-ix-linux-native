@@ -6,6 +6,8 @@ function hud.CreateAnchor(width,height,name)
     local frame=CreateFrame("Frame","DrakeishUI"..name.."Anchor",UIParent)
     frame:SetSize(width,height)
     frame:EnableMouse(false)
+    -- Move UI lists these anchors by name; it only sees one once it exists.
+    if addon.Layout and addon.Layout.RefreshBars then addon.Layout:RefreshBars() end
     return frame
 end
 function hud.RegisterEditor(spec)

@@ -37,6 +37,13 @@ assert(loadfile(M.directory .. "/libs/LibStub/LibStub.lua"))()
 assert(loadfile(M.directory .. "/modules/DragonflightUI/Libs/CallbackHandler-1.0/CallbackHandler-1.0.lua"))()
 M.load(addon, "utils/events.lua")
 M.load(addon, "modules/native_bridge.lua")
+-- Activate-on-key-press is on by default, so its binding calls run at login.
+for _, name in ipairs({ "SetOverrideBinding", "SetOverrideBindingSpell", "SetOverrideBindingClick",
+    "SetOverrideBindingItem", "SetOverrideBindingMacro", "ClearOverrideBindings" }) do
+    _G[name] = _G[name] or function() end
+end
+GetBindingAction = GetBindingAction or function() return "" end
+GetBindingKey = GetBindingKey or function() end
 M.load(addon, "settings_profiles.lua")
 for _, file in ipairs(order) do
     local ok, err = pcall(M.load, addon, "modules/dragon/" .. file .. ".lua")
@@ -55,7 +62,8 @@ local modules = { "equipmentcompare", "itemownership", "altmoney", "hp_low_alert
 for _, name in ipairs(modules) do
     local config = addon:GetModuleConfig(name)
     assert(type(config) == "table", name .. ": no config")
-    assert(config.enabled ~= true and config.new_items ~= true and config.max_distance ~= true,
+    -- Activate-on-key-press is the one module that starts on.
+    assert(name == "keypress" or name == "taxiframe" or (config.enabled ~= true and config.new_items ~= true and config.max_distance ~= true),
         name .. " starts on")
 end
 assert(addon:GetModuleConfig("autoaccept").friends == false and addon:GetModuleConfig("autoaccept").guild == false)
@@ -65,10 +73,11 @@ local count = 0
 for _, option in ipairs(S.options) do if option.id:find("^dragon%.") then count = count + 1 end end
 assert(count == 35, "dragon options registered: " .. count)
 assert(S:Get("dragon.swingtimer.enabled") == false and S:Get("dragon.mail.enabled") == false)
+assert(S:Get("dragon.keypress.enabled") == true and S:Get("dragon.taxiframe.enabled") == true)
 
 -- Ticking a box reaches the module's saved settings.
 assert(S:Set("dragon.hp_low_alert.threshold", 45) and addon:GetModuleConfig("hp_low_alert").threshold == 45)
 assert(S:Set("dragon.altmoney.show_all_realms", true) and addon:GetModuleConfig("altmoney").show_all_realms == true)
 assert(S:Set("dragon.newitems.new_glow_style", "starburst") and addon:GetModuleConfig("newitems").new_glow_style == "starburst")
 assert(not S:Set("dragon.newitems.new_glow_style", "nonsense") or addon:GetModuleConfig("newitems").new_glow_style ~= "nonsense")
-print("Dragon modules: 17 files load in order, start off, 35 settings reach their modules passed")
+print("Dragon modules: 17 files load in order, start off (key press and flight map on), 35 settings reach their modules passed")
