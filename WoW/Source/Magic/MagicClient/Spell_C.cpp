@@ -776,7 +776,7 @@ void Spell_C_Initialize() {
 }
 
 // INLINED
-inline PendingSpellCast::PendingSpellCast() : m_isTrajectoryCast(0) {
+inline PendingSpellCast::PendingSpellCast() : m_isTrajectoryCast(0), m_visualCastDurationMs(0) {
 }
 
 // VERIFY: 672a78e9 manual
@@ -955,6 +955,7 @@ void StartSpellCastVisuals(CGUnit_C* unit, PendingSpellCast* cast, const SpellRe
         return;
     }
 
+    cast->m_visualCastDurationMs = (spell->m_attributesEx & 0x44) ? 0 : castTime;
     cast->m_hidden = hidden;
     PendingSpellCast* current = GetPendingSpellCast(unit->m_castCount, unit->m_castSpellId, unit->m_obj->m_guid);
 

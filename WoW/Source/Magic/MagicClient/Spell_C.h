@@ -55,6 +55,8 @@ class PendingSpellCast : public TSLinkedNode<PendingSpellCast> {
     /* 013A */ uint8_t unused_013A [2];
     /* 013C */ uint32_t m_dwordC;
     /* 0140 */ WOWGUID m_petGuid;
+    // Cast time the visuals were started with; 0 for instant, channelled and hidden casts. Set in StartSpellCastVisuals.
+    int32_t m_visualCastDurationMs;
 
     PendingSpellCast();
     void OnSpellStartPacket(CDataStore* msg);

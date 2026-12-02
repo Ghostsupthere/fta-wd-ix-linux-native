@@ -1,6 +1,7 @@
 #include "GameUI.h"
 #if defined(WOWDECOMP_LINUX)
 #include "WoW/Source/Ui/Linux/WxlNamePlates.h"
+#include "WoW/Source/Ui/Linux/WxlCastWindup.h"
 #endif
 #include "Engine/Source/ConsoleBase/ConsoleVar.h"
 #include "Engine/Source/ConsoleBase/Types.h"
@@ -601,6 +602,7 @@ void CGGameUI::RegisterGameCVars() {
     g_nameplateShowFriendlyTotemsCVar = CVar::Register("nameplateShowFriendlyTotems", nullptr, 0x20, "1", nullptr, CATEGORY_GAME, false, nullptr, false);
 #if defined(WOWDECOMP_LINUX)
     WxlNamePlatesRegisterCVars();
+    WxlCastWindupRegisterCVar();
 #endif
     s_cvNameplateAllowOverlap = CVar::Register("nameplateAllowOverlap", "switches between overlapping nameplates or the (old) never overlapping version", 0x20, "1", nullptr, CATEGORY_GAME, false, nullptr, false);
     g_unitHighlightsCVar = CVar::Register("unitHighlights", "Whether the highlight circle around units should be displayed", 0x10, "1", CGGameUI::UnitHighlightsCVarCallback, CATEGORY_GAME, false, nullptr, false);

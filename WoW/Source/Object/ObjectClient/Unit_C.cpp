@@ -2,6 +2,7 @@
 #include "WoW/Source/Object/ObjectClient/BodyShapeNames.h"
 #include "WoW/Source/Magic/Types.h"
 #include "Unit_C.h"
+#include "WoW/Source/Ui/Linux/WxlCastWindup.h"
 #include <cmath>
 #include <new>
 #include <typeinfo>
@@ -4548,6 +4549,24 @@ void CGUnit_C::PlayBaseAnimation(uint32_t animId, int32_t flags) {
         }
     }
 
+#if defined(WOWDECOMP_LINUX)
+    if (m_castSpellId && (m_animationState & 0x400) && !m_unit->m_unitChannelSpell) {
+        // AnimationData uses the base behavior for stock aliases. Some modern rigs retain their raw ID.
+        auto behavior = GetAnimBehaviorId(anim);
+        auto isWindup = [](uint32_t id) {
+            switch (id) {
+            case ANIM_SPELL_PRECAST:
+            case 828: case 876: case 898: case 920: case 942: case 1088:
+            case 1446: case 1560: case 1594: case 1752: return true;
+            default: return false;
+            }
+        };
+        if (IsSpellPrecastAnim(anim) || isWindup(behavior) || isWindup(anim)) {
+            if (auto* cast = GetPendingSpellCast(m_castCount, m_castSpellId, m_obj->m_guid))
+                speed = WxlCastWindupSpeed(info.m_duration, cast->m_visualCastDurationMs, m_castSpellId);
+        }
+    }
+#endif
     int32_t blend = !(flags & 0x1);
     int32_t blendMount = blend;
     int32_t blendTorso = blend;
