@@ -3,8 +3,8 @@
   "files": [
     {
       "path": "DrakeishUI.toc",
-      "size": 2222,
-      "sha256": "f7bbf65972e23fda614ff089aa5f53686619d2a6983948d8eca13fc85d468101",
+      "size": 2245,
+      "sha256": "22df74cf20b9554f047e6ad8664fb2bf1b8dce3c12aa3a1dc581b2abf4e0f8b7",
       "source": "windows"
     },
     {
@@ -6309,8 +6309,14 @@
     },
     {
       "path": "visual_options.lua",
-      "size": 12487,
-      "sha256": "5772d2920d5b605c783c36be87accf0bc3629c6d2f073de38fdecc59a834bebe",
+      "size": 15106,
+      "sha256": "05613e435f28a38639e35358c5e70f343825cb90710c0f16d0f62c27a285dd57",
+      "source": "fta"
+    },
+    {
+      "path": "warcraftxl_options.lua",
+      "size": 15202,
+      "sha256": "5965ae7f3a222c8d8b8b12f6a8c7c0b46f05f652b747a39985ea65afca482317",
       "source": "fta"
     },
     {
@@ -9825,8 +9831,8 @@
     },
     {
       "path": "settings_window.lua",
-      "size": 49182,
-      "sha256": "3bda2a6cd2baa5ee885d6e8a4bc27c96cf19c96d045af55c2c415493c6a0c158",
+      "size": 50778,
+      "sha256": "66959b980ec408a40abb00d730df31ba6df5bec7411c5d74b149d5163263086a",
       "source": "fta-tweaks"
     },
     {

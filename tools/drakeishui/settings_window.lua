@@ -2,9 +2,13 @@ local _, addon = ...
 local S = addon.Settings
 local NE = DrakeishUI_SocialNE
 local categories = {
-    "Visuals", "Appearance", "Gameplay", "Screen Messages", "Action Bars", "Unit Frames", "Cast and Swing Bars",
-    "Buffs", "Minimap", "Nameplates", "Chat", "Tooltips", "Bags", "Game Windows", "Layout", "Add-ons", "Profiles",
+    "Visuals", "WarcraftXL",
+    "Appearance", "Gameplay", "Screen Messages", "Action Bars", "Unit Frames", "Cast and Swing Bars",
+    "Buffs", "Minimap", "Nameplates", "Chat", "Tooltips", "Bags", "Game Windows", "Layout",
+    "Add-ons", "Profiles",
 }
+-- Headings in the section list: what draws the world, what is the interface, and the rest.
+local headings = { Visuals = "Graphics and WarcraftXL", Appearance = "Interface", ["Add-ons"] = "General" }
 local WIDTH, HEIGHT, CONTENT_WIDTH = 1080, 676, 781
 local CONTROL_WIDTH, CARD_GAP = 152, 9
 local category = "Visuals"
@@ -127,7 +131,7 @@ end
 
 local function updateRow(row)
     local option = row.option
-    row.title:SetText(option.name or "")
+    row.title:SetText(option.label and option.label() or option.name or "")
     if row.update then row.update(row, option) end
     if row.setEnabled then row.setEnabled(not (option.disabled and option.disabled())) end
 end
@@ -251,13 +255,18 @@ widgets.slider = function(row)
     track:SetHeight(4)
     slider:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
 
+    local function shown(option, value)
+        if option.format then return option.format(value) end
+        return tostring(value)
+    end
     edit:SetScript("OnEnterPressed", function(self)
-        local value = tonumber(self:GetText())
+        local value
+        if row.option.parse then value = row.option.parse(self:GetText()) else value = tonumber(self:GetText()) end
         if value and value == value and math.abs(value) < math.huge then write(row.option, value) end
         self:ClearFocus()
         updateRow(row)
     end)
-    edit:SetScript("OnEditFocusLost", function(self) self:SetText(tostring(read(row.option))) end)
+    edit:SetScript("OnEditFocusLost", function(self) self:SetText(shown(row.option, read(row.option))) end)
     row.ClearEditFocus = function() edit:ClearFocus() end
     row.setEnabled = function(on)
         slider:EnableMouse(on)
@@ -278,7 +287,7 @@ widgets.slider = function(row)
         slider:SetValueStep(option.step or 1)
         slider:SetValue(value)
         row.updatingSlider = nil
-        if not edit:HasFocus() then edit:SetText(tostring(value)) end
+        if not edit:HasFocus() then edit:SetText(shown(option, value)) end
     end
 end
 
@@ -547,7 +556,7 @@ local unitPortraitKeys={portrait=true,portraitScale=true,combatGlow=true,combatG
 local function starts(id, prefix) return id:sub(1, #prefix) == prefix end
 local function route(option)
     local id, category, group=option.id,option.category,option.group
-    if option.home then return option.home[1],option.home[2],nil,group end
+    if option.home then return option.home[1],option.home[2],option.home[3],group end
     if category=="Nameplates" then return category,option.page or "General",nil,group end
     if category=="Visuals" then return category,option.page,nil,group end
     if starts(id,"targeting.") then return "Gameplay","Targeting",nil,group end
@@ -635,7 +644,8 @@ end
 
 -- Settings register in file order; these keep the lists in a sensible one. Anything unlisted follows.
 local pageOrder = {
-    ["Visuals"]={"Picture","Sky and Atmosphere","Lighting","Water and Terrain","Effects"},
+    ["Visuals"]={"Picture","Sky and Atmosphere","Lighting","Water and Terrain","Effects","Performance"},
+    ["WarcraftXL"]={"Markers and Outlines","Chevrons","Time, Sky and Weather","Quest Navigation","GM Tools"},
     ["Appearance"]={"Fonts and Textures","Settings Window"},
     ["Gameplay"]={"Camera","Targeting","Group Invitations"},
     ["Screen Messages"]={"Positions","Area Announcements"},
@@ -711,6 +721,9 @@ local function populate()
     addToPage({type="button",name="Key bindings",buttonText="Keybind Mode",action=function()
         if addon.KeybindMode then addon.KeybindMode:Start() end
     end},"Action Bars","General",nil,"Key bindings")
+    for _, extra in ipairs(S.pageRows or {}) do
+        addToPage(extra.option,extra.category,extra.page,extra.tab,extra.group)
+    end
     for section, names in pairs(pageOrder) do
         if pages[section] then reorder(pages[section].list, names) end
     end
@@ -733,18 +746,35 @@ local function selectPage(section,page,tab,match)
     if search:GetText()~="" then search:SetText("") else draw() end
 end
 
+local headingLabels = {}
+local ITEM_HEIGHT, HEADING_HEIGHT = 26, 20
 local function drawNavigation()
-    local used=0
+    local used,y,headingCount=0,0,0
+    local function addHeading(text)
+        headingCount=headingCount+1
+        local item=headingLabels[headingCount]
+        if not item then
+            item=label(treeContent,"GameFontDisableSmall")
+            headingLabels[headingCount]=item
+        end
+        item:ClearAllPoints()
+        item:SetPoint("TOPLEFT",treeContent,"TOPLEFT",4,-y-7)
+        item:SetText(text:upper())
+        item:SetTextColor(.62,.56,.44)
+        item:Show()
+        y=y+HEADING_HEIGHT
+    end
     local function add(text,kind,active,action,first)
         used=used+1
         local item=navigation[used]
         if not item or item.kind~=kind then
             if item then item:Hide() end
-            item=flatItem(treeContent,184,27,kind)
+            item=flatItem(treeContent,184,ITEM_HEIGHT,kind)
             navigation[used]=item
         end
         item:ClearAllPoints()
-        item:SetPoint("TOPLEFT", treeContent,"TOPLEFT",0,-(used-1)*27)
+        item:SetPoint("TOPLEFT", treeContent,"TOPLEFT",0,-y)
+        y=y+ITEM_HEIGHT
         setFlat(item,text,active,action~=nil)
         item:SetScript("OnClick",action)
         if item.rule then if kind=="category" and not first then item.rule:Show() else item.rule:Hide() end end
@@ -754,13 +784,14 @@ local function drawNavigation()
     local categoryY
     for _, name in ipairs(categories) do
         local collection=pages[name]
-        if name==category then categoryY=used*27 end
+        if headings[name] then addHeading(headings[name]) end
+        if name==category then categoryY=y end
         add(name,"category",name==category,collection and function()
             if name==category and pageName then
                 pageName=nil; tabName=nil; highlighted=nil
                 if search:GetText()~="" then search:SetText("") else draw() end
             else selectPage(name,collection.list[1].name) end
-        end or nil,name==categories[1])
+        end or nil,headings[name]~=nil)
         if name==category and pageName and collection then
             for _, page in ipairs(collection.list) do
                 local key=page.name
@@ -769,15 +800,16 @@ local function drawNavigation()
         end
     end
     for i=used+1,#navigation do navigation[i]:Hide() end
-    treeContent:SetHeight(math.max(1,used*27))
+    for i=headingCount+1,#headingLabels do headingLabels[i]:Hide() end
+    treeContent:SetHeight(math.max(1,y))
     -- Refresh the scroll range now (it normally follows a frame later), then keep the offset inside it: after a
     -- shorter list replaces a longer one the old offset would leave the top entries hidden with no scroll bar.
     if tree.UpdateScrollChildRect then tree:UpdateScrollChildRect() end
-    local maxScroll=math.max(0,used*27-tree:GetHeight())
+    local maxScroll=math.max(0,y-tree:GetHeight())
     local current=tree.GetVerticalScroll and tree:GetVerticalScroll() or 0
     local target=math.min(current,maxScroll)
-    if categoryY and (categoryY<target or categoryY+27>target+tree:GetHeight()) then
-        target=math.min(maxScroll,math.max(0,categoryY-27))
+    if categoryY and (categoryY<target or categoryY+ITEM_HEIGHT>target+tree:GetHeight()) then
+        target=math.min(maxScroll,math.max(0,categoryY-ITEM_HEIGHT))
     end
     if target~=current then tree:SetVerticalScroll(target) end
 end
@@ -1045,7 +1077,7 @@ local function build()
             for _, group in ipairs(tab.groups) do
                 -- A switch repeated on several pages is not one page's to reset.
                 for _, option in ipairs(group.options) do
-                    if option.id and not option.shared then ids[option.id]=true end
+                    if option.id and not option.shared and not option.noReset then ids[option.id]=true end
                 end
             end
         end
@@ -1089,11 +1121,12 @@ function S:Close()
     if frame then frame:Hide() end
 end
 
-function S:Open(section)
+function S:Open(section,wanted)
     self:Ready()
     if not frame then build() end
     if section and pages[section] then
-        category,pageName,tabName,highlighted=section,pages[section].list[1].name,nil,nil
+        local first=pages[section].byName[wanted] and wanted or pages[section].list[1].name
+        category,pageName,tabName,highlighted=section,first,nil,nil
         if search:GetText()~="" then
             search:SetText("")
             if frame:IsShown() then return end

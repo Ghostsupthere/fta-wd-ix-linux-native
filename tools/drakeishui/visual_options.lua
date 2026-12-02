@@ -147,6 +147,16 @@ always("lights.enabled", "Dynamic lights")
 toggle("world.staticLamps", "Static lamps", "lights.enabled", "Lights nearby lamps, torches and braziers.")
 slider("world.staticLampStrength", "Static lamp strength", 0, 2, .05, "world.staticLamps")
 slider("world.staticLampRange", "Static lamp distance (yards)", 50, 400, 1, "world.staticLamps")
+group = "Surface lights"
+always("lights.models", "Light characters and buildings", "lights.enabled")
+alwaysSlider("lights.brightness", "Light brightness", 0, 2, .05, "lights.enabled", "Scales the lamps and torches without changing sun, moon or ambient light.")
+alwaysSlider("lights.radius", "Light radius (yards)", 4, 32, 1, "lights.enabled")
+alwaysSlider("lights.range", "Visible light distance (yards)", 32, 256, 8, "lights.enabled", "Lower values reduce lighting work.")
+alwaysSlider("lights.perCell", "Nearby light limit", 2, 16, 1, "lights.enabled", "Lower values favor performance in dense cities.")
+alwaysSlider("lights.flicker", "Flame flicker", 0, .5, .01, "lights.enabled")
+alwaysSlider("lights.flickerSpeed", "Flicker speed", .1, 3, .1, "lights.enabled")
+always("lights.occlusion", "Walls block supported lights", "lights.enabled")
+always("lights.indoorIsolation", "Keep indoor lights indoors", "lights.enabled")
 group = "Lights in fog"
 toggle("atmosphere.nativeLights", "Native lights in fog", "atmosphere.fog", "Needs depth fog, on the Sky and Atmosphere page.")
 slider("atmosphere.lightStrength", "Native light strength", 0, 2, .05, "atmosphere.nativeLights")
@@ -184,6 +194,8 @@ slider("world.footprintStrength", "Footstep brightness", 0, 1, .05, "world.cosme
 group = "Grass"
 always("grass.instanced", "Instanced ground clutter")
 alwaysSlider("grass.windStrength", "Grass wind strength", 0, 2, .05)
+alwaysSlider("grass.windSpeed", "Grass wind speed", 0, 2, .05)
+always("grass.interaction", "Grass parts around you")
 
 page = "Effects"
 master("effects")
@@ -193,6 +205,35 @@ slider("world.softParticleDistance", "Intersection fade distance", .1, 3, .1, "w
 group = "Weapon effects"
 toggle("world.weaponEffects", "Reduce weapon effects")
 slider("world.weaponEffectIntensity", "Weapon effect intensity", 0, 1, .05, "world.weaponEffects")
+
+page = "Performance"
+group = "Limits"
+alwaysSlider("grass.memoryMB", "Grass cache (MB)", 16, 128, 16, nil, "More cache can reduce rebuilding while moving, and uses more memory.")
+alwaysSlider("grass.buildMs", "Grass rebuild budget (ms)", .5, 4, .5, nil, "How many new grass groups begin rebuilding in one frame.")
+alwaysSlider("lights.raysPerFrame", "Light obstruction work", 64, 2048, 64, nil, "Lower values spread the checks over more frames.")
+
+-- Readings and tools; they are not settings, so they are placed on the page directly.
+if WarcraftXL_GetEnvironmentStatus then
+    S.pageRows = S.pageRows or {}
+    local function row(group, option)
+        S.pageRows[#S.pageRows + 1] = { category = "Visuals", page = "Performance", group = group, option = option }
+    end
+    local function reading(index, prefix)
+        row("Readings", { type = "description", label = function()
+            local values = { WarcraftXL_GetEnvironmentStatus() }
+            return prefix .. (values[index] or "not available")
+        end })
+    end
+    reading(1, "Grass: ")
+    reading(2, "Lights: ")
+    reading(3, "Placement comparison: ")
+    local function tool(name, action)
+        row("Tools", { type = "button", name = name, buttonText = "Run", action = function() action(); S:Refresh() end })
+    end
+    if WarcraftXL_ResetEnvironmentTiming then tool("30-second performance sample", WarcraftXL_ResetEnvironmentTiming) end
+    if WarcraftXL_VerifyGrassPlacement then tool("Check grass placement", WarcraftXL_VerifyGrassPlacement) end
+    tool("Refresh readings", function() end)
+end
 
 -- Client settings that are not world visuals sit with what they change.
 page = nil
