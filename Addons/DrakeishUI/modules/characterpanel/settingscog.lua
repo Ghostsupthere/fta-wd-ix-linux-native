@@ -123,8 +123,8 @@ local function build()
     cog:SetScript("OnClick", function(self)
         local entries = {}
         if addon.Settings then
-            entries[#entries + 1] = { text = addon.L["DrakeishUI Settings"], func = function()
-                addon.Settings:Open("Character Panel")
+            entries[#entries + 1] = { text = addon.L["FTA Settings"], func = function()
+                addon.Settings:Open("Game Windows")
             end }
         end
         menuEntries(entries)

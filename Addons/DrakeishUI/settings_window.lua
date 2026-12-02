@@ -2,12 +2,12 @@ local _, addon = ...
 local S = addon.Settings
 local NE = DrakeishUI_SocialNE
 local categories = {
-    "General", "Action Bars", "Unit Frames", "Bags", "Chat", "Cast Bar",
-    "Buffs", "Minimap", "Nameplates", "Tooltips", "Character Panel", "Layout", "Profiles",
+    "Visuals", "Appearance", "Gameplay", "Screen Messages", "Action Bars", "Unit Frames", "Cast and Swing Bars",
+    "Buffs", "Minimap", "Nameplates", "Chat", "Tooltips", "Bags", "Game Windows", "Layout", "Add-ons", "Profiles",
 }
 local WIDTH, HEIGHT, CONTENT_WIDTH = 1080, 676, 781
 local CONTROL_WIDTH, CARD_GAP = 152, 9
-local category = "Character Panel"
+local category = "Visuals"
 local pageName, tabName, highlighted
 local tree, treeContent, tabs, bannerProfile, moveButton, bindButton
 local frame, search, heading, crumb, scroll, content, cardLayer, rowLayer, reset, status
@@ -129,6 +129,7 @@ local function updateRow(row)
     local option = row.option
     row.title:SetText(option.name or "")
     if row.update then row.update(row, option) end
+    if row.setEnabled then row.setEnabled(not (option.disabled and option.disabled())) end
 end
 
 widgets.toggle = function(row)
@@ -139,6 +140,10 @@ widgets.toggle = function(row)
         write(row.option, not not self:GetChecked())
     end)
     row.update = function(_, option) check:SetChecked(read(option)) end
+    row.setEnabled = function(on)
+        if on then check:Enable() else check:Disable() end
+        row.title:SetAlpha(on and 1 or .45)
+    end
 end
 
 -- A dropdown field: dark input-style box, the chosen value on the left, an arrow cap on the right
@@ -254,6 +259,13 @@ widgets.slider = function(row)
     end)
     edit:SetScript("OnEditFocusLost", function(self) self:SetText(tostring(read(row.option))) end)
     row.ClearEditFocus = function() edit:ClearFocus() end
+    row.setEnabled = function(on)
+        slider:EnableMouse(on)
+        edit:EnableMouse(on)
+        if not on then edit:ClearFocus() end
+        local alpha = on and 1 or .45
+        row.title:SetAlpha(alpha); slider:SetAlpha(alpha); edit:SetAlpha(alpha)
+    end
     slider:SetScript("OnValueChanged", function(_, value)
         if not row.updatingSlider and row.option then write(row.option, value) end
     end)
@@ -503,7 +515,9 @@ local function refresh()
 end
 
 local function matches(option, query)
-    local text=table.concat({option.name,option.id,option.category,option.group or "",option.keywords or ""}," "):lower()
+    local path=routes[option.id]
+    local text=table.concat({option.name,option.id,option.category,option.group or "",option.keywords or "",
+        path and path[1] or "",path and path[2] or ""}," "):lower()
     for word in query:gmatch("%S+") do
         if not text:find(word,1,true) then return false end
     end
@@ -528,22 +542,49 @@ for _, card in ipairs({
 end
 local unitNameText={nameClassColor=true,nameMode=true,nameFont=true,nameSize=true,nameOutline=true,nameAnchor=true,nameX=true,nameY=true}
 local unitPortraitKeys={portrait=true,portraitScale=true,combatGlow=true,combatGlowStyle=true}
+-- Every setting has one home, chosen by what it changes on screen rather than by which file registers it.
+-- route returns the section, page, tab and card.
+local function starts(id, prefix) return id:sub(1, #prefix) == prefix end
 local function route(option)
     local id, category, group=option.id,option.category,option.group
-    if id:match("^targeting%.") then return category,"Targeting",nil,group end
-    if category=="General" then return category,"Appearance and Fonts",nil,group end
+    if option.home then return option.home[1],option.home[2],nil,group end
     if category=="Nameplates" then return category,option.page or "General",nil,group end
-    if id:match("^scale%.") then return category,"Element Scale",nil,group end
-    if category=="Character Panel" then return category,"General",nil,group end
+    if category=="Visuals" then return category,option.page,nil,group end
+    if starts(id,"targeting.") then return "Gameplay","Targeting",nil,group end
+    if starts(id,"dragon.camera.") then return "Gameplay","Camera",nil,group end
+    if starts(id,"dragon.autoaccept.") then return "Gameplay","Group Invitations",nil,group end
+    if starts(id,"messages.") then return "Screen Messages","Positions",nil,group end
+    if starts(id,"dragon.mail.") or starts(id,"dragon.questdialog.") or starts(id,"dragon.taxiframe.") then
+        return "Game Windows","Mail, Quests and Flight Map",nil,"Modern windows"
+    end
+    if id=="appearance.accent" or id=="appearance.accentColor" then
+        return "Appearance","Settings Window",nil,"This window"
+    end
+    if id=="appearance.class" then return "Unit Frames","General",nil,"Names" end
+    if category=="General" then return "Appearance","Fonts and Textures",nil,"Whole interface" end
+    if starts(id,"dragon.swingtimer.") then return "Cast and Swing Bars","Weapon Swings",nil,group end
+    if category=="Cast Bar" then
+        return "Cast and Swing Bars",starts(id,"dragon.gcd.") and "Global Cooldown" or "Cast Bar",nil,group
+    end
+    if starts(id,"scale.") then return category,"Element Scale",nil,group end
+    if category=="Layout" then
+        return category,starts(id,"appearance.layout.") and "Editor Text" or "Dimensions",nil,group
+    end
+    if category=="Character Panel" then return "Game Windows","Character Panel",nil,group or "Look" end
     if category=="Action Bars" then
         local bar=id:match("^cooldown%.([^.]+)%.")
         if bar then return category,"Per-bar Cooldowns",barTitles[bar] or bar,"Text style" end
-        if id:match("^cooldown%.") then return category,"Cooldowns",nil,group end
+        if starts(id,"cooldown.") then return category,"Cooldowns",nil,group end
         bar=id:match("^layout%.([^.]+)%.")
         if bar then return category,"Size and Layout",barTitles[bar] or bar,"Button geometry" end
+        if starts(id,"appearance.actions.") or group=="Keybind text" then return category,"Text",nil,group end
         return category,"General",nil,group
     end
     if category=="Unit Frames" or category=="Party and Raid" then
+        if id=="frames.compactRaid" or id=="frames.thinRaid" then return "Unit Frames","Raid","Frames","Raid frames" end
+        if id=="frames.hidePet" then return "Unit Frames","Pet","Frame","Pet frame" end
+        if starts(id,"dragon.personalresource.") then return "Unit Frames","Personal Bars",nil,group end
+        if starts(id,"dragon.hp_low_alert.") then return "Unit Frames","Low Health Warning",nil,group end
         local unit,key=id:match("^unit%.([^.]+)%.(.+)$")
         if unitTitles[unit] then
             if unitPortraitKeys[key] then return "Unit Frames",unitTitles[unit],"Portrait","Portrait" end
@@ -561,27 +602,60 @@ local function route(option)
             if prefix then title=prefix..title:lower() end
             return "Unit Frames",unitTitles[unit],tab,title
         end
-        if category=="Party and Raid" then return "Unit Frames","Raid","Layout",group end
+        if category=="Party and Raid" then return "Unit Frames","Raid","Frames",group end
+        if id=="unit.targetHighlight" then group="Party and raid" end
         return "Unit Frames","General",nil,group
     end
     if category=="Chat" then
         local slot=id:match("^footer%.(%d)%.")
         if slot then return category,"Footer Slots","Slot "..slot,"Readout" end
-        if id:match("^footer%.") then return category,"Footer Slots","General","Footer" end
-        if id:match("^chat%.tab") then return category,"Tabs",nil,"Tabs" end
+        if starts(id,"footer.") then return category,"Footer Slots","General","Footer" end
+        if starts(id,"chat.tab") then return category,"Tabs",nil,"Tabs" end
         if id=="chat.width" or id=="chat.height" then return category,"Size",nil,"Dimensions" end
-        if id=="chat.time" or id=="chat.class" or id=="chat.shorten" then
-            return category,"Timestamps",nil,"Message formatting"
+        if id=="chat.time" or id=="chat.class" or id=="chat.shorten" or id=="chat.lines" or id=="chat.fade" then
+            return category,"Messages",nil,"Messages"
         end
         return category,"Appearance",nil,group
     end
-    if category=="Tooltips" and id:match("^tooltip%.") then return category,"Tooltips",nil,group end
+    if category=="Tooltips" then
+        if starts(id,"appearance.tooltips.") or group=="Text Sizes" then return category,"Text",nil,group end
+        if group=="Placement" or group=="Visibility" then return category,"Placement and Visibility",nil,group end
+        if starts(id,"dragon.") or group=="Details" then return category,"Item Information",nil,group end
+        return category,"Style",nil,group
+    end
     if category=="Bags" then
-        local name=id:match("^bagQuality%.level") and "Item Level" or
-            ((id:match("^bagster%.") and not id:match("^bagster%.glow%.")) and "Layout" or "Quality")
+        if starts(id,"dragon.newitems.") then return category,"New Items",nil,group end
+        if starts(id,"dragon.altmoney.") then return category,"Character Gold",nil,group end
+        local name=starts(id,"bagQuality.level") and "Item Level" or
+            ((starts(id,"bagster.") and not starts(id,"bagster.glow.")) and "Layout and Sorting" or "Item Quality")
         return category,name,nil,group
     end
     return category,group or "General",nil,group
+end
+
+-- Settings register in file order; these keep the lists in a sensible one. Anything unlisted follows.
+local pageOrder = {
+    ["Visuals"]={"Picture","Sky and Atmosphere","Lighting","Water and Terrain","Effects"},
+    ["Appearance"]={"Fonts and Textures","Settings Window"},
+    ["Gameplay"]={"Camera","Targeting","Group Invitations"},
+    ["Screen Messages"]={"Positions","Area Announcements"},
+    ["Action Bars"]={"General","Text","Size and Layout","Cooldowns","Per-bar Cooldowns"},
+    ["Cast and Swing Bars"]={"Cast Bar","Global Cooldown","Weapon Swings"},
+    ["Chat"]={"Appearance","Messages","Tabs","Size","Footer Slots"},
+    ["Tooltips"]={"Style","Placement and Visibility","Text","Item Information"},
+    ["Bags"]={"Item Quality","Item Level","New Items","Layout and Sorting","Character Gold"},
+    ["Game Windows"]={"Character Panel","Mail, Quests and Flight Map"},
+    ["Layout"]={"Dimensions","Element Scale","Editor Text"},
+}
+local function reorder(list, names)
+    local rank, original = {}, {}
+    for i, name in ipairs(names) do rank[name] = i end
+    for i, item in ipairs(list) do original[item] = i end
+    table.sort(list, function(a, b)
+        local x, y = rank[a.name] or 100, rank[b.name] or 100
+        if x ~= y then return x < y end
+        return original[a] < original[b]
+    end)
 end
 
 local function pageFor(category,name)
@@ -637,6 +711,11 @@ local function populate()
     addToPage({type="button",name="Key bindings",buttonText="Keybind Mode",action=function()
         if addon.KeybindMode then addon.KeybindMode:Start() end
     end},"Action Bars","General",nil,"Key bindings")
+    for section, names in pairs(pageOrder) do
+        if pages[section] then reorder(pages[section].list, names) end
+    end
+    local raid=pages["Unit Frames"] and pages["Unit Frames"].byName.Raid
+    if raid then reorder(raid.tabs, {"Frames","Values","Text","Bar Size","Portrait"}) end
 end
 
 local draw
@@ -838,8 +917,7 @@ draw=function()
     crumb:SetText(query=="" and pageName and category or "")
     drawNavigation()
     drawTabs(query=="" and page or nil)
-    reset.category=category
-    if category=="Unit Frames" and (pageName=="Party" or pageName=="Raid") then reset.category="Party and Raid" end
+    reset.page=page
     if S:IsReady() and query=="" and page and category~="Profiles" and y>0 then reset:Show() else reset:Hide() end
     content:SetHeight(math.max(1,y))
     scroll:SetVerticalScroll(jump and math.min(math.max(0,y-scroll:GetHeight()),math.max(0,jump-36)) or 0)
@@ -873,7 +951,7 @@ local function build()
     frame:SetClampedToScreen(true)
     frame:SetMovable(true)
     tinsert(UISpecialFrames, frame:GetName())
-    NE.chrome.Apply(frame, { layout = "ButtonFrameTemplateNoPortrait", title = "DrakeishUI Settings", noPortrait = true })
+    NE.chrome.Apply(frame, { layout = "ButtonFrameTemplateNoPortrait", title = "FTA Settings", noPortrait = true })
     frame.CloseButton:SetScript("OnClick", function() frame:Hide() end)
     local drag = CreateFrame("Frame", nil, frame)
     drag:SetFrameLevel(frame:GetFrameLevel() + 12)
@@ -959,9 +1037,20 @@ local function build()
     scroll:SetScrollChild(content)
     NE.scrollbar.BuildCustomPixel(scroll)
 
-    reset = button(pane, 148, "Reset this section")
+    reset = button(pane, 148, "Reset this page")
     reset:SetPoint("BOTTOMRIGHT", -13, 12)
-    reset:SetScript("OnClick", function() S:Reset(reset.category) end)
+    reset:SetScript("OnClick", function()
+        local ids={}
+        for _, tab in ipairs(reset.page.tabs) do
+            for _, group in ipairs(tab.groups) do
+                -- A switch repeated on several pages is not one page's to reset.
+                for _, option in ipairs(group.options) do
+                    if option.id and not option.shared then ids[option.id]=true end
+                end
+            end
+        end
+        S:Reset(function(option) return ids[option.id] end)
+    end)
     status = label(pane, "GameFontHighlightSmall")
     status:SetPoint("BOTTOMLEFT", 15, 13)
     status:SetWidth(363)
@@ -983,6 +1072,7 @@ local function build()
     if type(saved)=="table" and pages[saved.category] and pages[saved.category].byName[saved.page] then
         category,pageName,tabName=saved.category,saved.page,saved.tab
     end
+    if not pages[category] then category="Appearance" end
     pageName=pageName or (pages[category] and pages[category].list[1].name)
     if addon.Layout and addon.Layout.SetEditing then hooksecurefunc(addon.Layout,"SetEditing",refresh) end
     S.onRefresh = refresh

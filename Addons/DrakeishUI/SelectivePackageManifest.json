@@ -3,8 +3,8 @@
   "files": [
     {
       "path": "DrakeishUI.toc",
-      "size": 2203,
-      "sha256": "9b3f3a5935bcaf5abaec317d98832b877fd4936e3ace1433df36bdeeea3cc281",
+      "size": 2222,
+      "sha256": "f7bbf65972e23fda614ff089aa5f53686619d2a6983948d8eca13fc85d468101",
       "source": "windows"
     },
     {
@@ -27,8 +27,8 @@
     },
     {
       "path": "appearance.lua",
-      "size": 13865,
-      "sha256": "203a681a76b8667296a1845d01d93e0e5e95bebe06088e72f3b74160fd802b7b",
+      "size": 13849,
+      "sha256": "a66d2b7a34877940c64c0be8fac3ee50c7e87274c5ceb9fa4bb071a04e660c97",
       "source": "fta-tweaks"
     },
     {
@@ -6308,6 +6308,12 @@
       "source": "fta"
     },
     {
+      "path": "visual_options.lua",
+      "size": 12487,
+      "sha256": "5772d2920d5b605c783c36be87accf0bc3629c6d2f073de38fdecc59a834bebe",
+      "source": "fta"
+    },
+    {
       "path": "fta_ui_tweaks.lua",
       "size": 19039,
       "sha256": "c35d156d900d209fd94d6bc154bc49add51e596226853fd5285c392c44ea20f9",
@@ -8889,8 +8895,8 @@
     },
     {
       "path": "modules/characterpanel/settingscog.lua",
-      "size": 5949,
-      "sha256": "c6a4cf091f27e6a57b12e543f3be4a24deb8eb51d3ca0ea88db0a44f5c04ff7e",
+      "size": 5939,
+      "sha256": "69e95a31107b80523bfa88054c223e41e1c85808714553a63501204761a2de83",
       "source": "windows"
     },
     {
@@ -9795,8 +9801,8 @@
     },
     {
       "path": "settings_character.lua",
-      "size": 2929,
-      "sha256": "c8e0ec61eba05f0fbaef01cc6ac36124e99c49310d501eaf74683900501bdd18",
+      "size": 3269,
+      "sha256": "297fa9bde25f847b46aa1bc50abcd169c4dfb2c6541d5f986c5e7472c42b9b3c",
       "source": "fta-tweaks"
     },
     {
@@ -9807,20 +9813,20 @@
     },
     {
       "path": "settings_interface.lua",
-      "size": 19164,
-      "sha256": "1955439d1a832e3d60df713fdb0a4cc16c6279a74f24c6cd063635fd92618548",
+      "size": 19161,
+      "sha256": "bad7a5586479137e7fe03048060571428d9b7579ac2f4afe33bfff704bbbce44",
       "source": "fta-tweaks"
     },
     {
       "path": "settings_profiles.lua",
-      "size": 21003,
-      "sha256": "0cf6ec36737f9b172bb58a3af26ce7cba39b837e50decd21343448d2a9dbc154",
+      "size": 21208,
+      "sha256": "6556e9c812917f58e86faca1761df5b37ed22c9daadb02f0837b2d9ff77809ab",
       "source": "fta-tweaks"
     },
     {
       "path": "settings_window.lua",
-      "size": 43953,
-      "sha256": "3cf4995a4be12cbd1534d5910be1213f0d2201638873822089a20c6940ad2efa",
+      "size": 49182,
+      "sha256": "3bda2a6cd2baa5ee885d6e8a4bc27c96cf19c96d045af55c2c415493c6a0c158",
       "source": "fta-tweaks"
     },
     {

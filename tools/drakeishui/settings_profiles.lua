@@ -140,6 +140,13 @@ local function migrate()
                 local old = validate(option, option.legacy())
                 if old ~= nil then private.profile[id] = copy(old) end
             end
+            -- A setting split off an older one starts with that one's saved value, once.
+            if option.copyFrom then
+                local shared = private.shared and db.shared[private.shared]
+                for _, profile in ipairs({ private.profile, shared }) do
+                    if profile[id] == nil then profile[id] = copy(profile[option.copyFrom]) end
+                end
+            end
             private.migrated[id] = true
         end
     end
@@ -381,12 +388,15 @@ function S:Set(id, value)
     return true
 end
 
+-- category is a section name, a function that picks options, or nil for everything in the profile.
 function S:Reset(category, includeLocal)
     if not character then return end
     local profile = activeProfile()
     local callbacks = {}
     for _, option in ipairs(self.options) do
-        if not category or option.category == category then
+        local picked = not category or option.category == category
+        if type(category) == "function" then picked = category(option) end
+        if picked then
             if option.localGet then
                 if category or includeLocal then setLocal(option,nil) end
             else

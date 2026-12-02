@@ -39,11 +39,11 @@ register("enabled","Override UI fonts and colors","toggle",true,{
 register("font","Global font","font","inherit",{choices=fontChoices})
 register("bar","Status bar texture","dropdown","current",{choices=choices("current","Existing texture","dragon","Dragonflight","flat","Flat")})
 register("accent","Custom settings title color","toggle",false,{
-    desc="Color the page headings in this DrakeishUI Settings window using the color below instead of default gold.",
+    desc="Color the page headings in the FTA Settings window using the color below instead of default gold.",
     keywords="use custom settings accent heading title",
 })
 register("accentColor","Settings title color","colour",{1,.82,0},{
-    desc="Heading color used in this DrakeishUI Settings window when Custom settings title color is enabled.",
+    desc="Heading color used in the FTA Settings window when Custom settings title color is enabled.",
     disabled=function() return not S:Get("appearance.accent") end,
     keywords="settings accent color heading title",
 })
@@ -174,7 +174,7 @@ end
 
 function A:ApplyColor(fs,group,unit)
     local old=state(fs)
-    if not old or not old.r then return end
+    if not old or not old.r or old.held then return end
     if keptGroups[group] then old.keep,old.keepUnit=group,unit end
     local r,g,b=overrideColor(group,unit)
     if r then
@@ -191,6 +191,14 @@ end
 function A:ReleaseColor(fs)
     local old=originals[fs]
     if old then old.keep,old.painted=nil,nil end
+end
+
+-- While held, a more specific option colours this text and the presets leave it alone.
+function A:HoldColor(fs, held)
+    local old=state(fs)
+    if not old then return end
+    if held then self:ReleaseColor(fs) end
+    old.held=held or nil
 end
 
 function A:GetAccent()
@@ -303,4 +311,8 @@ for _, event in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_TARGET_CHANGED","PLAYER_
     "UNIT_SPELLCAST_START","UNIT_SPELLCAST_CHANNEL_START","UNIT_SPELLCAST_INTERRUPTED","UNIT_SPELLCAST_STOP"}) do
     pcall(events.RegisterEvent,events,event)
 end
-events:SetScript("OnEvent",function() if S:IsReady() then owners() end end)
+events:SetScript("OnEvent",function()
+    if not S:IsReady() then return end
+    owners()
+    if addon.RefreshUnitNameStyles then addon.RefreshUnitNameStyles() end
+end)

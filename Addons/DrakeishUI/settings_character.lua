@@ -59,6 +59,12 @@ function CP:Config()
     return legacy
 end
 
+local function openFromMenu()
+    if PlaySound then PlaySound("igMainMenuOption") end
+    HideUIPanel(GameMenuFrame)
+    S:Open()
+end
+-- The client's game menu button becomes the one way into these settings. Older clients get a button added.
 local function addGameMenuButton()
     local menu = GameMenuFrame
     local previous = GameMenuButtonWXLVisuals or GameMenuButtonOptions
@@ -66,18 +72,18 @@ local function addGameMenuButton()
     if not menu or not previous or not nextButton then return end
 
     local button = CreateFrame("Button", "DrakeishUISettingsGameMenuButton", menu, "GameMenuButtonTemplate")
-    button:SetText("DrakeishUI Settings")
+    button:SetText("FTA Settings")
     button:SetPoint("TOP", previous, "BOTTOM", 0, -1)
     nextButton:ClearAllPoints()
     nextButton:SetPoint("TOP", button, "BOTTOM", 0, -1)
     menu:SetHeight(menu:GetHeight() + button:GetHeight() + 1)
-    button:SetScript("OnClick", function()
-        HideUIPanel(menu)
-        S:Open()
-    end)
+    button:SetScript("OnClick", openFromMenu)
 end
 
-if InCombatLockdown() then
+if GameMenuButtonWXLVisuals then
+    GameMenuButtonWXLVisuals:SetText("FTA Settings")
+    GameMenuButtonWXLVisuals:SetScript("OnClick", openFromMenu)
+elseif InCombatLockdown() then
     local menuEvents = CreateFrame("Frame")
     menuEvents:RegisterEvent("PLAYER_REGEN_ENABLED")
     menuEvents:SetScript("OnEvent", function(self)

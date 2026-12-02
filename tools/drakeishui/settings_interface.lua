@@ -313,24 +313,24 @@ end
 -- The old Interface Options pages open the new window instead. -------------------------------------------------
 local function open(section) return function() if addon.Settings then addon.Settings:Open(section) end end end
 L.OpenOptions = open("Action Bars")
-if M then M.OpenOptions = open("General") end
+if M then M.OpenOptions = open("Screen Messages") end
 
 -- One pointer page remains under Interface > AddOns so players who look there find the window.
 local panel = CreateFrame("Frame", "DrakeishUISettingsPointer", UIParent)
-panel.name = "DrakeishUI"
+panel.name = "FTA Settings"
 local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
 title:SetPoint("TOPLEFT", 16, -16)
-title:SetText("DrakeishUI")
+title:SetText("FTA Settings")
 local text = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 text:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -12)
 text:SetPoint("RIGHT", panel, "RIGHT", -24, 0)
 text:SetJustifyH("LEFT")
-text:SetText("All DrakeishUI settings are in one window: raid and pet frames, action bars, bags, chat, screen messages and more. "
+text:SetText("Visuals and interface settings are in one window: graphics, unit frames, action bars, bags, chat and more. "
     .. "You can also open it with /drakeish or from the game menu.")
 local openButton = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
 openButton:SetSize(220, 26)
 openButton:SetPoint("TOPLEFT", text, "BOTTOMLEFT", 0, -16)
-openButton:SetText("Open DrakeishUI Settings")
+openButton:SetText("Open FTA Settings")
 openButton:SetScript("OnClick", function()
     if HideUIPanel and InterfaceOptionsFrame then HideUIPanel(InterfaceOptionsFrame) end
     addon.Settings:Open()

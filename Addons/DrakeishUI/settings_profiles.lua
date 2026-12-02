@@ -388,12 +388,15 @@ function S:Set(id, value)
     return true
 end
 
+-- category is a section name, a function that picks options, or nil for everything in the profile.
 function S:Reset(category, includeLocal)
     if not character then return end
     local profile = activeProfile()
     local callbacks = {}
     for _, option in ipairs(self.options) do
-        if not category or option.category == category then
+        local picked = not category or option.category == category
+        if type(category) == "function" then picked = category(option) end
+        if picked then
             if option.localGet then
                 if category or includeLocal then setLocal(option,nil) end
             else

@@ -56,6 +56,12 @@ local reused = assert(M.find("Slider", nil, true))
 assert(reused == slider and slider.value == -1)
 slider:SetValue(120)
 S:Open("Action Bars")
+-- Action Bars opens on its General page, which lists first; Cooldowns is the next one down.
+local cooldowns
+for _, frame in ipairs(M.frames) do
+    if frame.kind == "page" and frame:IsVisible() and frame.text:GetText() == "Cooldowns" then cooldowns = frame end
+end
+assert(cooldowns, "no Cooldowns page in the list").scripts.OnClick()
 assert(S:Get("cooldown.size") == 14 and slider.value == 14)
 local saved = DrakeishUI_Config.characters["Test Realm\031Fixture"].profile
 assert(saved["cooldown.size"] == nil and saved["chat.fade"] == 120)

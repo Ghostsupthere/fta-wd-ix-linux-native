@@ -79,7 +79,11 @@ local function Change(key, value)
 end
 local flow = 60
 local groups, group = {}, nil
+local masterSwitch  -- the custom world visuals switch; hidden on tabs it does not control
 local function SelectGroup(key)
+    if masterSwitch then
+        if key == "Picture" or key == "Text" then masterSwitch:Hide() else masterSwitch:Show() end
+    end
     for name, row in pairs(groups) do
         if name == key then
             row.frame:Show()
@@ -159,114 +163,23 @@ local function Slider(label, key, _, _, low, high, step, parent, format, help, i
         slider=true, value=valueText, format=format or "%.2f", independent=independent}
 end
 
-Check("Use these settings", preview, 1, 64, nil, "Preview these controls in the world. Clear this switch to return to your launch profile.")
+Check("Use custom world visuals", preview, 1, 64, nil,
+    "On: the greyed-out settings on these tabs take effect. Off: fog, water, lighting and effects follow your launcher settings.")
+masterSwitch = controls[#controls].frame
 
-Group("Environment", "Environment", 0, 0)
-Section("Fog and shafts", 104)
-Check("Depth fog", "atmosphere.fog", 1, 126)
-Check("Sun and moon shafts", "atmosphere.shafts", 2, 126)
-Slider("Fog density", "atmosphere.density", 1, 177, 0, 2, .05, "atmosphere.fog", nil, "Scales atmospheric fog without changing view distance.")
-Slider("Shaft strength", "atmosphere.shaftStrength", 2, 177, 0, 2, .05, "atmosphere.shafts")
-Check("Zone-specific fog", "atmosphere.regions", 1, 213, "atmosphere.fog",
-    "Uses authored fog settings where the current area has a profile.")
-Check("Fog transparent models", "atmosphere.transparentFog", 2, 213, "atmosphere.fog")
-Check("Ground mist", "atmosphere.mist", 1, 246, "atmosphere.fog")
-Check("Moving fog detail", "atmosphere.drift", 2, 246, "atmosphere.fog")
-Slider("Ground mist strength", "atmosphere.mistStrength", 1, 299, 0, 2, .05, "atmosphere.mist")
-Slider("Fog variation", "atmosphere.variation", 2, 299, 0, 2, .05, "atmosphere.drift")
-Slider("Fog movement (yards/sec)", "atmosphere.wind", 1, 349, 0, 12, .25, "atmosphere.drift",
-    nil, "Needs variation above 0. A speed of 0 freezes the pattern.")
-Slider("Fog detail size (yards)", "atmosphere.patchSize", 2, 349, 10, 120, 5, "atmosphere.drift",
-    "%.0f", "Needs variation above 0. Higher values make broader patches.")
-
-Check("Weather-driven fog movement", "atmosphere.weatherDrift", 1, 0, "atmosphere.drift")
-Check("Refine shaft edges", "atmosphere.shaftEdges", 1, 0, "atmosphere.shafts")
-
-Section("Night and local lighting", 452)
-Check("Outdoor night darkening", "atmosphere.night", 1, 474)
-Check("Night light halos", "atmosphere.glow", 2, 474, nil, "Adds a soft glow around bright scene pixels after dark.")
-Slider("Night darkening", "atmosphere.nightDarkness", 1, 526, 0, 1, .05, "atmosphere.night")
-Slider("Halo strength", "atmosphere.glowStrength", 2, 526, 0, 2, .05, "atmosphere.glow")
-Check("Native lights in fog", "atmosphere.nativeLights", 1, 559, "atmosphere.fog")
-Check("Player lantern in fog", "atmosphere.lantern", 2, 559, "atmosphere.fog", "Adds a warm, local light to the fog near your character.")
-Slider("Native light strength", "atmosphere.lightStrength", 1, 612, 0, 2, .05, "atmosphere.nativeLights")
-Slider("Lantern strength", "atmosphere.lanternStrength", 2, 612, 0, 2, .05, "atmosphere.lantern")
-
-Check("Static lamps", "world.staticLamps", 1, 0, "lights.enabled",
-    "Lights eligible nearby lamps, torches, and braziers. Requires Dynamic lights and the lamp catalog.")
-Slider("Static lamp strength", "world.staticLampStrength", 1, 0, 0, 2, .05, "world.staticLamps")
-Slider("Static lamp distance (yards)", "world.staticLampRange", 1, 0, 50, 400, 1, "world.staticLamps", "%.0f yd")
-
-Group("World", "World & Combat", 1, 0)
-Section("Character")
-Check("Character rim light", "world.characterRim", 1, 0, nil, "Adds a directional edge light to your character and equipment.")
-Slider("Rim strength", "world.rimStrength", 1, 0, 0, 1, .05, "world.characterRim")
-Slider("Rim taper", "world.rimWidth", 1, 0, 1, 8, .25, "world.characterRim")
-Slider("Rim tint (warm to cool)", "world.rimTint", 1, 0, 0, 1, .05, "world.characterRim")
-Section("Local lights")
-Check("Lootable corpse lights", "atmosphere.corpseLights", 1, 0, nil,
-    "Adds a faint light near a few nearby lootable corpses.")
-
-
-Group("Effects", "Effects & Physics", 2, 0)
-Section("Particles")
-Check("Soft particles", "world.softParticles", 1, 0, nil,
-    "Fades supported mist, smoke, and spell billboards where they meet solid surfaces.")
-Slider("Intersection fade distance", "world.softParticleDistance", 1, 0, .1, 3, .1, "world.softParticles", "%.1f yd")
-Section("Weapon effects")
-Check("Reduce weapon effects", "world.weaponEffects", 1, 0, nil,
-    "Reduces particle emission and trail brightness for equipped weapons in the world.")
-Slider("Weapon effect intensity", "world.weaponEffectIntensity", 1, 0, 0, 1, .05, "world.weaponEffects")
-Section("Spell effects")
-Check("Spell effect lights (experimental)", "atmosphere.spellLights", 1, 0, nil,
-    "Adds up to four small lights from nearby spell effects and projectiles.")
-Slider("Spell light brightness", "atmosphere.spellLightStrength", 1, 0, 1, 5, .1, "atmosphere.spellLights", nil,
-    "Multiplies the light from spell effects, 1 to 5. Raise it if walls stay dark.")
-Slider("Spell light distance (yards)", "atmosphere.spellLightRange", 1, 0, 2, 16, .5, "atmosphere.spellLights", "%.1f",
-    "How far each spell light reaches across nearby surfaces.")
-
-Group("Terrain", "Terrain & Water", 0, 1)
-Section("Terrain")
-Check("Colorful footsteps", "world.cosmeticFootprints", 1, 0, nil,
-    "Colors your character's existing footprint decals on surfaces that show footsteps.")
-Slider("Footstep brightness", "world.footprintStrength", 1, 0, 0, 1, .05, "world.cosmeticFootprints")
-Check("Dynamic lights", "lights.enabled", 1, 0, nil, "Enables the existing surface-light grid.", true)
-Check("Instanced ground clutter", "grass.instanced", 1, 0, nil, nil, true)
-Slider("Grass wind strength", "grass.windStrength", 1, 0, 0, 2, .05, nil, nil, nil, true)
-Check("Rain-wet surfaces", "atmosphere.wetSurfaces", 1, 0, nil,
-    "Adds damp terrain and model lighting outdoors during rain.")
-
-Check("Cloud shadows", "atmosphere.cloudShadows", 1, 0, nil,
-    "Moves soft cloud shade across outdoor terrain and buildings and dims nearby fog light.")
-Check("Terrain shadows", "atmosphere.terrainShadows", 1, 0, nil,
-    "Shades nearby ground behind hills when the sun is low.")
-
-Section("Water", 671)
-Check("Modern water", "water.modern", 1, 695)
-Slider("Water quality", "water.quality", 2, 711, 1, 3, 1, "water.modern", "%.0f")
-Check("Water waves", "water.waves", 1, 744, "water.modern")
-Check("Movement ripples", "water.ripples", 2, 744, "water.modern")
-Check("Rain rings", "water.rainRings", 1, 0, "water.modern")
-Check("Lamp reflections", "water.lampGlints", 1, 0, "water.modern",
-    "Adds glints from nearby static lamps and the player lantern at night.")
-Slider("Wave strength", "water.waveStrength", 1, 798, 0, 2, .05, "water.waves")
-Slider("Ripple strength", "water.rippleStrength", 2, 798, 0, 2, .05, "water.ripples")
-Slider("Shore foam", "water.foam", 1, 849, 0, 2, .05, "water.modern")
-Slider("Water reflections", "water.reflections", 2, 849, 0, 2, .05, "water.modern")
-Slider("Water clarity", "water.clarity", 1, 900, 0, 2, .05, "water.modern")
-
-Group("Text", "Text & Image", 1, 1)
-Section("Image")
-Check("SMAA anti-aliasing", "image.smaa", 1, 0, nil,
-    "Smooths jagged edges in the world. Names and the interface are not affected.", true)
-Check("Sharpening", "image.sharpen", 1, 0, nil,
-    "Restores fine detail in the world with contrast adaptive sharpening.", true)
-Slider("Sharpening strength", "image.sharpenStrength", 1, 0, 0, 1, .05, "image.sharpen", nil, nil, true)
+Group("Picture", "Picture", 0, 0)
+Section("Bloom")
 Check("Enhanced bloom", "image.bloom", 1, 0, nil,
     "Adds glow around bright areas. Replaces the standard full-screen glow while in the world.", true)
 Slider("Bloom intensity", "image.bloomStrength", 1, 0, 0, 1, .05, "image.bloom", nil, nil, true)
 Slider("Bloom threshold", "image.bloomThreshold", 1, 0, 0, 1, .05, "image.bloom", nil,
     "How bright an area must be to glow. Lower values glow more.", true)
+Section("Sharpness and edges")
+Check("Sharpening", "image.sharpen", 1, 0, nil,
+    "Restores fine detail in the world with contrast adaptive sharpening.", true)
+Slider("Sharpening strength", "image.sharpenStrength", 1, 0, 0, 1, .05, "image.sharpen", nil, nil, true)
+Check("SMAA anti-aliasing", "image.smaa", 1, 0, nil,
+    "Smooths jagged edges in the world. Names and the interface are not affected.", true)
 Section("Colour")
 Check("Colour adjustments", "image.color", 1, 0, nil, "Adjusts the colour of the world. The interface is not affected.", true)
 Slider("Temperature (cool to warm)", "image.temperature", 1, 0, -1, 1, .05, "image.color", nil, nil, true)
@@ -275,7 +188,101 @@ Slider("Contrast", "image.contrast", 1, 0, -1, 1, .05, "image.color", nil, nil, 
 Slider("Vibrance", "image.vibrance", 1, 0, -1, 1, .05, "image.color", nil,
     "Changes saturation most in muted colours.", true)
 Slider("Vignette", "image.vignette", 1, 0, 0, 1, .05, "image.color", nil, "Darkens the corners of the view.", true)
-Section("Area names")
+
+Group("Sky", "Sky & Fog", 1, 0)
+Section("Fog")
+Check("Depth fog", "atmosphere.fog", 1, 126)
+Slider("Fog density", "atmosphere.density", 1, 177, 0, 2, .05, "atmosphere.fog", nil, "Scales atmospheric fog without changing view distance.")
+Check("Zone-specific fog", "atmosphere.regions", 1, 213, "atmosphere.fog",
+    "Uses authored fog settings where the current area has a profile.")
+Check("Fog transparent models", "atmosphere.transparentFog", 2, 213, "atmosphere.fog")
+Check("Ground mist", "atmosphere.mist", 1, 246, "atmosphere.fog")
+Slider("Ground mist strength", "atmosphere.mistStrength", 1, 299, 0, 2, .05, "atmosphere.mist")
+Check("Moving fog detail", "atmosphere.drift", 2, 246, "atmosphere.fog")
+Slider("Fog variation", "atmosphere.variation", 2, 299, 0, 2, .05, "atmosphere.drift")
+Slider("Fog movement (yards/sec)", "atmosphere.wind", 1, 349, 0, 12, .25, "atmosphere.drift",
+    nil, "Needs variation above 0. A speed of 0 freezes the pattern.")
+Slider("Fog detail size (yards)", "atmosphere.patchSize", 2, 349, 10, 120, 5, "atmosphere.drift",
+    "%.0f", "Needs variation above 0. Higher values make broader patches.")
+Check("Weather-driven fog movement", "atmosphere.weatherDrift", 1, 0, "atmosphere.drift")
+Section("Light shafts")
+Check("Sun and moon shafts", "atmosphere.shafts", 2, 126)
+Slider("Shaft strength", "atmosphere.shaftStrength", 2, 177, 0, 2, .05, "atmosphere.shafts")
+Check("Refine shaft edges", "atmosphere.shaftEdges", 1, 0, "atmosphere.shafts")
+Section("Night")
+Check("Outdoor night darkening", "atmosphere.night", 1, 474)
+Slider("Night darkening", "atmosphere.nightDarkness", 1, 526, 0, 1, .05, "atmosphere.night")
+Check("Night light halos", "atmosphere.glow", 2, 474, nil, "Adds a soft glow around bright scene pixels after dark.")
+Slider("Halo strength", "atmosphere.glowStrength", 2, 526, 0, 2, .05, "atmosphere.glow")
+Section("Shadows")
+Check("Cloud shadows", "atmosphere.cloudShadows", 1, 0, nil,
+    "Moves soft cloud shade across outdoor terrain and buildings and dims nearby fog light.")
+Check("Terrain shadows", "atmosphere.terrainShadows", 1, 0, nil,
+    "Shades nearby ground behind hills when the sun is low.")
+
+Group("Lighting", "Lighting", 2, 0)
+Section("Lamps and torches")
+Check("Dynamic lights", "lights.enabled", 1, 0, nil, "Enables the existing surface-light grid.", true)
+Check("Static lamps", "world.staticLamps", 1, 0, "lights.enabled",
+    "Lights eligible nearby lamps, torches, and braziers. Requires Dynamic lights and the lamp catalog.")
+Slider("Static lamp strength", "world.staticLampStrength", 1, 0, 0, 2, .05, "world.staticLamps")
+Slider("Static lamp distance (yards)", "world.staticLampRange", 1, 0, 50, 400, 1, "world.staticLamps", "%.0f yd")
+Section("Lights in fog")
+Check("Native lights in fog", "atmosphere.nativeLights", 1, 559, "atmosphere.fog")
+Slider("Native light strength", "atmosphere.lightStrength", 1, 612, 0, 2, .05, "atmosphere.nativeLights")
+Check("Player lantern in fog", "atmosphere.lantern", 2, 559, "atmosphere.fog", "Adds a warm, local light to the fog near your character.")
+Slider("Lantern strength", "atmosphere.lanternStrength", 2, 612, 0, 2, .05, "atmosphere.lantern")
+Section("Spells and corpses")
+Check("Spell effect lights (experimental)", "atmosphere.spellLights", 1, 0, nil,
+    "Adds up to four small lights from nearby spell effects and projectiles.")
+Slider("Spell light brightness", "atmosphere.spellLightStrength", 1, 0, 1, 5, .1, "atmosphere.spellLights", nil,
+    "Multiplies the light from spell effects, 1 to 5. Raise it if walls stay dark.")
+Slider("Spell light distance (yards)", "atmosphere.spellLightRange", 1, 0, 2, 16, .5, "atmosphere.spellLights", "%.1f",
+    "How far each spell light reaches across nearby surfaces.")
+Check("Lootable corpse lights", "atmosphere.corpseLights", 1, 0, nil,
+    "Adds a faint light near a few nearby lootable corpses.")
+Section("Character rim light")
+Check("Character rim light", "world.characterRim", 1, 0, nil, "Adds a directional edge light to your character and equipment.")
+Slider("Rim strength", "world.rimStrength", 1, 0, 0, 1, .05, "world.characterRim")
+Slider("Rim taper", "world.rimWidth", 1, 0, 1, 8, .25, "world.characterRim")
+Slider("Rim tint (warm to cool)", "world.rimTint", 1, 0, 0, 1, .05, "world.characterRim")
+
+Group("Water", "Water & Ground", 0, 1)
+Section("Water")
+Check("Modern water", "water.modern", 1, 695)
+Slider("Water quality", "water.quality", 2, 711, 1, 3, 1, "water.modern", "%.0f")
+Check("Water waves", "water.waves", 1, 744, "water.modern")
+Slider("Wave strength", "water.waveStrength", 1, 798, 0, 2, .05, "water.waves")
+Check("Movement ripples", "water.ripples", 2, 744, "water.modern")
+Slider("Ripple strength", "water.rippleStrength", 2, 798, 0, 2, .05, "water.ripples")
+Check("Rain rings", "water.rainRings", 1, 0, "water.modern")
+Check("Lamp reflections", "water.lampGlints", 1, 0, "water.modern",
+    "Adds glints from nearby static lamps and the player lantern at night.")
+Slider("Shore foam", "water.foam", 1, 849, 0, 2, .05, "water.modern")
+Slider("Water reflections", "water.reflections", 2, 849, 0, 2, .05, "water.modern")
+Slider("Water clarity", "water.clarity", 1, 900, 0, 2, .05, "water.modern")
+Section("Ground")
+Check("Rain-wet surfaces", "atmosphere.wetSurfaces", 1, 0, nil,
+    "Adds damp terrain and model lighting outdoors during rain.")
+Check("Colorful footsteps", "world.cosmeticFootprints", 1, 0, nil,
+    "Colors your character's existing footprint decals on surfaces that show footsteps.")
+Slider("Footstep brightness", "world.footprintStrength", 1, 0, 0, 1, .05, "world.cosmeticFootprints")
+Section("Grass")
+Check("Instanced ground clutter", "grass.instanced", 1, 0, nil, nil, true)
+Slider("Grass wind strength", "grass.windStrength", 1, 0, 0, 2, .05, nil, nil, nil, true)
+
+Group("Effects", "Effects", 1, 1)
+Section("Particles")
+Check("Soft particles", "world.softParticles", 1, 0, nil,
+    "Fades supported mist, smoke, and spell billboards where they meet solid surfaces.")
+Slider("Intersection fade distance", "world.softParticleDistance", 1, 0, .1, 3, .1, "world.softParticles", "%.1f yd")
+Section("Weapon effects")
+Check("Reduce weapon effects", "world.weaponEffects", 1, 0, nil,
+    "Reduces particle emission and trail brightness for equipped weapons in the world.")
+Slider("Weapon effect intensity", "world.weaponEffectIntensity", 1, 0, 0, 1, .05, "world.weaponEffects")
+
+Group("Text", "Text & Add-ons", 2, 1)
+Section("Area announcements")
 Check("Compact area announcements", "text.compactAreaNames", 1, 0, nil,
     "Moves zone and district announcements near the top and halves their font size.", true)
 Check("Hide area announcements", "text.hideAreaNames", 1, 0, nil,
@@ -285,7 +292,7 @@ Check("Creature IDs", "text.tooltipCreatureIds", 1, 0, nil,
     "Shows creature IDs when neither IdTip nor ElvUI owns the tooltip.", true)
 Check("Item IDs", "text.tooltipItemIds", 1, 0, nil,
     "Shows item IDs when neither IdTip nor ElvUI owns the tooltip.", true)
-Section("Optional addons")
+Section("Optional add-ons")
 Check("Load DrakeishUI on login", "addons.drakeishUI", 1, 0, nil,
     "The default interface. Requires the installed DrakeishUI package. While it is on, ElvUI and Tukui stay off; turn it off to use them again. Reload to apply.", true)
 Check("Load FTA Quest Tracker on login", "addons.questTracker", 1, 0, nil,
@@ -299,7 +306,7 @@ restore:SetSize(165, 24)
 restore:SetPoint("BOTTOMLEFT", panel, "BOTTOMLEFT", 12, 7)
 scroll:SetPoint("BOTTOMRIGHT", -30, 36)
 restore:SetText("Restore visual defaults")
-SelectGroup("Environment")
+SelectGroup("Picture")
 local function Defaults()
     for _, entry in ipairs(controls) do
         WarcraftXL_SetEnvironmentOption(entry.key, WarcraftXL_GetEnvironmentOptionDefault(entry.key))

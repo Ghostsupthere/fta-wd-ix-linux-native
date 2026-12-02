@@ -230,5 +230,5 @@ assert(sized.CustomPartyFrame4 == 1 and sized.PlayerFrame == 1)
 -- Old openers now open the settings window; the Interface page is only a pointer.
 addon.Layout:OpenOptions()
 assert(DrakeishUISettingsWindow and DrakeishUISettingsWindow:IsShown())
-assert(opened and opened.name == "DrakeishUI" and M.find("Button", "Open DrakeishUI Settings"))
+assert(opened and opened.name == "FTA Settings" and M.find("Button", "Open FTA Settings"))
 print("Interface options moved into settings passed")
