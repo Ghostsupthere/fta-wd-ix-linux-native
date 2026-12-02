@@ -3,6 +3,7 @@
 #include "WxlGrassInstancing.h"
 #include "WxlEnvironmentOptions.h"
 #include "WxlSurfaceLights.h"
+#include "WxlFeatureSwitches.h"
 #include "WxlVisualEnvironment.h"
 #include "Engine/Source/ModernAssets/NativeVisualHooks.h"
 #include "Engine/Source/ModernAssets/NativeShaderReplace.h"
@@ -92,7 +93,7 @@ void WxlGrassInitialize() {
     if (initialised) return;
     initialised = true;
     WxlEnvironmentOptionsLoad();
-    enabled = WxlProfileEnabled("WXL_GRASS_MOTION", true);
+    enabled = WxlFeatureAllowed("WXL_GRASS_MOTION");
     if (!enabled) return;
     std::error_code error;
     const auto executable = std::filesystem::canonical("/proc/self/exe", error);

@@ -1,0 +1,2 @@
+#pragma once
+inline constexpr char kSwitchCarryOverUI[] = R"switches(@SWITCH_CARRY_OVER_SOURCE@)switches";

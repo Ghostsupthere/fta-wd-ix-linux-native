@@ -12,7 +12,9 @@
 
 #include "Engine/Source/FrameScript/FrameScript.h"
 #include "WoW/Source/Ui/Linux/WxlControlOptions.hpp"
+#include "WoW/Source/WorldClient/Linux/WxlFeatureSwitches.h"
 #include "WoW/Source/WorldClient/Linux/WxlGrassMotion.h"
+#include "WoW/Source/WorldClient/Linux/WxlVisualEnvironment.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
 #include "Engine/Source/lua-5.1/src/lua.h"
 
@@ -28,6 +30,8 @@ using namespace wxl::control;
 Settings g_settings;
 std::filesystem::path g_iniPath;
 
+bool Save();
+
 // Read once, before the interface can ask for a value.
 void Load() {
     if (!g_iniPath.empty()) return;
@@ -35,10 +39,14 @@ void Load() {
     const auto executable = std::filesystem::canonical("/proc/self/exe", error);
     g_iniPath = (error ? std::filesystem::current_path() : executable.parent_path()) / "WTF/WXL/Control.ini";
     std::ifstream in(g_iniPath, std::ios::binary);
-    if (!in) return;
     std::stringstream buffer;
-    buffer << in.rdbuf();
-    Parse(buffer.str(), g_settings);
+    if (in) buffer << in.rdbuf();
+    if (!WxlCarryOverPending("control")) {
+        Parse(buffer.str(), g_settings);
+        return;
+    }
+    g_settings = CarryOver(buffer.str(), WxlProfileEnabled("WXL_UNIT_OVERLAYS", false));
+    if (Save()) WxlCarryOverDone("control");
 }
 
 bool Save() {

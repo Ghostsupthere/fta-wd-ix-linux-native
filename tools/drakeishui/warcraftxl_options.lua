@@ -87,12 +87,20 @@ local function kept(id, name, kind, default, get, set, spec)
     register("wxl." .. id, name, kind, option)
 end
 
+local function safeGraphics(text)
+    if not (WarcraftXL_IsSafeGraphics and WarcraftXL_IsSafeGraphics()) then return end
+    S.pageRows = S.pageRows or {}
+    S.pageRows[#S.pageRows + 1] = { category = SECTION, page = page, group = "Launcher", first = true,
+        option = { type = "description", name = "Safe graphics is on in the launcher: " .. text } }
+end
+
 local function markers()
     page, tab = "Markers and Outlines", nil
+    safeGraphics("markers and outlines are not loaded.")
     group = "Unit outlines and facing markers"
     native("outline.enabled", "Enable unit outlines", "toggle")
     native("facing.mode", "Facing-marker rendering", "dropdown", { choices = choices(WXL.facingModes),
-        desc = "Ground markers respect depth; overlay markers stay visible through units." })
+        desc = "Chevrons that show which way a unit faces. Ground markers respect depth; overlay markers stay visible through units." })
     native("facing.showTarget", "Markers on your target", "toggle")
     native("facing.showMouseover", "Markers on mouseover units", "toggle")
     if WXL.SetFrontalGuideSetting then
@@ -210,13 +218,14 @@ local function quests()
         if widget.key and widget.behavior then behaviors[widget.key] = widget.behavior end
     end
     page, tab = "Quest Navigation", nil
+    safeGraphics("quest markers are not loaded.")
     local function setting(key, name, kind, default, spec)
         local behavior = behaviors["tracker." .. key]
         if not behavior then return end
         kept("tracker." .. key, name, kind, default, behavior.get, behavior.set, spec)
     end
     group = "Navigation"
-    setting("enabled", "Enable quest navigation", "toggle", true)
+    setting("enabled", "Enable quest navigation", "toggle", false)
     local function off()
         local behavior = behaviors["tracker.enabled"]
         return behavior and not behavior.get() or false

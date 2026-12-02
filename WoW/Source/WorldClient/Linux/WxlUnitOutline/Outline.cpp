@@ -105,9 +105,6 @@ namespace wxl::scripts::outline
 
     Outline::Outline()
     {
-        if (!wxl::config::Flag("WXL_UNIT_OVERLAYS", nullptr))
-            return;
-
         // Post-processing runs at the default priority. Composite the outline afterward so FXAA does not
         // blur or destabilize the silhouette edge.
         on<&Outline::OnEndScene>(ev::Event::OnEndScene, 100);

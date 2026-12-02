@@ -6,6 +6,9 @@
 #include <cstdlib>
 #include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/Client.h"
+#if defined(WOWDECOMP_LINUX)
+#include "WoW/Source/WorldClient/Linux/WxlFeatureSwitches.h"
+#endif
 
 static ucontext_t s_mainContext;
 static ucontext_t s_fiberContext;
@@ -35,6 +38,9 @@ int main() {
     // runs with no launcher. setenv's overwrite=0 leaves an explicit override
     // from the environment intact.
     setenv("DXVK_WSI_DRIVER", "SDL3", 0);
+#if defined(WOWDECOMP_LINUX)
+    WxlApplyProfileEnvironment();
+#endif
 
     StormRtlInitialize();
 

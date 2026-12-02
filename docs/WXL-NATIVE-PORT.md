@@ -1408,3 +1408,36 @@ mail bodies, trade-skill and achievement link parsing).
 `ISStrVPrintf` does the same for the plain path (`NativeFormat`), and the eight `sscanf` formats use `%llX`. `DebugLog` and
 `SysMsgVPrintf` still use plain `vsnprintf` (logging only). Verified on the compiled `soprintf.cpp.o` in a stand-alone harness;
 the achievement message itself still needs a look in game.
+
+## Picture options and settings storage (2026-12-02, released in v0.3.26 and v0.3.27)
+
+**Picture options** (`WxlWorldImage.{h,cpp}`, `Engine/Source/ModernAssets/WxlWorldImage/`): SMAA 1x, contrast-adaptive
+sharpening, bloom and colour adjustments on the world image, before names and the interface; all off by default, saved
+with the other environment options (`WTF/WXL/Environment.ini`). Enhanced bloom replaces the stock full-screen glow
+in ordinary world view. Seen in game; `tools/wxl_world_image_gpu_probe.cpp` checks the passes.
+
+**Marker and outline options** (`WxlControlBridge.cpp`, `WxlControlOptions.hpp`): saved in `WTF/WXL/Control.ini`
+(before v0.3.27 they lasted only until the game closed); `WarcraftXL_GetOptionDefault` reports the built-in value.
+Drawing them still needs `WXL_UNIT_OVERLAYS`. Test: `tests/wxl_control_options_test.cpp`.
+
+**Settings window.** With DrakeishUI the visual and WarcraftXL settings are part of its FTA Settings window
+(`Addons/DrakeishUI`); the client's own Video options page remains for use without it.
+
+## Features switched in game (2026-12-02)
+
+Surface lights, grass motion, the unit outline and the quest tracker no longer take their on/off from
+`WarcraftXL.cfg`; statements to that effect in earlier sections describe the older behaviour.
+
+* They load unless `WXL_SAFE_GRAPHICS=1` (the launcher's troubleshooting box) or the old key is `0` in the environment
+  (`WxlFeatureSwitches.{h,cpp}`).
+* The old profile value is carried into the in-game settings once: lights and grass into `Environment.ini`, outline and
+  markers into `Control.ini` (both recorded in `WTF/WXL/Switches.ini`), quest navigation and the frontal guide into the
+  add-on's saved variables per account (`WxlSwitchCarryOver.lua`, run on entering the world).
+* Marker defaults are now off.
+* The unit-outline renderer is built, and told about model batches, only while an outline, facing markers or the frontal
+  guide is switched on; otherwise its one per-frame check is all that runs.
+* `WXL_PARTICLE_THREADS`, `WXL_PARTICLE_BUILD_THREADS` and `WXL_MODERN_ASSETS=0` in the profile are now put into the
+  environment at startup; before, the engine's own readers never saw the file.
+
+Tests: `tests/wxl_feature_switches_test.cpp`, `tests/wxl_control_options_test.cpp`, `tests/wxl_switch_carryover_test.lua`.
+Tried in game 2026-12-02 with the earlier choices carried over; not yet released.

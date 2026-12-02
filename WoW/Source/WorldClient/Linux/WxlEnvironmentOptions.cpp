@@ -1,11 +1,14 @@
 #if defined(WOWDECOMP_LINUX)
 #include "WxlEnvironmentOptions.h"
+#include "WxlFeatureSwitches.h"
+#include "WxlVisualEnvironment.h"
 #include "WxlGrassInstancing.h"
 #include "WxlGrassMotion.h"
 #include "WxlSurfaceLights.h"
 #include "WxlModernVisuals.h"
 #include "Engine/Source/FrameScript/FrameScript.h"
 #include "Engine/Source/ModernAssets/NativeDiagnostic.h"
+#include "Engine/Source/ModernAssets/WxlFeatureSwitches.hpp"
 #include "Engine/Source/ModernAssets/WxlGrass/EnvironmentOptions.hpp"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
 #include "Engine/Source/lua-5.1/src/lua.h"
@@ -209,6 +212,11 @@ void WxlEnvironmentOptionsLoad() {
         buffer << in.rdbuf();
         const size_t read = env::Parse(buffer.str(), values);
         WxlNativeDiagnostic("environment: read %zu option(s) from %s", read, iniPath.string().c_str());
+    }
+    if (WxlCarryOverPending("environment")) {
+        const bool changed = wxl::switches::CarryEnvironment(values,
+            WxlProfileEnabled("WXL_SURFACE_LIGHTS", true), WxlProfileEnabled("WXL_GRASS_MOTION", true));
+        if (!changed || Save()) WxlCarryOverDone("environment");
     }
     Apply();
 }

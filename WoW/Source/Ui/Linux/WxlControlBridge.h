@@ -8,7 +8,7 @@
 // bridge and the options-storage ABI are). The "chevron" facing-marker
 // renderer those options describe is wxl-unit-outline, ported natively in
 // WoW/Source/WorldClient/Linux/WxlUnitOutline; it reads them back through
-// WxlGetControlSettings and only draws when WXL_UNIT_OVERLAYS is on. This bridge exists so
+// WxlGetControlSettings and draws once one of them switches something on. This bridge exists so
 // WXL.DetectBridge() in the installed WarcraftXLControl addon reports
 // available=true at all, which unblocks every OTHER extension's own
 // NativeFunction gate (skybox, weather, visual-time, etc.) -- those are

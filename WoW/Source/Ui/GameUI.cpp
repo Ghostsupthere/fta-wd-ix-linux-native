@@ -1,6 +1,7 @@
 #include "Engine/Source/Base/Profiler.h"
 #if defined(WOWDECOMP_LINUX)
 #include "WxlAtmosphereOptionsEmbedded.h"
+#include "WxlSwitchCarryOverEmbedded.h"
 #include "WoW/Source/Ui/Linux/WxlRequiredAddons.h"
 #include "WoW/Source/Ui/ModernLuaApi.h"
 #include "WoW/Source/Ui/Linux/WxlNamePlates.h"
@@ -3770,6 +3771,7 @@ void CGGameUI::EnterWorld() {
 
 #if defined(WOWDECOMP_LINUX)
     FrameScript_Execute(kAtmosphereOptionsUI, "FTA Native Atmosphere Options", nullptr);
+    FrameScript_Execute(kSwitchCarryOverUI, "FTA Launcher Switch Carry-over", nullptr);
 #endif
     if (CGGameUI::m_loggingIn) {
         CGGameUI::m_loggingIn = 0;

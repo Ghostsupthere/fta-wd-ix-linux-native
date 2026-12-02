@@ -30,6 +30,7 @@
 #include "WoW/Source/Object/ObjectClient/Unit_C.h"
 #include "WoW/Source/Ui/GameUI.h"
 #include "WoW/Source/WorldClient/FrameTime.h"
+#include "WoW/Source/WorldClient/Linux/WxlFeatureSwitches.h"
 #include "WoW/Source/WorldClient/Linux/WxlVisualEnvironment.h"
 #include "WoW/Source/WorldClient/Linux/WxlWorldCamera.h"
 #include "WoW/Source/WorldClient/World.h"
@@ -50,7 +51,7 @@ int g_framesInWorld = 0;
 uint32_t g_ringsThisFrame = 0;
 
 bool Enabled() {
-    static const bool enabled = WxlProfileEnabled("WXL_QUEST_RENDERING", false);
+    static const bool enabled = WxlFeatureAllowed("WXL_QUEST_RENDERING");
     return enabled;
 }
 

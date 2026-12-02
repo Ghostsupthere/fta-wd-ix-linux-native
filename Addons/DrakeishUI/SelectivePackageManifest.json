@@ -6309,14 +6309,14 @@
     },
     {
       "path": "visual_options.lua",
-      "size": 15106,
-      "sha256": "05613e435f28a38639e35358c5e70f343825cb90710c0f16d0f62c27a285dd57",
+      "size": 15986,
+      "sha256": "8a403b1b3073a807390347a14fad13e755daff0baf4a1ec9ccd06cdefb2d61d3",
       "source": "fta"
     },
     {
       "path": "warcraftxl_options.lua",
-      "size": 15202,
-      "sha256": "5965ae7f3a222c8d8b8b12f6a8c7c0b46f05f652b747a39985ea65afca482317",
+      "size": 15716,
+      "sha256": "6ecf9e1ec95662305e3cb706d003cbe430c7f82b79398b11c8cbb5c102b3c2ac",
       "source": "fta"
     },
     {
@@ -9831,8 +9831,8 @@
     },
     {
       "path": "settings_window.lua",
-      "size": 50778,
-      "sha256": "66959b980ec408a40abb00d730df31ba6df5bec7411c5d74b149d5163263086a",
+      "size": 51147,
+      "sha256": "97d62c05f7eb351a177818340ce8cac1c8135ecb77f9f5a4ef92438ea2d730a4",
       "source": "fta-tweaks"
     },
     {

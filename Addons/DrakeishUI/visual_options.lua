@@ -212,6 +212,22 @@ alwaysSlider("grass.memoryMB", "Grass cache (MB)", 16, 128, 16, nil, "More cache
 alwaysSlider("grass.buildMs", "Grass rebuild budget (ms)", .5, 4, .5, nil, "How many new grass groups begin rebuilding in one frame.")
 alwaysSlider("lights.raysPerFrame", "Light obstruction work", 64, 2048, 64, nil, "Lower values spread the checks over more frames.")
 
+-- A launcher switch that overrides these pages is said so at their top.
+local function notice(pageName, text)
+    S.pageRows = S.pageRows or {}
+    S.pageRows[#S.pageRows + 1] = { category = "Visuals", page = pageName, group = "Launcher", first = true,
+        option = { type = "description", name = text } }
+end
+if WarcraftXL_IsVisualEnvironmentOn and not WarcraftXL_IsVisualEnvironmentOn() then
+    for _, name in ipairs({ "Sky and Atmosphere", "Water and Terrain" }) do
+        notice(name, "Modern visual environment is off in the launcher: fog and water here may do nothing.")
+    end
+end
+if WarcraftXL_IsSafeGraphics and WarcraftXL_IsSafeGraphics() then
+    notice("Lighting", "Safe graphics is on in the launcher: lamp and torch lighting is not loaded.")
+    notice("Water and Terrain", "Safe graphics is on in the launcher: grass wind and parting are not loaded.")
+end
+
 -- Readings and tools; they are not settings, so they are placed on the page directly.
 if WarcraftXL_GetEnvironmentStatus then
     S.pageRows = S.pageRows or {}

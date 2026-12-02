@@ -36,7 +36,8 @@ If `--3way` cannot find the base files in your checkout, use `git apply -p3 --re
 
 ## Main additions
 
-- **Settings window** with profiles, export and import, and a command for each option (`/drakeish`).
+- **FTA Settings**, the settings window (`/drakeish`): profiles, export and import, a command for each option, and one place per setting, chosen by what it changes (`route()` in `settings_window.lua`). With the Linux client it also holds the client's visual settings (`visual_options.lua`) and the `WarcraftXLControl` add-on's settings (`warcraftxl_options.lua`).
+- **Optional modules** (`modules/dragon`, settings in `dragon_options.lua`): swing timers, personal bars, low health warning, global cooldown bar and others, most off by default.
 - **Action bars and layout:** cooldown numbers, end cap fit, keybind mode, element sizes and scale sliders.
 - **Unit frames:** health and power text, bar sizes, portrait choices, and a yellow glow on your target in the party and raid frames.
 - **Redrawn frame art** (`unit_frame_art.lua`): all the unit frames (player, target, focus, party, pet, target of target and focus target) and the minimap ring use higher-resolution art that follows the bar sizes. The generators are in `tools/drakeishui-art`. If the new files cannot be loaded, the old art is used. The new textures are in `assets`, and a new texture file is only found after a full game restart. Sharper 3D portraits also need the Linux client engine in this repo.
@@ -76,7 +77,7 @@ Setting the value to `false` and reloading restores the stock defaults. Layouts 
 
 Other notes:
 
-- Resetting a settings section returns sizes and element scales to their stock values, not to the `layout` table.
+- Resetting a settings page returns sizes and element scales to their stock values, not to the `layout` table.
 - Positions are distances from a screen edge or the centre, so their spacing holds on other screen shapes. They were set on an ultrawide screen at UI scale 0.83. The game's UI scale is a video setting, and the addon does not change it.
 - A choice the client does not support falls back: 3D party portraits become 2D without the Linux client's engine support.
 

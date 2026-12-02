@@ -4,9 +4,9 @@
 // and buildings around them, through shaders patched offline (tools/build-light-shader-pack.py ->
 // Utils/WarcraftXL/visuals/light_shaders.pack) and one light texture.
 //
-// ON BY DEFAULT since 0.2.7: the profile setting WXL_SURFACE_LIGHTS defaults to 1 (WXL_SURFACE_LIGHTS=0 in the
-// environment or WarcraftXL.cfg turns it off) and the lights need the pack to exist. Without the pack, or with
-// the profile off, nothing about the client's shaders changes. With the profile on, the patched shaders stay
+// ON BY DEFAULT since 0.2.7: the shaders load unless Safe graphics is on (or WXL_SURFACE_LIGHTS=0 is in the
+// environment) and the lights need the pack to exist. Without the pack, or when they are not loaded, nothing
+// about the client's shaders changes. Loaded, the patched shaders stay
 // inert (the stock lighting keeps working) while the Environment page's "Dynamic lights" option
 // (lights.enabled, default on here) is switched off.
 //

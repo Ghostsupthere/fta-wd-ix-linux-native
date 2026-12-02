@@ -10,6 +10,10 @@
 #include "Engine/Source/Model2/M2Model.h"
 #include "Engine/Source/ModernAssets/NativeDiagnostic.h"
 #include "Engine/Source/ModernAssets/NativeVisualHooks.h"
+#include "WoW/Source/Ui/Linux/WxlCombatReadability.h"
+#include "WoW/Source/Ui/Linux/WxlControlBridge.h"
+#include "WoW/Source/WorldClient/Linux/WxlFeatureSwitches.h"
+#include "WoW/Source/WorldClient/Linux/WxlUnitOutline/gpu/Control.hpp"
 #include "WoW/Source/WorldClient/Linux/WxlUnitOutline/events/EventScript.hpp"
 #include "WoW/Source/WorldClient/Linux/WxlUnitOutline/game/camera/Camera.hpp"
 #include "WoW/Source/WorldClient/Linux/WxlVisualEnvironment.h"
@@ -21,7 +25,19 @@ bool WxlUnitOutlineStoreCamera();        // WxlUnitOutline/NativeFacade.cpp
 namespace {
 namespace ev = wxl::events;
 bool g_installed = false;
+bool g_built = false;   // the renderer exists; made the first time something is switched on
+bool g_active = false;  // it is drawing, and model batches are reported to it
 bool g_cameraFresh = false;
+
+// Anything to draw: an outline, facing markers, or the add-on's frontal guide.
+bool Wanted() {
+    wxl::gpu::control::Settings control{};
+    if (WxlGetControlSettings(&control, sizeof(control)) &&
+        (control.outlineEnabled || control.facingMode != wxl::gpu::control::FacingOff))
+        return true;
+    const wxl::readability::Settings guide = WxlReadabilitySnapshot();
+    return guide.enabled && guide.dangerEnabled;
+}
 
 void OnBatch(CM2Model* model, void* device, int type, int base, unsigned minimum, unsigned count, unsigned start, unsigned primitives) {
     // The outline reads the world camera for its ground cues; take it once per frame, at the first model batch
@@ -41,7 +57,26 @@ void OnBatch(CM2Model* model, void* device, int type, int base, unsigned minimum
     ev::Dispatch(ev::Event::OnM2BatchDraw, args);
 }
 
+// Releases everything the renderer holds and stops reporting model batches to it.
+void Rest() {
+    ev::Dispatch(ev::Event::OnWorldLeave, ev::WorldLeaveArgs{});
+    ev::Dispatch(ev::Event::OnDeviceLost, ev::DeviceResetArgs{nullptr});
+    NativeVisualHooks::m2BatchDrawn = nullptr;
+    g_active = false;
+    g_cameraFresh = false;
+}
+
 void OnOverlay(void* device) {
+    if (!Wanted()) {
+        if (g_active) Rest();
+        return;
+    }
+    if (!g_built) { WxlUnitOutlineInit(); g_built = true; }
+    if (!g_active) {
+        NativeVisualHooks::m2BatchDrawn = &OnBatch;
+        g_active = true;
+        WxlNativeDiagnostic("unit-outline: drawing");
+    }
     ev::Dispatch(ev::Event::OnEndScene, ev::EndSceneArgs{device});
     g_cameraFresh = false;
 }
@@ -54,17 +89,15 @@ void OnDeviceLost() {
 }  // namespace
 
 void WxlUnitOutlineInstall() {
-    if (g_installed || !WxlProfileEnabled("WXL_UNIT_OVERLAYS", false)) return;
+    if (g_installed || !WxlFeatureAllowed("WXL_UNIT_OVERLAYS")) return;
     g_installed = true;
-    WxlUnitOutlineInit();
-    NativeVisualHooks::m2BatchDrawn = &OnBatch;
     NativeVisualHooks::outlineOverlay = &OnOverlay;
     NativeVisualHooks::outlineDeviceLost = &OnDeviceLost;
     WxlNativeDiagnostic("unit-outline: installed");
 }
 
 void WxlUnitOutlineWorldLeave() {
-    if (!g_installed) return;
+    if (!g_active) return;
     ev::Dispatch(ev::Event::OnWorldLeave, ev::WorldLeaveArgs{});
     g_cameraFresh = false;
 }

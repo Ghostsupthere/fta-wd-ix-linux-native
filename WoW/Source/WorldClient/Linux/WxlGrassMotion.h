@@ -4,7 +4,7 @@
 // Utils/WarcraftXL/visuals/grass_shaders.pack (tools/build-wmo-shader-pack.py); the
 // runtime substitutes them when the engine loads its shaders, feeds the free constant
 // registers once per frame and marks rigid props (rocks, bones) so they stay still.
-// Without the pack, or with WXL_GRASS_MOTION=0, the stock grass is untouched.
+// Without the pack, or under Safe graphics (or WXL_GRASS_MOTION=0 in the environment), the stock grass is untouched.
 #include <cstdint>
 
 #if defined(WOWDECOMP_LINUX)

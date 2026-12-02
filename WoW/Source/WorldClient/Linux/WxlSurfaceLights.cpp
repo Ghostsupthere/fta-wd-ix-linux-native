@@ -9,6 +9,7 @@
 #include "Engine/Source/ModernAssets/WxlVisuals/corpse_light_list.h"
 #include "Engine/Source/ModernAssets/WxlVisuals/spell_light_list.h"
 #include "Engine/Source/ModernAssets/WxlVisuals/terrain_occlusion.h"
+#include "WxlFeatureSwitches.h"
 #include "WxlVisualEnvironment.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
 #include "Engine/Source/Gx/CGxDeviceD3d9Ex/CGxDeviceD3d9Ex.h"
@@ -88,7 +89,7 @@ std::filesystem::path ClientDirectory() {
 void EnsurePack() {
     if (packTried) return;
     packTried = true;
-    profileOn = WxlProfileEnabled("WXL_SURFACE_LIGHTS", true);
+    profileOn = WxlFeatureAllowed("WXL_SURFACE_LIGHTS");
     if (!profileOn) return;
     std::error_code exists;
     wmoPackPresent = std::filesystem::exists(ClientDirectory() / "Utils/WarcraftXL/visuals/wmo_shaders.pack", exists);
@@ -1562,7 +1563,7 @@ std::string WxlSurfaceLightsStatus() {
     EnsurePack();
     char text[768];
     if (!profileOn) {
-        return "Lighting: the surface-light shaders are not loaded (WXL_SURFACE_LIGHTS is turned off in WarcraftXL.cfg or the environment). "
+        return "Lighting: the surface-light shaders are not loaded (Safe graphics is on in the launcher, or WXL_SURFACE_LIGHTS=0 in the environment). "
                "The light settings are saved but change nothing.";
     }
     if (!packLoaded) {

@@ -50,6 +50,7 @@
 #include "WoW/Source/Ui/Linux/WxlProfiler.h"
 #include "WoW/Source/Ui/Linux/WxlNamePlates.h"
 #include "WoW/Source/WorldClient/Linux/WxlQuestTracker.h"
+#include "WoW/Source/WorldClient/Linux/WxlFeatureSwitches.h"
 #include "WoW/Source/WorldClient/Linux/WxlUnitOutline.h"
 #include "WoW/Source/Ui/Linux/WxlNpcBotEnchant.h"
 #include "WoW/Source/Ui/Linux/WxlClickThrough.h"
@@ -4687,6 +4688,7 @@ void ScriptEventsRegisterFunctions() {
 
     // Linux-only: WarcraftXL extension ports register their Lua API here,
     // alongside the client's own native functions.
+    WxlRegisterFeatureSwitchLua();
     WxlRegisterControlBridgeLua();
     WxlRegisterEnvironmentLua();
     WxlRegisterSkyboxLua();

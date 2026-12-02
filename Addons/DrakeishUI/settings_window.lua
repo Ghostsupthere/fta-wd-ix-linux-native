@@ -723,6 +723,13 @@ local function populate()
     end},"Action Bars","General",nil,"Key bindings")
     for _, extra in ipairs(S.pageRows or {}) do
         addToPage(extra.option,extra.category,extra.page,extra.tab,extra.group)
+        if extra.first then
+            local tab=pages[extra.category].byName[extra.page].byTab[extra.tab or ""]
+            local group=tab.byGroup[extra.group or "Options"]
+            for i, candidate in ipairs(tab.groups) do
+                if candidate==group then table.remove(tab.groups,i);table.insert(tab.groups,1,group);break end
+            end
+        end
     end
     for section, names in pairs(pageOrder) do
         if pages[section] then reorder(pages[section].list, names) end

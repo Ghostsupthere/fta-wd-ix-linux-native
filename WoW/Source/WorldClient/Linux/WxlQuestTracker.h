@@ -2,7 +2,7 @@
 #define WOW_SOURCE_WORLDCLIENT_LINUX_WXLQUESTTRACKER_H
 
 // Native port of the supplied wxl-quest-marker and the objective-ring half of wxl-selcircle-poc.
-// Both are off unless WXL_QUEST_RENDERING is on in WarcraftXL.cfg (the checked profile has it at 0).
+// Both load unless Safe graphics is on; the add-on's "Enable quest navigation" setting decides what is drawn.
 class CGUnit_C;
 
 // Registers the WarcraftXL_Tracker* Lua natives the WarcraftXLControl Tracker tab calls.

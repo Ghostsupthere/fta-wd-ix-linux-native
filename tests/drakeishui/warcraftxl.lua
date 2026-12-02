@@ -24,6 +24,9 @@ function WarcraftXL_GetOption(k) return values[k] end
 function WarcraftXL_GetOptionDefault(k) return defs[k] end
 function WarcraftXL_SetOption(k, v) if not ranges[k] then return false end values[k]=math.max(ranges[k][1],math.min(ranges[k][2],v)); return true, values[k] end
 function WarcraftXL_SaveOptions() saves=saves+1; return true end
+local safe=true
+function WarcraftXL_IsSafeGraphics() return safe end
+function WarcraftXL_IsVisualEnvironmentOn() return false end
 function WarcraftXL_ResetOptions() return true end
 local noop=function() end
 local probe=CreateFrame("Frame"); local meta=getmetatable(probe).__index
@@ -67,6 +70,19 @@ assert(math.abs(S:Get("wxl.normal.opacity")-.56)<1e-4,"default shown unrounded")
 assert(S:Set("wxl.time.enabled",true) and S:Set("wxl.time.minutes",390) and WarcraftXLControl.GetVisualTimeMinutes()==390)
 M.tick(2); assert(saves>=1,"not saved")
 for _,page in ipairs({"Markers and Outlines","Chevrons","Time, Sky and Weather","Quest Navigation","GM Tools"}) do S:Open("WarcraftXL",page); assert(DrakeishUISettingsWindow:IsVisible()) end
+-- Launcher switches that override a page are said so on it, and quest navigation is off until chosen.
+assert(S.byID["wxl.tracker.enabled"].default == false, "quest navigation default")
+local function shown(text)
+  for _,f in ipairs(M.frames) do if f.GetText and f:IsVisible() and tostring(f:GetText()):find(text,1,true) then return true end end
+  for _,f in ipairs(M.frames) do local t=f.title; if t and f:IsShown() and t.GetText and tostring(t:GetText()):find(text,1,true) then return true end end
+  return false
+end
+for _,case in ipairs({{"WarcraftXL","Markers and Outlines","markers and outlines are not loaded"},{"WarcraftXL","Quest Navigation","quest markers are not loaded"},
+    {"Visuals","Lighting","lamp and torch lighting is not loaded"},{"Visuals","Water and Terrain","grass wind and parting are not loaded"},
+    {"Visuals","Sky and Atmosphere","Modern visual environment is off"}}) do
+  S:Open(case[1],case[2]); assert(shown(case[3]), case[2])
+end
+S:Open("WarcraftXL","Time, Sky and Weather"); assert(not shown("Safe graphics is on"), "notice on an unaffected page")
 S:Open("Visuals","Water and Terrain"); S:Open("Visuals","Performance")
 S:Open("WarcraftXL","Chevrons")
 for _,f in ipairs(M.frames) do if f.GetText and f:GetText()=="Reset this page" then f.scripts.OnClick(f) end end

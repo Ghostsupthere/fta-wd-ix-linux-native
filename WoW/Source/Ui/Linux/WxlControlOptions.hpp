@@ -21,8 +21,9 @@ namespace wxl::control {
 // envelope fields (abiSize/apiVersion/activeRenderProfile/savedRenderProfile)
 // that only mattered for the DLL<->proxy boundary this port doesn't have.
 struct Settings {
-    int32_t outlineEnabled = 1;
-    int32_t facingMode = 1;  // 0=off, 1=ground, 2=overlay
+    // Off until chosen, as when the launcher's "Target outline" box (off by default) switched all of it.
+    int32_t outlineEnabled = 0;
+    int32_t facingMode = 0;  // 0=off, 1=ground, 2=overlay
     int32_t showTarget = 1;
     int32_t showMouseover = 1;
 
@@ -215,6 +216,16 @@ inline size_t Parse(const std::string& text, Settings& settings) {
         ++applied;
     }
     return applied;
+}
+
+// The settings to start from when the launcher's old "Target outline" choice is carried over: with the box
+// off nothing was drawn, whatever the file says; with it on, the file wins over the former on defaults.
+inline Settings CarryOver(const std::string& text, bool launcherWasOn) {
+    Settings settings;
+    if (launcherWasOn) { settings.outlineEnabled = 1; settings.facingMode = 1; }
+    Parse(text, settings);
+    if (!launcherWasOn) { settings.outlineEnabled = 0; settings.facingMode = 0; }
+    return settings;
 }
 
 }  // namespace wxl::control

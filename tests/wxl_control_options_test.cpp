@@ -21,5 +21,16 @@ int main() {
     assert(damaged.normalScale == defaults.normalScale && damaged.normalWidth == defaults.normalWidth);
     assert(Parse("normal.scale=900\nfacing.mode=-4\n", damaged) == 2);
     assert(damaged.normalScale == 6.0f && damaged.facingMode == 0);
+    // Nothing is drawn until chosen.
+    assert(defaults.outlineEnabled == 0 && defaults.facingMode == 0);
+
+    // Carrying over the launcher's old box: off keeps everything off even if the file says on; on keeps the
+    // former on defaults where there is no file, and the file wins where there is one.
+    const Settings boxOff = CarryOver("outline.enabled=1\nfacing.mode=2\nelite.opacity=0.8\n", false);
+    assert(boxOff.outlineEnabled == 0 && boxOff.facingMode == 0 && boxOff.eliteOpacity == 0.8f);
+    const Settings fresh = CarryOver("", true);
+    assert(fresh.outlineEnabled == 1 && fresh.facingMode == 1);
+    const Settings chosen = CarryOver("outline.enabled=0\nfacing.mode=2\n", true);
+    assert(chosen.outlineEnabled == 0 && chosen.facingMode == 2);
     std::puts("control options: round trip, damaged input and ranges passed");
 }
