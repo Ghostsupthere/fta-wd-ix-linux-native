@@ -181,6 +181,17 @@ local function PlaceChatFrame(chat)
     -- own movement here; changing both flags breaks that restore contract.
     chat:EnableMouse(true)
     chat:EnableMouseWheel(true)
+    -- Stock chat windows do not take the mouse, so their whole-window title region never
+    -- fires. With the mouse on, dragging the text would pull the window away from its
+    -- anchor, so move that region far off screen. Only Move UI repositions chat here.
+    if chat.CreateTitleRegion then
+        local region = chat:CreateTitleRegion()
+        if region then
+            region:ClearAllPoints()
+            region:SetPoint("TOPLEFT", chat, "TOPLEFT", -10000, 10000)
+            region:SetSize(1, 1)
+        end
+    end
     if chat.SetHyperlinksEnabled then chat:SetHyperlinksEnabled(true) end
     chat:SetClampedToScreen(false)
     chat:SetJustifyH("LEFT")
