@@ -8679,8 +8679,8 @@
     },
     {
       "path": "modules/bagsort.lua",
-      "size": 91425,
-      "sha256": "5aa3c846a7e3c364c9c4ccb61513aa055ad7988856d79aea0cb7b89b5647bb17",
+      "size": 91581,
+      "sha256": "500e32fb70c26e9c2af197c33bd481617aa89c7f58fd157bdaafdd198e6b3458",
       "source": "upstream-bagster"
     },
     {
@@ -8709,8 +8709,8 @@
     },
     {
       "path": "modules/bagster/bagster_frame.lua",
-      "size": 35661,
-      "sha256": "052bebd31f23efaaa3d7a0afce4f28778051fbe0fdf892d016c0a0743aa7c7c4",
+      "size": 36346,
+      "sha256": "d4b0c7df6b7f4d604dd1d339caede3d2e20dabc5950583e7fcb159b6a281d4e7",
       "source": "upstream-bagster"
     },
     {

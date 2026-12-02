@@ -462,4 +462,36 @@ reopen(); assert(#sorts == 1, "sorted while holding an item")
 CursorHasItem = cursor
 addon.SortPlayerBags = realSort
 print("Sorting on open: quiet, and not at a merchant or bank or while holding an item")
+-- The bag slots: the toggle stays at the right edge, and the slots stay inside the window beside the items.
+for _, name in ipairs({ "CursorCanGoInSlot", "SetItemButtonCount", "SetItemButtonDesaturated" }) do _G[name] = _G[name] or noop end
+for _, index in ipairs({ 1, 2 }) do
+    if index == 2 then event("BANKFRAME_OPENED"); settle() else OpenBackpack(); settle() end
+    local window = module.frames[index]
+    local toggle = _G[window:GetName() .. "BagToggle"]
+    local point, _, _, x = toggle:GetPoint(1)
+    assert(point == "TOPRIGHT" and x == -18, "bag toggle left the right edge: " .. tostring(point))
+    if not window.sets.showBags then window:ToggleBagFrame(); settle() end
+    for _, size in ipairs({ { 900, 700 }, { 600, 512 }, { 384, 300 }, { 384, 173 } }) do
+        window:SetWidth(size[1]); window:SetHeight(size[2]); window:UpdateItemFrameSize()
+        local count, columns = #window.bagButtons, window:LayoutBags()
+        assert(count >= 5)
+        local seen = {}
+        for _, bag in ipairs(window.bagButtons) do
+            local _, anchor, _, dx, dy = bag:GetPoint(1)
+            assert(anchor == toggle)
+            local bottom = 60 - dy + 30
+            assert(bottom <= size[2] - 32 or size[2] < 180, ("slot below the window: %d in %d"):format(bottom, size[2]))
+            assert(not seen[dx .. ":" .. dy], "two slots in one place"); seen[dx .. ":" .. dy] = true
+            -- Slot art is 36 wide and centred on the toggle's column; the items must end left of it.
+            local slotLeft = size[1] - 33 + dx - 18
+            assert(14 + window.itemFrame:GetWidth() <= slotLeft, ("items under a slot at %dx%d"):format(size[1], size[2]))
+        end
+        if size[2] >= 512 then assert(columns == 1) end
+        if size[2] <= 300 and count > 5 then assert(columns > 1, "a short window should wrap the slots") end
+    end
+    window:ToggleBagFrame(); settle()
+    assert(window.itemFrame:GetWidth() == window:GetWidth() - 26, "items did not take the room back")
+    if index == 2 then event("BANKFRAME_CLOSED"); settle() end
+end
+print("Bag slots: right-edge toggle, clear of the items and inside the window at four sizes, bags and bank")
 print("Bagster: takes over the bags, bank and guild bank open and close, and its settings reach it")

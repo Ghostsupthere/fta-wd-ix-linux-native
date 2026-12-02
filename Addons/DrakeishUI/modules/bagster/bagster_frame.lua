@@ -389,6 +389,9 @@ do
     local ITEM_FRAME_HEIGHT_OFFSET = 417 - BASE_HEIGHT
     -- Bag column: 36px ring centered 33 from the right edge, so 52 leaves it 15px of air on both sides
     local BAG_COLUMN_RESERVE = 52
+    -- The bag slots run down from under the toggle (10px below its 30px at y -30) and stop above the money
+    -- band; a window too short for one column gets more of them to the left.
+    local BAG_TOP, BAG_BOTTOM, BAG_SIZE, BAG_ROW, BAG_COLUMN = 70, 32, 30, 36, 38
     -- Chrome takes 95px of height, so two item rows is the real floor; anything higher blocks trimming
     local MIN_HEIGHT = -ITEM_FRAME_HEIGHT_OFFSET + 78
 
@@ -557,14 +560,7 @@ do
                 bag:Set(self, bagID)
                 tinsert(self.bagButtons, bag)
             end
-            for i, bag in ipairs(self.bagButtons) do
-                bag:ClearAllPoints()
-                if i > 1 then
-                    bag:SetPoint("TOP", self.bagButtons[i - 1], "BOTTOM", 0, -6)
-                else
-                    -- Anchored to the toggle itself so the column shares its exact X axis
-                    bag:SetPoint("TOP", _G[self:GetName() .. "BagToggle"], "BOTTOM", 0, -10)
-                end
+            for _, bag in ipairs(self.bagButtons) do
                 bag:Show()
                 if bag.UpdateToggle then
                     bag:UpdateToggle()
@@ -572,6 +568,20 @@ do
             end
         end
         self:UpdateItemFrameSize()
+    end
+
+    -- Places the shown bag slots and returns how many columns they need at this height.
+    function InventoryFrame:LayoutBags()
+        local room = self:GetHeight() - BAG_TOP - BAG_BOTTOM
+        local rows = math.max(1, math.floor((room + BAG_ROW - BAG_SIZE) / BAG_ROW))
+        -- Anchored to the toggle itself so the first column shares its exact X axis
+        local toggle = _G[self:GetName() .. "BagToggle"]
+        for i, bag in ipairs(self.bagButtons) do
+            local column, row = math.floor((i - 1) / rows), (i - 1) % rows
+            bag:ClearAllPoints()
+            bag:SetPoint("TOP", toggle, "BOTTOM", -column * BAG_COLUMN, -10 - row * BAG_ROW)
+        end
+        return math.max(1, math.ceil(#self.bagButtons / rows))
     end
 
     function InventoryFrame:UpdateBagToggleHighlight()
@@ -770,7 +780,7 @@ do
         local prevW, prevH = self.itemFrame:GetWidth(), self.itemFrame:GetHeight()
         local newW = self:GetWidth() + ITEM_FRAME_WIDTH_OFFSET
         if self.sets.showBags then
-            newW = newW - BAG_COLUMN_RESERVE
+            newW = newW - BAG_COLUMN_RESERVE - (self:LayoutBags() - 1) * BAG_COLUMN
         end
         local newH = self:GetHeight() + ITEM_FRAME_HEIGHT_OFFSET
         if not (prevW == newW and prevH == newH) then

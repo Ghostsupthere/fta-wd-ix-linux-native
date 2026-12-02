@@ -1763,7 +1763,7 @@ local function AttachBagsterButtons(frame, sortRef, clearRef, sellScrapRef, sort
         searchBox:SetWidth(searchWidth)
         searchBox:SetHeight(24)
 
-        -- Chain: search -> sellScrap -> clear -> sort -> bagToggle (left to right)
+        -- Chain: search -> sellScrap -> clear -> sort (left to right)
         local prev = searchBox
         if sellScrapBtn then
             sellScrapBtn:ClearAllPoints()
@@ -1780,9 +1780,11 @@ local function AttachBagsterButtons(frame, sortRef, clearRef, sellScrapRef, sort
             sortBtn:SetPoint("LEFT", prev, "RIGHT", 4, 0)
             prev = sortBtn
         end
+        -- The bag toggle stays at the right edge at every width: its column of bag slots hangs below it,
+        -- beside the items rather than over them.
         if bagToggle then
             bagToggle:ClearAllPoints()
-            bagToggle:SetPoint("LEFT", prev, "RIGHT", 6, 0)
+            bagToggle:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -18, -30)
         end
     end
 
