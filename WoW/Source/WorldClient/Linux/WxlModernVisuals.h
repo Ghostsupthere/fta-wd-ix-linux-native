@@ -15,6 +15,10 @@ const float* WxlSurfaceCloud();
 const wxl::atmosphere::SpellLightList& WxlFrameSpellLights();
 #endif
 void WxlFinishVisualWorld();
+#if defined(WOWDECOMP_LINUX)
+// SMAA and sharpening on the finished world (WxlWorldImage).
+void WxlApplyWorldImage();
+#endif
 // Draws the glare and the fog once the liquid pass is done, then fits the stock fog
 // the see-through M2 batches use (TransparentFog). No-op unless it can run this frame.
 void WxlBeginTransparentFog();

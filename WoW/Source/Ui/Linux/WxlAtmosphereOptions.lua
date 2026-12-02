@@ -256,6 +256,12 @@ Slider("Water reflections", "water.reflections", 2, 849, 0, 2, .05, "water.moder
 Slider("Water clarity", "water.clarity", 1, 900, 0, 2, .05, "water.modern")
 
 Group("Text", "Text & Image", 1, 1)
+Section("Image")
+Check("SMAA anti-aliasing", "image.smaa", 1, 0, nil,
+    "Smooths jagged edges in the world. Names and the interface are not affected.", true)
+Check("Sharpening", "image.sharpen", 1, 0, nil,
+    "Restores fine detail in the world with contrast adaptive sharpening.", true)
+Slider("Sharpening strength", "image.sharpenStrength", 1, 0, 0, 1, .05, "image.sharpen", nil, nil, true)
 Section("Area names")
 Check("Compact area announcements", "text.compactAreaNames", 1, 0, nil,
     "Moves zone and district announcements near the top and halves their font size.", true)

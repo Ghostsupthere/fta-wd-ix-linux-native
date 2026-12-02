@@ -28,6 +28,7 @@
 #include "WxlWmoMaterials.h"
 #include "WxlGrassInstancing.h"
 #include "WxlSurfaceLights.h"
+#include "WxlWorldImage.h"
 #include "Engine/Source/ModernAssets/WxlVisuals/renderer.h"
 #include "Engine/Source/ModernAssets/WxlVisuals/transparent_fog.h"
 #include "WoW/Source/WorldClient/DayNight.h"
@@ -588,7 +589,16 @@ void WxlEndSoftParticles() {
     softLastDraws = softDraws;
 }
 
+void WxlApplyWorldImage() {
+    auto* gx = Backend();
+    if (!gx || !gx->m_d3dDevice) return;
+    const bool smaa = options.v[env::kSmaa] != 0;
+    const float sharpen = options.v[env::kSharpen] ? static_cast<float>(options.v[env::kSharpenStrength]) : 0.0f;
+    if (smaa || sharpen > 0) NativeVisualHooks::deviceLost = &WxlReleaseModernVisuals;
+    WxlWorldImageApply(gx->m_d3dDevice, smaa, sharpen);
+}
 void WxlReleaseModernVisuals() {
+    WxlWorldImageRelease();
     WxlEndSoftParticles();
     ReleaseParticleDepth();
     for (auto [key, shader] : softVertices) if (shader) shader->Release();
@@ -925,7 +935,9 @@ bool WxlBeginVisualWorld(bool underwater,const float* target) {
     auto* player = ClntObjMgrGetActivePlayerObj();
     const bool previewLights = config.enable && config.hooks && player && !underwater &&
                                options.v[env::kAtmosphereOverride];
-    deferNames = previewLights && (options.v[env::kNight] || options.v[env::kGlow]);
+    // The image passes must not filter floating names, so they are queued the same way as for night effects.
+    deferNames = (previewLights && (options.v[env::kNight] || options.v[env::kGlow])) ||
+                 (player && (options.v[env::kSmaa] || options.v[env::kSharpen]));
     deferredNames.clear();
     UpdateCorpseLights(previewLights && options.v[env::kCorpseLights]);
     UpdateSpellLights(previewLights && options.v[env::kSpellLights]);

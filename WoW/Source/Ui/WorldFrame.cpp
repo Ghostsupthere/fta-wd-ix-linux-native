@@ -1852,6 +1852,7 @@ void CGWorldFrame::OnWorldRender() {
     GxuFlushDrawList(GxuCat_1, *World::GetCamPos());
 #if defined(WOWDECOMP_LINUX)
     WxlFinishVisualWorld();
+    WxlApplyWorldImage();
     WxlDrawDeferredPlayerNames();
     WxlDrawLootBeams();
     WxlDrawQuestTracker();

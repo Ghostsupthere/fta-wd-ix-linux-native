@@ -1,0 +1,6 @@
+# World image passes
+
+* `SMAA.hlsl`, `AreaTex.h`, `SearchTex.h`: SMAA reference implementation, `SMAA-LICENSE.txt`.
+* The sharpening function in `image.hlsl`: AMD FidelityFX CAS, `CAS-LICENSE.txt`.
+* `image_shaders.h` is generated: `tools/build-world-image-shaders.py` (compiler as in `../WxlVisuals/SOURCE.md`);
+  `--verify` checks it against the sources without Wine.

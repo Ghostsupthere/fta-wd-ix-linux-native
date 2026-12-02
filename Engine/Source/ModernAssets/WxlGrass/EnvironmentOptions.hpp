@@ -104,6 +104,9 @@ namespace wxl::grass::environment
         {"world.softParticles", 0, 1, 0, true},
         {"world.softParticleDistance", 0.1, 3, 1, false},
         {"addons.resilience", 0, 1, 0, true},
+        {"image.smaa", 0, 1, 0, true},
+        {"image.sharpen", 0, 1, 0, true},
+        {"image.sharpenStrength", 0, 1, 0.25, false},
     };
     constexpr size_t kCount = sizeof(kOptions) / sizeof(kOptions[0]);
 
@@ -137,6 +140,7 @@ namespace wxl::grass::environment
         kWeaponEffects, kWeaponEffectIntensity,
         kTooltipCreatureIds, kTooltipItemIds,
         kDrakeishUI, kQuestTrackerAddon, kSoftParticles, kSoftParticleDistance, kResilienceAddon,
+        kSmaa, kSharpen, kSharpenStrength,
     };
 
     struct Values
