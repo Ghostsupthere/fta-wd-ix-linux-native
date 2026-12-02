@@ -78,6 +78,8 @@ Renderer atmosphere;
 WaterRenderer water;
 DepthCopy depthCopy;
 IDirect3DDevice9* device=nullptr;
+bool ordinaryImage=false, bloomReplacesGlow=false;
+WxlWorldImageSettings WorldImageSettings();
 IDirect3DTexture9* readableDepth=nullptr;
 IDirect3DSurface9* boundDepth=nullptr;
 D3DSURFACE_DESC depthDescription={};
@@ -592,10 +594,9 @@ void WxlEndSoftParticles() {
 void WxlApplyWorldImage() {
     auto* gx = Backend();
     if (!gx || !gx->m_d3dDevice) return;
-    const bool smaa = options.v[env::kSmaa] != 0;
-    const float sharpen = options.v[env::kSharpen] ? static_cast<float>(options.v[env::kSharpenStrength]) : 0.0f;
-    if (smaa || sharpen > 0) NativeVisualHooks::deviceLost = &WxlReleaseModernVisuals;
-    WxlWorldImageApply(gx->m_d3dDevice, smaa, sharpen);
+    const auto settings = WorldImageSettings();
+    if (settings.Any()) NativeVisualHooks::deviceLost = &WxlReleaseModernVisuals;
+    WxlWorldImageApply(gx->m_d3dDevice, settings);
 }
 void WxlReleaseModernVisuals() {
     WxlWorldImageRelease();
@@ -915,6 +916,28 @@ void WxlDrawDeferredPlayerNames() {
     deferredNames = std::move(names);
     deferredNames.clear();
 }
+namespace {
+WxlWorldImageSettings WorldImageSettings() {
+    const auto number = [](env::Index key) { return static_cast<float>(options.v[key]); };
+    WxlWorldImageSettings s;
+    s.smaa = options.v[env::kSmaa] != 0;
+    s.sharpen = options.v[env::kSharpen] ? number(env::kSharpenStrength) : 0.0f;
+    s.bloom = options.v[env::kBloom] && ordinaryImage ? number(env::kBloomStrength) : 0.0f;
+    s.bloomThreshold = number(env::kBloomThreshold);
+    s.color = options.v[env::kColor] != 0;
+    s.temperature = number(env::kTemperature);
+    s.tint = number(env::kTint);
+    s.contrast = number(env::kContrast);
+    s.vibrance = number(env::kVibrance);
+    s.vignette = number(env::kVignette);
+    return s;
+}
+}
+bool WxlBeginWorldImage(bool ordinaryWorld) {
+    ordinaryImage = ordinaryWorld;
+    bloomReplacesGlow = WorldImageSettings().Bloom() && !WxlWorldImageFailed() && Backend();
+    return bloomReplacesGlow;
+}
 bool WxlBeginVisualWorld(bool underwater,const float* target) {
     NativeVisualHooks::weaponEffectScene = World::s_m2Scene;
     Configure();worldActive=false;replacingFog=false;cameraCaptured=false;++frameNumber;
@@ -937,7 +960,7 @@ bool WxlBeginVisualWorld(bool underwater,const float* target) {
                                options.v[env::kAtmosphereOverride];
     // The image passes must not filter floating names, so they are queued the same way as for night effects.
     deferNames = (previewLights && (options.v[env::kNight] || options.v[env::kGlow])) ||
-                 (player && (options.v[env::kSmaa] || options.v[env::kSharpen]));
+                 (player && WorldImageSettings().Any());
     deferredNames.clear();
     UpdateCorpseLights(previewLights && options.v[env::kCorpseLights]);
     UpdateSpellLights(previewLights && options.v[env::kSpellLights]);
@@ -1098,7 +1121,7 @@ void WxlFinishVisualWorld() {
             glowRequested = glow > 0.0f;
             if (glowRequested) {
                 // Use the stock effect only when it actually contributes bloom to this frame.
-                const bool stockGlow = cameraFrame.clientGlowAmount >= (1.0f / 255.0f) &&
+                const bool stockGlow = !bloomReplacesGlow && cameraFrame.clientGlowAmount >= (1.0f / 255.0f) &&
                     FFX::s_cvarFFX && FFX::s_cvarFFX->m_intValue &&
                     dynamic_cast<EffectGlow*>(FFX::s_effect) && FFX::s_effect->Valid();
                 glow *= nightGlow.Advance(began * 0.001, stockGlow);

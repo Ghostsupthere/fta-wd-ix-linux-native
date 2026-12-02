@@ -11,8 +11,9 @@
 #include <cstring>
 
 namespace {
-enum Surface { Scene, Edges, Weights, Area, Search, SurfaceCount, World = SurfaceCount };
-enum Shader { Edge, Weight, Neighbor, Sharpen, ShaderCount };
+enum Surface { Scene, Edges, Weights, Area, Search, BloomA, BloomB, SurfaceCount, World = SurfaceCount };
+enum Shader { Edge, Weight, Neighbor, Extract, Blur, Final, Color, ShaderCount };
+constexpr UINT kBloomDivisor = 4;
 
 struct Cache {
     IDirect3DDevice9* device = nullptr;
@@ -26,8 +27,7 @@ struct Cache {
     D3DMULTISAMPLE_TYPE samples = D3DMULTISAMPLE_NONE;
 } cache;
 bool failed = false;
-bool lastSmaa = false;
-bool lastSharpen = false;
+int lastMask = 0;
 
 template<class T> void Free(T*& object) {
     if (object) object->Release();
@@ -66,7 +66,9 @@ bool Table(IDirect3DDevice9* d, Surface slot, UINT width, UINT height, const uns
     return ok;
 }
 
-bool Prepare(IDirect3DDevice9* d, const D3DSURFACE_DESC& target, UINT width, UINT height, bool smaa) {
+UINT Reduced(UINT size) { return (size + kBloomDivisor - 1) / kBloomDivisor; }
+
+bool Prepare(IDirect3DDevice9* d, const D3DSURFACE_DESC& target, UINT width, UINT height, bool smaa, bool bloom) {
     if (cache.device != d || cache.width != width || cache.height != height || cache.targetWidth != target.Width ||
         cache.targetHeight != target.Height || cache.format != target.Format || cache.samples != target.MultiSampleType) {
         WxlWorldImageRelease();
@@ -79,12 +81,17 @@ bool Prepare(IDirect3DDevice9* d, const D3DSURFACE_DESC& target, UINT width, UIN
         cache.samples = target.MultiSampleType;
     }
     const unsigned char* const code[ShaderCount] = {wxl_world_image_shaders::kEdge, wxl_world_image_shaders::kWeight,
-                                                    wxl_world_image_shaders::kNeighbor, wxl_world_image_shaders::kSharpen};
+                                                    wxl_world_image_shaders::kNeighbor, wxl_world_image_shaders::kExtract,
+                                                    wxl_world_image_shaders::kBlur, wxl_world_image_shaders::kFinal,
+                                                    wxl_world_image_shaders::kColor};
     for (int i = 0; i < ShaderCount; ++i)
         if (!cache.shaders[i] && FAILED(d->CreatePixelShader(reinterpret_cast<const DWORD*>(code[i]), &cache.shaders[i])))
             return false;
     if (!cache.state && FAILED(d->CreateStateBlock(D3DSBT_ALL, &cache.state))) return false;
     if (!Target(d, Scene, width, height, target.Format)) return false;
+    if (bloom && !(Target(d, BloomA, Reduced(width), Reduced(height), D3DFMT_A8R8G8B8) &&
+                   Target(d, BloomB, Reduced(width), Reduced(height), D3DFMT_A8R8G8B8)))
+        return false;
     return !smaa || (Target(d, Edges, width, height, target.Format) && Target(d, Weights, width, height, D3DFMT_A8R8G8B8) &&
                      Table(d, Area, AREATEX_WIDTH, AREATEX_HEIGHT, areaTexBytes, true) &&
                      Table(d, Search, SEARCHTEX_WIDTH, SEARCHTEX_HEIGHT, searchTexBytes, false));
@@ -130,21 +137,39 @@ struct Pass {
     Shader shader;
     Surface target;
     Surface inputs[3];
+    float constants[2];  // blur step; unused by the other passes
 };
 
-bool Draw(IDirect3DDevice9* d, const Pass& pass, IDirect3DSurface9* world, const D3DVIEWPORT9& view, float sharpen) {
+bool Draw(IDirect3DDevice9* d, const Pass& pass, IDirect3DSurface9* world, const D3DVIEWPORT9& view,
+          const WxlWorldImageSettings& settings) {
     for (DWORD i = 0; i < 3; ++i)
         if (FAILED(d->SetTexture(i, nullptr))) return false;
     const bool final = pass.target == World;
-    const D3DVIEWPORT9 area = {final ? view.X : 0, final ? view.Y : 0, cache.width, cache.height, 0.0f, 1.0f};
-    const float constants[3][4] = {
+    const bool reduced = pass.target == BloomA || pass.target == BloomB;
+    const D3DVIEWPORT9 area = {final ? view.X : 0, final ? view.Y : 0, reduced ? Reduced(cache.width) : cache.width,
+                               reduced ? Reduced(cache.height) : cache.height, 0.0f, 1.0f};
+    float constants[4][4] = {
         {1.0f / cache.width, 1.0f / cache.height, float(cache.width), float(cache.height)},
-        {1.0f / cache.width, 1.0f / cache.height, float(area.X), float(area.Y)},
-        {sharpen, 0.0f, 0.0f, 0.0f}};
+        {1.0f / area.Width, 1.0f / area.Height, float(area.X), float(area.Y)},
+        {settings.sharpen, settings.Bloom() ? settings.bloom : 0.0f, settings.bloomThreshold, 0.0f},
+        {0.0f, 0.0f, 0.0f, 0.0f}};
+    if (pass.shader == Blur) {
+        constants[0][0] = pass.constants[0];
+        constants[0][1] = pass.constants[1];
+    }
+    if (pass.shader == Color) {
+        const float temperature = settings.temperature * 0.12f, tint = settings.tint * 0.075f;
+        constants[2][0] = temperature + tint;
+        constants[2][1] = -tint;
+        constants[2][2] = -temperature + tint;
+        constants[3][0] = settings.contrast * 0.6f;
+        constants[3][1] = settings.vibrance;
+        constants[3][2] = settings.vignette;
+    }
     if (FAILED(d->SetRenderTarget(0, final ? world : cache.surfaces[pass.target])) || FAILED(d->SetViewport(&area)) ||
         FAILED(d->SetPixelShader(cache.shaders[pass.shader])) ||
         FAILED(d->SetRenderState(D3DRS_COLORWRITEENABLE, final ? 7 : 15)) ||
-        FAILED(d->SetPixelShaderConstantF(0, constants[0], 3)))
+        FAILED(d->SetPixelShaderConstantF(0, constants[0], 4)))
         return false;
     // The edge pass discards pixels without an edge.
     if (pass.shader == Edge && FAILED(d->Clear(0, nullptr, D3DCLEAR_TARGET, 0, 1.0f, 0))) return false;
@@ -155,14 +180,35 @@ bool Draw(IDirect3DDevice9* d, const Pass& pass, IDirect3DSurface9* world, const
     return SUCCEEDED(d->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, quad, sizeof(quad[0])));
 }
 
-bool Run(IDirect3DDevice9* d, IDirect3DSurface9* world, const D3DVIEWPORT9& view, bool smaa, float sharpen) {
+// SMAA, then bloom extraction from its result, then sharpening and the bloom added in one pass.
+bool Filter(IDirect3DDevice9* d, IDirect3DSurface9* world, const D3DVIEWPORT9& view, const WxlWorldImageSettings& s) {
+    const auto draw = [&](const Pass& pass) { return Draw(d, pass, world, view, s); };
+    const bool combine = s.sharpen > 0 || s.Bloom();
+    Surface scene = Scene;
+    if (s.smaa) {
+        if (!draw({Edge, Edges, {Scene, World, World}, {}}) || !draw({Weight, Weights, {Edges, Area, Search}, {}}) ||
+            !draw({Neighbor, combine ? Edges : World, {Scene, Weights, World}, {}}))
+            return false;
+        scene = Edges;
+    }
+    if (!combine) return true;
+    if (s.Bloom()) {
+        const float stepX = 1.0f / Reduced(cache.width), stepY = 1.0f / Reduced(cache.height);
+        if (!draw({Extract, BloomA, {scene, World, World}, {}}) || !draw({Blur, BloomB, {BloomA, World, World}, {stepX, 0}}) ||
+            !draw({Blur, BloomA, {BloomB, World, World}, {0, stepY}}))
+            return false;
+    }
+    return draw({Final, World, {scene, s.Bloom() ? BloomA : World, World}, {}});
+}
+
+bool Run(IDirect3DDevice9* d, IDirect3DSurface9* world, const D3DVIEWPORT9& view, const WxlWorldImageSettings& settings) {
     D3DSURFACE_DESC desc = {};
     if (FAILED(world->GetDesc(&desc))) return false;
     if (desc.Format != D3DFMT_A8R8G8B8 && desc.Format != D3DFMT_X8R8G8B8 && desc.Format != D3DFMT_A2R10G10B10 &&
         desc.Format != D3DFMT_A2B10G10R10)
         return false;
     if (!view.Width || !view.Height || view.X + view.Width > desc.Width || view.Y + view.Height > desc.Height) return false;
-    if (!Prepare(d, desc, view.Width, view.Height, smaa) || !CopyScene(d, world, view)) return false;
+    if (!Prepare(d, desc, view.Width, view.Height, settings.smaa, settings.Bloom()) || !CopyScene(d, world, view)) return false;
 
     D3DCAPS9 caps = {};
     if (FAILED(d->GetDeviceCaps(&caps)) || FAILED(cache.state->Capture())) return false;
@@ -173,14 +219,14 @@ bool Run(IDirect3DDevice9* d, IDirect3DSurface9* world, const D3DVIEWPORT9& view
         if (FAILED(d->GetRenderTarget(i, &color[i]))) color[i] = nullptr;
     if (FAILED(d->GetDepthStencilSurface(&depth))) depth = nullptr;
 
+    const bool filtered = settings.smaa || settings.sharpen > 0 || settings.Bloom();
     bool ok = SetStates(d, targets);
-    if (ok && smaa) {
-        ok = Draw(d, {Edge, Edges, {Scene, World, World}}, world, view, sharpen) &&
-             Draw(d, {Weight, Weights, {Edges, Area, Search}}, world, view, sharpen) &&
-             Draw(d, {Neighbor, sharpen > 0 ? Edges : World, {Scene, Weights, World}}, world, view, sharpen);
-        if (ok && sharpen > 0) ok = Draw(d, {Sharpen, World, {Edges, World, World}}, world, view, sharpen);
-    } else if (ok) {
-        ok = Draw(d, {Sharpen, World, {Scene, World, World}}, world, view, sharpen);
+    if (ok && filtered) ok = Filter(d, world, view, settings);
+    if (ok && settings.Graded()) {
+        // The grade reads the filtered world.
+        for (DWORD i = 0; ok && i < 3; ++i) ok = SUCCEEDED(d->SetTexture(i, nullptr));
+        if (ok && filtered) ok = CopyScene(d, world, view);
+        if (ok) ok = Draw(d, {Color, World, {Scene, World, World}, {}}, world, view, settings);
     }
 
     for (DWORD i = 0; i < 3; ++i) d->SetTexture(i, nullptr);
@@ -196,20 +242,23 @@ bool Run(IDirect3DDevice9* d, IDirect3DSurface9* world, const D3DVIEWPORT9& view
 }
 }
 
-bool WxlWorldImageApply(IDirect3DDevice9* device, bool smaa, float sharpen) {
-    sharpen = sharpen > 0.0f ? std::min(sharpen, 1.0f) : 0.0f;
-    if (smaa != lastSmaa || (sharpen > 0) != lastSharpen) {
-        lastSmaa = smaa;
-        lastSharpen = sharpen > 0;
+bool WxlWorldImageApply(IDirect3DDevice9* device, const WxlWorldImageSettings& requested) {
+    WxlWorldImageSettings settings = requested;
+    settings.sharpen = settings.sharpen > 0.0f ? std::min(settings.sharpen, 1.0f) : 0.0f;
+    const int mask = (settings.smaa ? 1 : 0) | (settings.sharpen > 0 ? 2 : 0) | (settings.Bloom() ? 4 : 0) |
+                     (settings.Graded() ? 8 : 0);
+    if (mask != lastMask) {
+        lastMask = mask;
         failed = false;
-        if (!smaa && !(sharpen > 0)) WxlWorldImageRelease();
-        std::fprintf(stderr, "world image: smaa=%d sharpen=%.2f\n", smaa, sharpen);
+        if (!mask) WxlWorldImageRelease();
+        std::fprintf(stderr, "world image: smaa=%d sharpen=%.2f bloom=%.2f color=%d\n", settings.smaa, settings.sharpen,
+                     settings.Bloom() ? settings.bloom : 0.0f, settings.Graded());
     }
-    if (!device || failed || (!smaa && !(sharpen > 0))) return false;
+    if (!device || failed || !mask) return false;
     IDirect3DSurface9* world = nullptr;
     D3DVIEWPORT9 view = {};
     if (FAILED(device->GetRenderTarget(0, &world)) || !world) return false;
-    const bool ok = SUCCEEDED(device->GetViewport(&view)) && Run(device, world, view, smaa, sharpen);
+    const bool ok = SUCCEEDED(device->GetViewport(&view)) && Run(device, world, view, settings);
     world->Release();
     if (!ok) {
         std::fprintf(stderr, "world image: unavailable (%ux%u viewport); off until the settings change\n",
@@ -219,6 +268,8 @@ bool WxlWorldImageApply(IDirect3DDevice9* device, bool smaa, float sharpen) {
     }
     return ok;
 }
+
+bool WxlWorldImageFailed() { return failed; }
 
 void WxlWorldImageRelease() {
     for (auto*& surface : cache.surfaces) Free(surface);

@@ -1726,7 +1726,16 @@ void CGWorldFrame::OnWorldRender() {
     g_theGxDevicePtr->RsPush();
     GxRsSet(GxRs_Multisample, 1);
     CGWorldFrame::UpdateScreenEffectParams();
-    FFX::Start();
+#if defined(WOWDECOMP_LINUX)
+    bool ordinaryWorld = FFX::s_effect == CGWorldFrame::ffxEffectGlow && !World::SceneCamLiquidStatus(nullptr);
+    if (auto* player = ClntObjMgrGetActivePlayerObj()) {
+        ordinaryWorld = ordinaryWorld && !(player->GetDrunknessTurnValue() > 0.0f);
+    }
+    const bool stockScreenEffect = !WxlBeginWorldImage(ordinaryWorld) || !ordinaryWorld;
+#else
+    const bool stockScreenEffect = true;
+#endif
+    if (stockScreenEffect) FFX::Start();
 
     CRect fullViewport = { 0.0f, 0.0f, 1.0f, 1.0f };
 
@@ -1877,7 +1886,7 @@ void CGWorldFrame::OnWorldRender() {
     SmartScreenRectClearGrid(SRECTGRID_WORLDTEXT);
     CGChatBubbleFrame::OnWorldRender(this);
     GxXformSetViewport(minX, maxX, minY, maxY, minZ, maxZ);
-    FFX::Finish();
+    if (stockScreenEffect) FFX::Finish();
     CVehiclePassenger_C::PostRenderUpdateAll();
 }
 

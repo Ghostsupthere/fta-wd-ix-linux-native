@@ -262,6 +262,19 @@ Check("SMAA anti-aliasing", "image.smaa", 1, 0, nil,
 Check("Sharpening", "image.sharpen", 1, 0, nil,
     "Restores fine detail in the world with contrast adaptive sharpening.", true)
 Slider("Sharpening strength", "image.sharpenStrength", 1, 0, 0, 1, .05, "image.sharpen", nil, nil, true)
+Check("Enhanced bloom", "image.bloom", 1, 0, nil,
+    "Adds glow around bright areas. Replaces the standard full-screen glow while in the world.", true)
+Slider("Bloom intensity", "image.bloomStrength", 1, 0, 0, 1, .05, "image.bloom", nil, nil, true)
+Slider("Bloom threshold", "image.bloomThreshold", 1, 0, 0, 1, .05, "image.bloom", nil,
+    "How bright an area must be to glow. Lower values glow more.", true)
+Section("Colour")
+Check("Colour adjustments", "image.color", 1, 0, nil, "Adjusts the colour of the world. The interface is not affected.", true)
+Slider("Temperature (cool to warm)", "image.temperature", 1, 0, -1, 1, .05, "image.color", nil, nil, true)
+Slider("Tint (green to magenta)", "image.tint", 1, 0, -1, 1, .05, "image.color", nil, nil, true)
+Slider("Contrast", "image.contrast", 1, 0, -1, 1, .05, "image.color", nil, nil, true)
+Slider("Vibrance", "image.vibrance", 1, 0, -1, 1, .05, "image.color", nil,
+    "Changes saturation most in muted colours.", true)
+Slider("Vignette", "image.vignette", 1, 0, 0, 1, .05, "image.color", nil, "Darkens the corners of the view.", true)
 Section("Area names")
 Check("Compact area announcements", "text.compactAreaNames", 1, 0, nil,
     "Moves zone and district announcements near the top and halves their font size.", true)

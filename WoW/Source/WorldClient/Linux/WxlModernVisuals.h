@@ -16,7 +16,10 @@ const wxl::atmosphere::SpellLightList& WxlFrameSpellLights();
 #endif
 void WxlFinishVisualWorld();
 #if defined(WOWDECOMP_LINUX)
-// SMAA and sharpening on the finished world (WxlWorldImage).
+// SMAA, bloom, sharpening and colour grading on the finished world (WxlWorldImage). Begin runs before the world is
+// drawn; ordinaryWorld means no underwater, drunk, death or other special screen effect. It returns true when
+// enhanced bloom stands in for the stock glow this frame.
+bool WxlBeginWorldImage(bool ordinaryWorld);
 void WxlApplyWorldImage();
 #endif
 // Draws the glare and the fog once the liquid pass is done, then fits the stock fog

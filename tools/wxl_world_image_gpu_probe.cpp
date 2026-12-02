@@ -56,6 +56,12 @@ static void Scene(IDirect3DDevice9* d) {
     Quad(d, 70, 0, 100, H, 100);
     Quad(d, 100, 0, W, H, 140);
 }
+static bool Apply(IDirect3DDevice9* d, bool smaa, float sharpen) {
+    WxlWorldImageSettings s;
+    s.smaa = smaa;
+    s.sharpen = sharpen;
+    return WxlWorldImageApply(d, s);
+}
 static unsigned Intermediate(const std::vector<unsigned>& p) {
     unsigned count = 0;
     for (unsigned y = 0; y < H; ++y)
@@ -87,14 +93,14 @@ int main(int argc, char** argv) {
         Scene(d);
         const auto plain = Pixels(d);
         Require(Intermediate(plain) == 0, "the source edge is aliased");
-        Require(!WxlWorldImageApply(d, false, 0), "off draws nothing");
+        Require(!Apply(d, false, 0), "off draws nothing");
         Require(Pixels(d) == plain, "off leaves the image");
 
         d->SetRenderState(D3DRS_ZENABLE, TRUE);
         d->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
         IDirect3DSurface9 *depthBefore = nullptr, *depthAfter = nullptr;
         d->GetDepthStencilSurface(&depthBefore);
-        Require(WxlWorldImageApply(d, true, 0), "SMAA draws");
+        Require(Apply(d, true, 0), "SMAA draws");
         DWORD z = 0, blend = 0;
         d->GetRenderState(D3DRS_ZENABLE, &z);
         d->GetRenderState(D3DRS_ALPHABLENDENABLE, &blend);
@@ -109,7 +115,7 @@ int main(int argc, char** argv) {
         Require(smaa[39 * W + 10] == 0xffffff && smaa[5 * W + 50] == 0 && smaa[48 * W + 85] == plain[48 * W + 85], "flat areas untouched");
 
         Scene(d);
-        Require(WxlWorldImageApply(d, false, 1.0f), "sharpen draws");
+        Require(Apply(d, false, 1.0f), "sharpen draws");
         const auto sharp = Pixels(d);
         const int low = sharp[48 * W + 99] & 255, high = sharp[48 * W + 100] & 255;
         std::printf("sharpened step: %d|%d from 100|140\n", low, high);
@@ -117,15 +123,57 @@ int main(int argc, char** argv) {
         Require(sharp[48 * W + 85] == plain[48 * W + 85] && sharp[48 * W + 115] == plain[48 * W + 115], "flat colours exact");
 
         Scene(d);
-        Require(WxlWorldImageApply(d, true, 0.5f), "both draw");
+        Require(Apply(d, true, 0.5f), "both draw");
         const auto both = Pixels(d);
         Require(Intermediate(both) > 30 && (both[48 * W + 99] & 255) < 100, "both effects apply");
+
+        // Bloom: light spills past the bright triangle; dim areas below the threshold stay as they were.
+        Scene(d);
+        WxlWorldImageSettings glow;
+        glow.bloom = 1.0f;
+        Require(WxlWorldImageApply(d, glow), "bloom draws");
+        const auto bloomed = Pixels(d);
+        unsigned spill = 0;
+        for (unsigned y = 0; y < H; ++y)
+            for (unsigned x = 0; x < 68; ++x) spill += !(plain[y * W + x] & 255) && (bloomed[y * W + x] & 255) > 4;
+        std::printf("bloom spill pixels: %u\n", spill);
+        Require(spill > 100, "bloom spreads light");
+        Require(bloomed[48 * W + 115] == plain[48 * W + 115] && bloomed[39 * W + 10] == 0xffffff, "dim and white unchanged");
+
+        // Colour: neutral settings draw nothing; warm raises red over blue; black and white stay fixed.
+        Scene(d);
+        WxlWorldImageSettings grade;
+        grade.color = true;
+        Require(!WxlWorldImageApply(d, grade), "neutral colour draws nothing");
+        grade.temperature = 1.0f;
+        Require(WxlWorldImageApply(d, grade), "colour draws");
+        auto warm = Pixels(d);
+        const unsigned mid = warm[48 * W + 115];
+        std::printf("warm grey 140 -> %06x\n", mid);
+        Require((mid >> 16 & 255) > 145 && (mid & 255) < 135, "temperature warms");
+        Require(warm[39 * W + 10] == 0xffffff && warm[5 * W + 50] == 0, "endpoints fixed");
+
+        Scene(d);
+        grade.temperature = 0.0f;
+        grade.vignette = 1.0f;
+        Require(WxlWorldImageApply(d, grade), "vignette draws");
+        const auto dim = Pixels(d);
+        Require((dim[48 * W + 85] & 255) >= 98 && (dim[1 * W + 126] & 255) < 80, "corners darken, centre keeps");
+
+        // Everything together.
+        Scene(d);
+        WxlWorldImageSettings all = grade;
+        all.smaa = true;
+        all.sharpen = 0.5f;
+        all.bloom = 0.5f;
+        all.contrast = 0.5f;
+        Require(WxlWorldImageApply(d, all), "all draw");
 
         // A world viewport smaller than the target: nothing outside it changes.
         Scene(d);
         D3DVIEWPORT9 part = {32, 16, 80, 64, 0, 1}, after = {};
         d->SetViewport(&part);
-        Require(WxlWorldImageApply(d, true, 1.0f), "sub-viewport draws");
+        Require(Apply(d, true, 1.0f), "sub-viewport draws");
         d->GetViewport(&after);
         Require(after.X == 32 && after.Width == 80, "viewport restored");
         const auto sub = Pixels(d);

@@ -107,6 +107,15 @@ namespace wxl::grass::environment
         {"image.smaa", 0, 1, 0, true},
         {"image.sharpen", 0, 1, 0, true},
         {"image.sharpenStrength", 0, 1, 0.25, false},
+        {"image.bloom", 0, 1, 0, true},
+        {"image.bloomStrength", 0, 1, 0.35, false},
+        {"image.bloomThreshold", 0, 1, 0.7, false},
+        {"image.color", 0, 1, 0, true},
+        {"image.temperature", -1, 1, 0, false},
+        {"image.tint", -1, 1, 0, false},
+        {"image.contrast", -1, 1, 0, false},
+        {"image.vibrance", -1, 1, 0, false},
+        {"image.vignette", 0, 1, 0, false},
     };
     constexpr size_t kCount = sizeof(kOptions) / sizeof(kOptions[0]);
 
@@ -141,6 +150,7 @@ namespace wxl::grass::environment
         kTooltipCreatureIds, kTooltipItemIds,
         kDrakeishUI, kQuestTrackerAddon, kSoftParticles, kSoftParticleDistance, kResilienceAddon,
         kSmaa, kSharpen, kSharpenStrength,
+        kBloom, kBloomStrength, kBloomThreshold, kColor, kTemperature, kTint, kContrast, kVibrance, kVignette,
     };
 
     struct Values

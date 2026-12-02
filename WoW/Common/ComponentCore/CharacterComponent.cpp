@@ -2,6 +2,9 @@
 #if defined(WOWDECOMP_LINUX)
 #include "WoW/Common/ComponentCore/CharacterCompositor.hpp"
 #include "WoW/Common/ComponentCore/FullColorArmor.hpp"
+#if defined(WOWDECOMP_LINUX)
+#include "WoW/Common/ComponentCore/CharacterRows.hpp"
+#endif
 #include "Engine/Source/Services/Linux/TextureDiagnostics.h"
 #include "WoW/Common/ComponentCore/CharacterSectionCache.hpp"
 #include "Engine/Source/FrameScript/FrameScript.h"
@@ -1836,6 +1839,23 @@ static void ComputeMipLevels(MipBits* src, MipBits* dst) {
             const uint8_t* in = reinterpret_cast<const uint8_t*>(src->m_mip[level]);
             uint32_t* out = reinterpret_cast<uint32_t*>(dst->m_mip[level]);
 
+#if defined(WOWDECOMP_LINUX)
+            const auto compressRows = [=](uint32_t first, uint32_t last) {
+                for (uint32_t by = first; by < last; by++) {
+                    const uint8_t* row = in + size_t(by) * 4 * stride;
+                    uint32_t* block = out + size_t(by) * 2 * blocks;
+                    for (int32_t bx = 0; bx < blocks; bx++, row += 16, block += 2) {
+                        CompressBlockSSE(row, stride, block);
+                    }
+                }
+            };
+            // Block rows are independent. Small levels are not worth waking the helpers.
+            if (blocks >= 64) {
+                wxl::compositor::ForRows(blocks, 8, compressRows);
+            } else {
+                compressRows(0, blocks);
+            }
+#else
             for (int32_t by = 0; by < blocks; by++) {
                 for (int32_t bx = 0; bx < blocks; bx++) {
                     CompressBlockSSE(in, stride, out);
@@ -1845,6 +1865,7 @@ static void ComputeMipLevels(MipBits* src, MipBits* dst) {
 
                 in += 3 * stride;
             }
+#endif
         }
     } else {
         for (uint32_t level = 0; level < CCharacterComponent::s_mipLevels; level++, size >>= 1) {

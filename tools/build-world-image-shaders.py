@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DIR = ROOT / 'Engine/Source/ModernAssets/WxlWorldImage'
 OUT = DIR / 'image_shaders.h'
 SOURCES = ('image.hlsl', 'SMAA.hlsl')
-VARIANTS = (('Edge', 'EDGE'), ('Weight', 'WEIGHT'), ('Neighbor', 'NEIGHBOR'), ('Sharpen', 'SHARPEN'))
+VARIANTS = (('Edge', 'EDGE'), ('Weight', 'WEIGHT'), ('Neighbor', 'NEIGHBOR'), ('Extract', 'EXTRACT'),
+            ('Blur', 'BLUR'), ('Final', 'FINAL'), ('Color', 'COLOR'))
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
