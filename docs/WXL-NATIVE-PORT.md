@@ -1441,3 +1441,12 @@ Surface lights, grass motion, the unit outline and the quest tracker no longer t
 
 Tests: `tests/wxl_feature_switches_test.cpp`, `tests/wxl_control_options_test.cpp`, `tests/wxl_switch_carryover_test.lua`.
 Tried in game 2026-12-02 with the earlier choices carried over; not yet released.
+
+## Chevron settings order (2026-12-03)
+
+The control bridge kept the marker options as normal, elite, boss, tail; the renderer's structure
+(`WxlUnitOutline/gpu/Control.hpp`) is normal, boss, tail, elite, and receives the bytes as they are. Boss chevrons
+therefore used elite settings, and ground chevrons on an elite or rare read a decimal as the shape number and
+crashed. Present since the port; reachable with `WXL_UNIT_OVERLAYS` on, and from v0.3.28 by the in-game setting.
+Fixed by putting the bridge fields in the renderer's order, a compile-time check on every field, and a range check on
+the shape. `Control.ini` stores names, so saved values are unaffected.

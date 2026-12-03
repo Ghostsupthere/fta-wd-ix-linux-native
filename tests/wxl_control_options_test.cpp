@@ -1,7 +1,9 @@
 // g++ -std=c++17 -fsanitize=address,undefined -I. tests/wxl_control_options_test.cpp -o /tmp/control && /tmp/control
 #include "WoW/Source/Ui/Linux/WxlControlOptions.hpp"
+#include "WoW/Source/WorldClient/Linux/WxlUnitOutline/gpu/Control.hpp"
 #include <cassert>
 #include <cstdio>
+#include <cstring>
 
 int main() {
     using namespace wxl::control;
@@ -32,5 +34,12 @@ int main() {
     assert(fresh.outlineEnabled == 1 && fresh.facingMode == 1);
     const Settings chosen = CarryOver("outline.enabled=0\nfacing.mode=2\n", true);
     assert(chosen.outlineEnabled == 0 && chosen.facingMode == 2);
+    // The renderer gets these bytes after a 16-byte envelope: elite, boss and tail values must arrive as such.
+    Settings sent;
+    assert(Parse("elite.shape=3\nelite.opacity=0.7\nboss.shape=2\nboss.count=3\ntail.enabled=1\ntail.opacity=0.9\n", sent) == 6);
+    wxl::gpu::control::Settings drawn;
+    std::memcpy(reinterpret_cast<unsigned char*>(&drawn) + 16, &sent, sizeof(sent));
+    assert(drawn.eliteShape == 3 && drawn.eliteOpacity == 0.7f && drawn.eliteEnabled == 1);
+    assert(drawn.bossShape == 2 && drawn.bossCount == 3 && drawn.tailEnabled == 1 && drawn.tailOpacity == 0.9f);
     std::puts("control options: round trip, damaged input and ranges passed");
 }

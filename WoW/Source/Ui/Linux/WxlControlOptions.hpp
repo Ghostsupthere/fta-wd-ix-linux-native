@@ -16,7 +16,8 @@
 
 namespace wxl::control {
 
-// Field layout mirrors wxl::gpu::control::Settings byte-for-byte in spirit
+// The order of the fields is the renderer's (WxlUnitOutline/gpu/Control.hpp: normal, boss, tail, elite), because
+// the struct is copied to it byte for byte; WxlControlBridge.cpp checks every field. Field layout mirrors wxl::gpu::control::Settings byte-for-byte in spirit
 // (same names/defaults/ranges as Control.hpp/Control.cpp), minus the ABI
 // envelope fields (abiSize/apiVersion/activeRenderProfile/savedRenderProfile)
 // that only mattered for the DLL<->proxy boundary this port doesn't have.
@@ -40,19 +41,6 @@ struct Settings {
     float normalDistanceModelWeight = 0.50f;
     float normalSizeModelWeight = 0.75f;
 
-    int32_t eliteEnabled = 1;
-    int32_t eliteShape = 0;
-    int32_t eliteCount = 1;
-    float eliteTipDistance = 4.50f;
-    float eliteSpacing = 0.75f;
-    float eliteScale = 1.35f;
-    float eliteWidth = 1.10f;
-    float eliteLength = 1.00f;
-    float eliteOpacity = 0.56f;
-    float eliteMaxModelFactor = 1.60f;
-    float eliteDistanceModelWeight = 0.60f;
-    float eliteSizeModelWeight = 0.75f;
-
     int32_t bossEnabled = 1;
     int32_t bossShape = 0;
     int32_t bossCount = 2;
@@ -72,6 +60,19 @@ struct Settings {
     float tailWidth = 1.00f;
     float tailLength = 1.00f;
     float tailOpacity = 0.50f;
+
+    int32_t eliteEnabled = 1;
+    int32_t eliteShape = 0;
+    int32_t eliteCount = 1;
+    float eliteTipDistance = 4.50f;
+    float eliteSpacing = 0.75f;
+    float eliteScale = 1.35f;
+    float eliteWidth = 1.10f;
+    float eliteLength = 1.00f;
+    float eliteOpacity = 0.56f;
+    float eliteMaxModelFactor = 1.60f;
+    float eliteDistanceModelWeight = 0.60f;
+    float eliteSizeModelWeight = 0.75f;
 };
 
 enum class ValueType { Integer, Float };

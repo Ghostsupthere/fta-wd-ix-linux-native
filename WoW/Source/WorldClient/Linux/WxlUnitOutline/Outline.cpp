@@ -553,6 +553,9 @@ namespace wxl::scripts::outline
             return std::min(maxFactor, std::max(1.0f, radius / kReferenceRadius));
         }
 
+        // A shape number indexes the chevron textures, so it is never trusted.
+        int ShapeIndex(int shape) { return std::clamp(shape, 0, int(gpu::control::ShapeCount) - 1); }
+
         MarkerStyle MarkerStyleForUnit(void* unit, void* model, const gpu::control::Settings& settings)
         {
             constexpr int kCreatureRankElite = 1;
@@ -576,16 +579,16 @@ namespace wxl::scripts::outline
             if (boss)
                 return { settings.bossTipDistance * distanceScale, settings.bossSpacing,
                          settings.bossScale * sizeScale, settings.bossWidth, settings.bossLength,
-                         settings.bossOpacity, settings.bossShape, settings.bossCount, true,
+                         settings.bossOpacity, ShapeIndex(settings.bossShape), settings.bossCount, true,
                          settings.bossEnabled != 0 };
             if (elite)
                 return { settings.eliteTipDistance * distanceScale, settings.eliteSpacing,
                          settings.eliteScale * sizeScale, settings.eliteWidth, settings.eliteLength,
-                         settings.eliteOpacity, settings.eliteShape, settings.eliteCount, false,
+                         settings.eliteOpacity, ShapeIndex(settings.eliteShape), settings.eliteCount, false,
                          settings.eliteEnabled != 0 };
             return { settings.normalTipDistance * distanceScale, settings.normalSpacing,
                      settings.normalScale * sizeScale, settings.normalWidth, settings.normalLength,
-                     settings.normalOpacity, settings.normalShape, settings.normalCount, false,
+                     settings.normalOpacity, ShapeIndex(settings.normalShape), settings.normalCount, false,
                      settings.normalEnabled != 0 };
         }
     }

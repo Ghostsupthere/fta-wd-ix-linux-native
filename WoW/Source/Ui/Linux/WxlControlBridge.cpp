@@ -14,6 +14,7 @@
 #include "WoW/Source/Ui/Linux/WxlControlOptions.hpp"
 #include "WoW/Source/WorldClient/Linux/WxlFeatureSwitches.h"
 #include "WoW/Source/WorldClient/Linux/WxlGrassMotion.h"
+#include "WoW/Source/WorldClient/Linux/WxlUnitOutline/gpu/Control.hpp"
 #include "WoW/Source/WorldClient/Linux/WxlVisualEnvironment.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
 #include "Engine/Source/lua-5.1/src/lua.h"
@@ -171,6 +172,56 @@ void WxlRegisterControlBridgeLua() {
 // The settings snapshot the unit-outline renderer reads, in the supplied 200-byte wxl::gpu::control::Settings
 // layout: a 16-byte envelope (size, API version, two retired profile fields) then the option fields above.
 static_assert(sizeof(Settings) + 16 == 200, "control settings no longer match the supplied ABI size");
+// Equal size is not enough: a field out of place hands the renderer another field's bytes.
+#define WXL_SAME_PLACE(field) \
+    static_assert(offsetof(Settings, field) + 16 == offsetof(wxl::gpu::control::Settings, field), #field " moved")
+WXL_SAME_PLACE(outlineEnabled);
+WXL_SAME_PLACE(facingMode);
+WXL_SAME_PLACE(showTarget);
+WXL_SAME_PLACE(showMouseover);
+WXL_SAME_PLACE(normalEnabled);
+WXL_SAME_PLACE(normalShape);
+WXL_SAME_PLACE(normalCount);
+WXL_SAME_PLACE(normalTipDistance);
+WXL_SAME_PLACE(normalSpacing);
+WXL_SAME_PLACE(normalScale);
+WXL_SAME_PLACE(normalWidth);
+WXL_SAME_PLACE(normalLength);
+WXL_SAME_PLACE(normalOpacity);
+WXL_SAME_PLACE(normalMaxModelFactor);
+WXL_SAME_PLACE(normalDistanceModelWeight);
+WXL_SAME_PLACE(normalSizeModelWeight);
+WXL_SAME_PLACE(bossEnabled);
+WXL_SAME_PLACE(bossShape);
+WXL_SAME_PLACE(bossCount);
+WXL_SAME_PLACE(bossTipDistance);
+WXL_SAME_PLACE(bossSpacing);
+WXL_SAME_PLACE(bossScale);
+WXL_SAME_PLACE(bossWidth);
+WXL_SAME_PLACE(bossLength);
+WXL_SAME_PLACE(bossOpacity);
+WXL_SAME_PLACE(bossMaxModelFactor);
+WXL_SAME_PLACE(bossDistanceModelWeight);
+WXL_SAME_PLACE(bossSizeModelWeight);
+WXL_SAME_PLACE(tailEnabled);
+WXL_SAME_PLACE(tailDistanceMultiplier);
+WXL_SAME_PLACE(tailScaleMultiplier);
+WXL_SAME_PLACE(tailWidth);
+WXL_SAME_PLACE(tailLength);
+WXL_SAME_PLACE(tailOpacity);
+WXL_SAME_PLACE(eliteEnabled);
+WXL_SAME_PLACE(eliteShape);
+WXL_SAME_PLACE(eliteCount);
+WXL_SAME_PLACE(eliteTipDistance);
+WXL_SAME_PLACE(eliteSpacing);
+WXL_SAME_PLACE(eliteScale);
+WXL_SAME_PLACE(eliteWidth);
+WXL_SAME_PLACE(eliteLength);
+WXL_SAME_PLACE(eliteOpacity);
+WXL_SAME_PLACE(eliteMaxModelFactor);
+WXL_SAME_PLACE(eliteDistanceModelWeight);
+WXL_SAME_PLACE(eliteSizeModelWeight);
+#undef WXL_SAME_PLACE
 bool WxlGetControlSettings(void* out, size_t size) {
     if (!out || size != sizeof(Settings) + 16) {
         return false;
